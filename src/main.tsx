@@ -1,4 +1,3 @@
-import '@fontsource-variable/bricolage-grotesque'
 import { render } from 'preact'
 import { registerSW } from 'virtual:pwa-register'
 import { App } from './App'

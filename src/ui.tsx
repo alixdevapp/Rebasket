@@ -21,6 +21,18 @@ export function Icon({ name }: { name: string }) {
   )
 }
 
+/** Le panier de la marque. L'anse suit la couleur du texte, pour rester visible en mode sombre. */
+export function Logo() {
+  return (
+    <svg viewBox="0 8 160 146" width="38" height="35" aria-hidden="true">
+      <path d="M36 80V62a43 43 0 0184-14" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" />
+      <path d="M138 34l-8 40-34-22z" fill="currentColor" stroke="currentColor" stroke-width="6" stroke-linejoin="round" />
+      <path fill="#ff5630" d="M16 78h128a7 7 0 017 8l-12 55a13 13 0 01-13 10H34a13 13 0 01-13-10L9 86a7 7 0 017-8z" />
+      <path d="M44.5 99.500v29M67.500 99.500v29M92.500 99.500v29M115.500 99.500v29" stroke="var(--ground)" stroke-width="11" stroke-linecap="round" />
+    </svg>
+  )
+}
+
 /** Panneau du bas. `<dialog>` gère le focus et le bouton retour d'Android. */
 export function Sheet(props: { title: string; onClose: () => void; children: ComponentChildren }) {
   const ref = useRef<HTMLDialogElement>(null)

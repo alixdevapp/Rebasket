@@ -7,7 +7,7 @@ import { BaseView, ListView, ProductsView } from './views'
 import { ProductSheet } from './ProductSheet'
 import { Scanner } from './Scanner'
 import { Settings } from './Settings'
-import { Icon, Sheet } from './ui'
+import { Icon, Logo, Sheet } from './ui'
 
 type Tab = 'liste' | 'base' | 'produits' | 'reglages'
 
@@ -107,8 +107,12 @@ export function App() {
   return (
     <>
       <main>
+        <header class="brand">
+          <span><Logo />Rebasket</span>
+          <button class="scan" onClick={() => setScanning(true)}><Icon name="scan" />Scanner</button>
+        </header>
         {tab !== 'reglages' && (
-          <AddBar products={products} onAdd={addByName} onPick={addExisting} onScan={() => setScanning(true)} />
+          <AddBar products={products} onAdd={addByName} onPick={addExisting} />
         )}
         {products.length === 0 && tab !== 'reglages' ? (
           <section class="welcome">
@@ -122,7 +126,7 @@ export function App() {
         ) : (
           <>
             {tab === 'liste' && (
-              <ListView state={state} onSave={(p) => store.save(p)} onOpen={(product) => setEditing({ product, isNew: false })} />
+              <ListView state={state} onSave={(p) => store.save(p)} onNewWeek={() => setMessage('La base est de retour.')} onOpen={(product) => setEditing({ product, isNew: false })} />
             )}
             {tab === 'base' && (
               <BaseView state={state} onSave={(p) => store.save(p)} onOpen={(product) => setEditing({ product, isNew: false })} />

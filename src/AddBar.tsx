@@ -1,12 +1,11 @@
 import { useState } from 'preact/hooks'
 import { normalize, search, type Product } from './model'
-import { Icon, Stars } from './ui'
+import { Stars } from './ui'
 
 export function AddBar(props: {
   products: Product[]
   onAdd: (name: string) => void
   onPick: (product: Product) => void
-  onScan: () => void
 }) {
   const [text, setText] = useState('')
   const name = text.trim()
@@ -23,18 +22,15 @@ export function AddBar(props: {
 
   return (
     <form class="add" onSubmit={submit}>
-      <div class="add-row">
-        <input
-          aria-label="Ajouter un produit"
-          placeholder="Ajouter un produit"
-          value={text}
-          maxLength={120}
-          enterkeyhint="done"
-          autocomplete="off"
-          onInput={(e) => setText(e.currentTarget.value)}
-        />
-        <button type="button" class="scan" onClick={props.onScan}><Icon name="scan" />Scanner</button>
-      </div>
+      <input
+        aria-label="Ajouter un produit"
+        placeholder="Ajouter un produit"
+        value={text}
+        maxLength={120}
+        enterkeyhint="done"
+        autocomplete="off"
+        onInput={(e) => setText(e.currentTarget.value)}
+      />
       {name && (
         <ul class="suggestions">
           {matches.map((p) => (

@@ -18,7 +18,7 @@ function Details({ product: p }: { product: Product }) {
   )
 }
 
-export function ListView({ state, onSave, onOpen }: ViewProps) {
+export function ListView({ state, onSave, onOpen, onNewWeek }: ViewProps & { onNewWeek: () => void }) {
   const [confirming, setConfirming] = useState(false)
   const list = state.products.filter((p) => p.inList)
   const left = list.filter((p) => !p.checked).length
@@ -27,7 +27,7 @@ export function ListView({ state, onSave, onOpen }: ViewProps) {
   return (
     <>
       <header class="title">
-        <h1>{list.length === 0 ? 'La liste est vide' : left === 0 ? 'Tout est dans le caddie' : `${left} à prendre`}</h1>
+        <h1>{list.length === 0 ? 'La liste est vide' : left === 0 ? 'Panier plein, bravo à vous deux.' : `${left} à prendre`}</h1>
         {list.length > 0 && <progress max={list.length} value={list.length - left} aria-label="Avancement des courses" />}
       </header>
 
@@ -70,6 +70,7 @@ export function ListView({ state, onSave, onOpen }: ViewProps) {
             onClick={() => {
               onSave(newWeekChanges(state.products))
               setConfirming(false)
+              onNewWeek()
             }}
           >
             Remettre la base dans la liste

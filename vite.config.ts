@@ -9,8 +9,8 @@ export default defineConfig({
     preact(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['apple-touch-icon.png'],
-      workbox: { globPatterns: ['**/*.{js,css,html,png,woff2,wasm}'], maximumFileSizeToCacheInBytes: 4_000_000 },
+      includeAssets: ['apple-touch-icon.png', 'icon.svg'],
+      workbox: { globPatterns: ['**/*.{js,css,html,png,svg,woff2,wasm}'], maximumFileSizeToCacheInBytes: 4_000_000 },
       manifest: {
         name: 'Rebasket',
         short_name: 'Rebasket',
@@ -19,8 +19,8 @@ export default defineConfig({
         display: 'standalone',
         start_url: './',
         scope: './',
-        background_color: '#f2f5ee',
-        theme_color: '#f2f5ee',
+        background_color: '#cfc0ff',
+        theme_color: '#f4f0ff',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
