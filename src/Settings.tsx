@@ -40,7 +40,7 @@ function Sharing({ state, code, onLink }: { state: ListState; code: string | nul
     const url = `${location.origin}${location.pathname}#rejoindre=${code}`
     const share = async () => {
       if (navigator.share) {
-        await navigator.share({ title: 'Nos courses', text: 'Rejoins notre liste de courses', url }).catch(() => {})
+        await navigator.share({ title: 'Rebasket', text: 'Rejoins notre liste de courses', url }).catch(() => {})
         return
       }
       try {
