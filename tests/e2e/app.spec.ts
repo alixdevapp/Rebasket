@@ -1,0 +1,102 @@
+import { expect, test, type Page } from '@playwright/test'
+
+const NUTELLA = {
+  status: 1,
+  product: { product_name_fr: 'Pâte à tartiner', brands: 'Nutella,Ferrero', categories_tags: ['en:breakfasts', 'en:spreads'] },
+}
+
+const tab = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name }).click()
+const add = async (page: Page, name: string) => {
+  await page.getByLabel('Ajouter un produit').fill(name)
+  await page.getByLabel('Ajouter un produit').press('Enter')
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.route('https://world.openfoodfacts.org/**', (route) =>
+    route.request().url().includes('/3017620422003')
+      ? route.fulfill({ json: NUTELLA })
+      : route.fulfill({ status: 404, json: { status: 0 } }),
+  )
+  await page.goto('/')
+})
+
+test('une semaine de courses : base, ajout ponctuel, puis nouvelle semaine', async ({ page }) => {
+  await page.getByRole('button', { name: 'Partir de 20 produits courants' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('20 à prendre')
+
+  await add(page, 'Bougies')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('21 à prendre')
+  await page.getByLabel('Bougies dans le caddie').check({ force: true })
+  await page.getByLabel('Lait dans le caddie').check({ force: true })
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('19 à prendre')
+
+  await page.reload()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('19 à prendre')
+
+  await page.getByRole('button', { name: 'Nouvelle semaine' }).click()
+  await page.getByRole('button', { name: 'Remettre la base dans la liste' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('20 à prendre')
+  await expect(page.getByLabel('Bougies dans le caddie')).toHaveCount(0)
+
+  await tab(page, 'Produits')
+  await expect(page.getByRole('button', { name: /Bougies/ })).toBeVisible()
+})
+
+test('ne pas prendre un produit de la base cette semaine', async ({ page }) => {
+  await page.getByRole('button', { name: 'Partir de 20 produits courants' }).click()
+  await tab(page, 'Base')
+  await page.getByLabel('Riz cette semaine').uncheck({ force: true })
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('20 produits chaque semaine')
+  await tab(page, 'Liste')
+  await expect(page.getByLabel('Riz dans le caddie')).toHaveCount(0)
+})
+
+test('scanner avec la caméra, noter, puis reconnaître le produit', async ({ page }) => {
+  await page.getByRole('button', { name: 'Scanner' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Nouveau produit' })
+  await expect(sheet.getByLabel('Nom')).toHaveValue('Pâte à tartiner', { timeout: 15_000 })
+  await expect(sheet.getByLabel('Marque')).toHaveValue('Nutella')
+  await expect(sheet.getByLabel('Rayon')).toHaveValue('epicerie-sucree')
+  await sheet.getByLabel('4 sur 5').click()
+  await sheet.getByLabel('Commentaire').fill('Trop bon')
+  await sheet.getByRole('button', { name: 'Ajouter à la liste' }).click()
+  await expect(page.getByLabel('Pâte à tartiner dans le caddie')).toBeAttached()
+
+  await page.getByRole('button', { name: 'Scanner' }).click()
+  const known = page.getByRole('dialog', { name: 'Pâte à tartiner' })
+  await expect(known.getByLabel('Commentaire')).toHaveValue('Trop bon', { timeout: 15_000 })
+  await known.getByRole('button', { name: 'Fermer' }).click()
+
+  await tab(page, 'Produits')
+  await page.getByRole('button', { name: 'On a aimé' }).click()
+  await expect(page.getByText('Trop bon')).toBeVisible()
+})
+
+test('sans caméra, le numéro se tape et un produit inconnu se nomme à la main', async ({ page }) => {
+  await page.evaluate(() => {
+    navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('', 'NotAllowedError'))
+  })
+  await page.getByRole('button', { name: 'Scanner' }).click()
+  await expect(page.getByText('L’app n’a pas accès à l’appareil photo')).toBeVisible()
+  await page.getByLabel('Numéro du code-barres').fill('96385075')
+  await page.getByRole('button', { name: 'Chercher ce numéro' }).click()
+  await expect(page.getByText('Ce numéro ne correspond pas')).toBeVisible()
+  await page.getByLabel('Numéro du code-barres').fill('96385074')
+  await page.getByRole('button', { name: 'Chercher ce numéro' }).click()
+  await expect(page.getByText('Ce code-barres (96385074) est inconnu')).toBeVisible()
+  await page.getByLabel('Nom').fill('Savon du marché')
+  await page.getByRole('button', { name: 'Ajouter à la liste' }).click()
+  await expect(page.getByLabel('Savon du marché dans le caddie')).toBeAttached()
+})
+
+test('ajouter un rayon et y ranger un produit', async ({ page }) => {
+  await add(page, 'Croquettes')
+  await tab(page, 'Partage')
+  await page.getByLabel('Nouveau rayon').fill('Animaux')
+  await page.getByRole('button', { name: 'Ajouter', exact: true }).click()
+  await tab(page, 'Liste')
+  await page.getByRole('button', { name: 'Croquettes' }).click()
+  await page.getByLabel('Rayon').selectOption({ label: 'Animaux' })
+  await page.getByRole('button', { name: 'Enregistrer' }).click()
+  await expect(page.getByRole('heading', { name: 'Animaux' })).toBeVisible()
+})

@@ -1,0 +1,47 @@
+# Nos courses
+
+La liste de courses de la maison, à deux, sur téléphone.
+
+- **Liste** : ce qu'il reste à prendre, rangé par rayon.
+- **Base** : ce qu'on achète chaque semaine. « Nouvelle semaine » la remet dans la liste.
+- **Produits** : tout ce qu'on a déjà acheté, avec une note sur 5 et un commentaire.
+- **Scanner** : le code-barres retrouve le produit dans [Open Food Facts](https://world.openfoodfacts.org), ou dans nos propres produits s'il est déjà connu.
+- **Partage** : une liste commune, synchronisée en direct, utilisable sans réseau dans le magasin.
+
+## Mise en service
+
+### 1. Firebase, pour le partage
+
+Dans la [console Firebase](https://console.firebase.google.com), avec le plan gratuit Spark :
+
+1. Créer un projet.
+2. **Firestore Database** : créer une base en mode production, dans une région européenne.
+3. **Firestore Database > Règles** : coller le contenu de [`firestore.rules`](firestore.rules) et publier.
+4. **Authentication > Mode de connexion** : activer « Anonyme ».
+5. **Paramètres du projet > Vos applications** : ajouter une application web et copier `firebaseConfig` dans [`src/firebase-config.ts`](src/firebase-config.ts).
+
+Cette configuration n'est pas secrète. Les données sont protégées par les règles et par le code de la liste : 20 caractères aléatoires, que seules les personnes invitées connaissent. Il ne faut donc pas publier ce code.
+
+### 2. GitHub Pages, pour l'adresse de l'app
+
+Avec un compte GitHub gratuit, Pages demande un dépôt public.
+
+1. **Settings > General > Change visibility** : rendre le dépôt public.
+2. **Settings > Pages > Source** : choisir « GitHub Actions ».
+3. **Actions > Mettre en ligne > Run workflow**. Ensuite, chaque changement sur `main` est publié tout seul.
+
+### 3. Sur les téléphones
+
+Ouvrir l'adresse dans Chrome, puis menu **⋮ > Ajouter à l'écran d'accueil**. L'un crée la liste dans **Partage** et envoie l'invitation à l'autre.
+
+## Développement
+
+```sh
+npm install
+npm run dev
+npm test            # règles de la liste, rayons, codes-barres
+npm run test:e2e    # parcours sur un écran de téléphone, caméra simulée
+npm run test:sync   # deux téléphones contre l'émulateur Firebase (Java 21)
+```
+
+Les tests de navigateur demandent `npx playwright install chromium`.

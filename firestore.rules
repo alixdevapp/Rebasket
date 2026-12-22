@@ -1,0 +1,32 @@
+rules_version = '2';
+
+// L'identifiant d'une liste est un code aléatoire de 20 caractères : le connaître donne accès à la liste.
+// Personne ne peut parcourir les listes existantes, car `list` n'est jamais autorisé sur /lists.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /lists/{code} {
+      allow get: if request.auth != null;
+      allow create, update: if request.auth != null
+        && code.matches('^[a-z0-9]{20}$')
+        && request.resource.data.keys().hasOnly(['sections'])
+        && request.resource.data.sections is list
+        && request.resource.data.sections.size() <= 100;
+
+      match /products/{product} {
+        allow read, delete: if request.auth != null;
+        allow create, update: if request.auth != null
+          && exists(/databases/$(database)/documents/lists/$(code))
+          && request.resource.data.keys().hasOnly(['id', 'name', 'sectionId', 'inBase', 'inList', 'checked',
+               'qty', 'brand', 'barcode', 'image', 'rating', 'comment'])
+          && request.resource.data.id == product
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 200
+          && request.resource.data.comment.size() <= 1000
+          && request.resource.data.rating is int
+          && request.resource.data.rating >= 0
+          && request.resource.data.rating <= 5;
+      }
+    }
+  }
+}

@@ -1,0 +1,175 @@
+export interface Section {
+  id: string
+  name: string
+}
+
+export interface Product {
+  id: string
+  name: string
+  sectionId: string
+  /** Fait partie de ce qu'on achète chaque semaine. */
+  inBase: boolean
+  /** Est dans la liste en cours. */
+  inList: boolean
+  /** Est déjà dans le caddie. */
+  checked: boolean
+  qty: string
+  brand: string
+  barcode: string
+  image: string
+  /** 0 = pas encore noté, sinon 1 à 5. */
+  rating: number
+  comment: string
+}
+
+export interface ListState {
+  sections: Section[]
+  products: Product[]
+}
+
+export const DEFAULT_SECTIONS: Section[] = [
+  { id: 'fruits-legumes', name: 'Fruits et légumes' },
+  { id: 'boucherie', name: 'Viande et poisson' },
+  { id: 'frais', name: 'Frais et crémerie' },
+  { id: 'boulangerie', name: 'Boulangerie' },
+  { id: 'epicerie-salee', name: 'Épicerie salée' },
+  { id: 'epicerie-sucree', name: 'Épicerie sucrée' },
+  { id: 'boissons', name: 'Boissons' },
+  { id: 'surgeles', name: 'Surgelés' },
+  { id: 'hygiene', name: 'Hygiène' },
+  { id: 'maison', name: 'Entretien et maison' },
+  { id: 'divers', name: 'Divers' },
+]
+
+const STARTER: [string, string][] = [
+  ['Bananes', 'fruits-legumes'],
+  ['Pommes', 'fruits-legumes'],
+  ['Tomates', 'fruits-legumes'],
+  ['Salade', 'fruits-legumes'],
+  ['Pommes de terre', 'fruits-legumes'],
+  ['Oignons', 'fruits-legumes'],
+  ['Poulet', 'boucherie'],
+  ['Jambon', 'boucherie'],
+  ['Lait', 'frais'],
+  ['Œufs', 'frais'],
+  ['Beurre', 'frais'],
+  ['Yaourts', 'frais'],
+  ['Fromage râpé', 'frais'],
+  ['Pain', 'boulangerie'],
+  ['Pâtes', 'epicerie-salee'],
+  ['Riz', 'epicerie-salee'],
+  ['Café', 'epicerie-sucree'],
+  ['Eau', 'boissons'],
+  ['Papier toilette', 'hygiene'],
+  ['Liquide vaisselle', 'maison'],
+]
+
+const ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789'
+
+/** Identifiant aléatoire. Celui d'une liste partagée lui sert aussi de clé d'accès. */
+export function randomId(length = 20): string {
+  let id = ''
+  while (id.length < length) {
+    for (const byte of crypto.getRandomValues(new Uint8Array(length * 2))) {
+      // On écarte les octets qui favoriseraient certaines lettres.
+      if (byte < ALPHABET.length * 8 && id.length < length) id += ALPHABET[byte % ALPHABET.length]
+    }
+  }
+  return id
+}
+
+export function newProduct(fields: Partial<Product> & { name: string }): Product {
+  return {
+    id: randomId(),
+    sectionId: guessSection(fields.name),
+    inBase: false,
+    inList: false,
+    checked: false,
+    qty: '',
+    brand: '',
+    barcode: '',
+    image: '',
+    rating: 0,
+    comment: '',
+    ...fields,
+  }
+}
+
+export function emptyState(): ListState {
+  return { sections: DEFAULT_SECTIONS, products: [] }
+}
+
+export function starterProducts(): Product[] {
+  return STARTER.map(([name, sectionId]) => newProduct({ name, sectionId, inBase: true, inList: true }))
+}
+
+export function normalize(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/œ/g, 'oe')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+}
+
+// Le premier rayon qui correspond gagne, donc les cas précis passent avant les généraux.
+const KEYWORDS: [string, string[]][] = [
+  ['surgeles', ['surgele', 'glace', 'frozen', 'ice cream']],
+  ['hygiene', ['papier toilette', 'dentifrice', 'shampo', 'savon', 'gel douche', 'deodorant', 'coton', 'rasoir', 'couche', 'mouchoir']],
+  ['maison', ['lessive', 'liquide vaisselle', 'eponge', 'sac poubelle', 'essuie tout', 'javel', 'nettoyant', 'pile', 'ampoule', 'aluminium']],
+  ['boissons', ['eau', 'jus', 'biere', 'vin', 'soda', 'coca', 'sirop', 'limonade', 'boisson', 'beverages']],
+  ['boulangerie', ['pain', 'baguette', 'brioche', 'croissant', 'breads']],
+  ['epicerie-sucree', ['chocolat', 'biscuit', 'gateau', 'confiture', 'miel', 'sucre', 'cafe', 'the', 'cereale', 'farine', 'compote', 'bonbon', 'tartiner', 'sweet', 'breakfasts', 'spreads']],
+  ['epicerie-salee', ['pate', 'spaghetti', 'riz', 'huile', 'vinaigre', 'sel', 'poivre', 'moutarde', 'conserve', 'sauce', 'chips', 'lentille', 'pois chiche', 'semoule', 'soupe', 'thon', 'ketchup', 'mayonnaise', 'pastas', 'canned', 'salty snacks', 'condiments', 'cereals and potatoes']],
+  ['boucherie', ['poulet', 'boeuf', 'porc', 'veau', 'dinde', 'jambon', 'steak', 'saucisse', 'lardon', 'poisson', 'saumon', 'cabillaud', 'crevette', 'viande', 'meats', 'seafood']],
+  ['frais', ['lait', 'yaourt', 'fromage', 'beurre', 'creme', 'oeuf', 'mozzarella', 'comte', 'emmental', 'camembert', 'dairies', 'cheeses', 'eggs']],
+  ['fruits-legumes', ['pomme', 'banane', 'poire', 'orange', 'citron', 'clementine', 'fraise', 'raisin', 'kiwi', 'avocat', 'tomate', 'salade', 'carotte', 'courgette', 'aubergine', 'poivron', 'oignon', 'ail', 'champignon', 'concombre', 'poireau', 'brocoli', 'chou', 'epinard', 'haricot', 'persil', 'fresh fruits', 'fresh vegetables']],
+]
+
+const EXCEPTIONS: [RegExp, string][] = [
+  [/^pommes? de terre\b/, 'fruits-legumes'],
+  [/\bsauce tomate\b|\bconcentre de tomate/, 'epicerie-salee'],
+  [/\bcreme (dessert|fraiche)\b/, 'frais'],
+  [/\blait de (coco|corps)\b/, 'epicerie-salee'],
+]
+
+export function guessSection(name: string, categories: string[] = []): string {
+  const label = normalize(name)
+  for (const [pattern, id] of EXCEPTIONS) if (pattern.test(label)) return id
+  for (const text of [label, normalize(categories.map((c) => c.replace(/^\w\w:/, '')).join(' | '))]) {
+    if (!text) continue
+    for (const [id, words] of KEYWORDS) {
+      if (words.some((w) => new RegExp(`(^| )${w}(s|x|es)?( |$)`).test(text))) return id
+    }
+  }
+  return 'divers'
+}
+
+/** Regroupe par rayon, dans l'ordre du magasin. Un rayon supprimé ne fait pas disparaître ses produits. */
+export function groupBySection(products: Product[], sections: Section[]): { section: Section; products: Product[] }[] {
+  const known = new Set(sections.map((s) => s.id))
+  const byName = (a: Product, b: Product) => a.name.localeCompare(b.name, 'fr')
+  return [
+    ...sections.map((section) => ({ section, products: products.filter((p) => p.sectionId === section.id) })),
+    { section: { id: '', name: 'Sans rayon' }, products: products.filter((p) => !known.has(p.sectionId)) },
+  ]
+    .filter((group) => group.products.length > 0)
+    .map((group) => ({ ...group, products: group.products.sort(byName) }))
+}
+
+/**
+ * Ce qui change pour repartir sur une nouvelle semaine : la base revient entière, les achats
+ * ponctuels déjà faits sortent, et ceux qu'on n'a pas trouvés restent.
+ */
+export function newWeekChanges(products: Product[]): Product[] {
+  return products
+    .map((p) => ({ ...p, inList: p.inBase || (p.inList && !p.checked), checked: false }))
+    .filter((next, i) => next.inList !== products[i].inList || next.checked !== products[i].checked)
+}
+
+export function search(products: Product[], query: string): Product[] {
+  const q = normalize(query)
+  if (!q) return products
+  return products.filter((p) => normalize(`${p.name} ${p.brand}`).includes(q))
+}

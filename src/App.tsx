@@ -1,0 +1,217 @@
+import { useEffect, useMemo, useState } from 'preact/hooks'
+import { firebaseConfig } from './firebase-config'
+import { newProduct, starterProducts, type ListState, type Product } from './model'
+import { LocalStore, parseCode, readCode, writeCode, type Store } from './store'
+import { AddBar } from './AddBar'
+import { BaseView, ListView, ProductsView } from './views'
+import { ProductSheet } from './ProductSheet'
+import { Scanner } from './Scanner'
+import { Settings } from './Settings'
+import { Icon, Sheet } from './ui'
+
+type Tab = 'liste' | 'base' | 'produits' | 'reglages'
+
+const TABS: { id: Tab; label: string; icon: string }[] = [
+  { id: 'liste', label: 'Liste', icon: 'list' },
+  { id: 'base', label: 'Base', icon: 'repeat' },
+  { id: 'produits', label: 'Produits', icon: 'star' },
+  { id: 'reglages', label: 'Partage', icon: 'people' },
+]
+
+function invitationFromUrl(): string | null {
+  return location.hash.includes('rejoindre=') ? parseCode(location.hash) : null
+}
+
+export function App() {
+  const [code, setCode] = useState(readCode)
+  const [store, setStore] = useState<Store | null>(null)
+  const [state, setState] = useState<ListState | null>(null)
+  const [message, setMessage] = useState('')
+  const [tab, setTab] = useState<Tab>('liste')
+  const [editing, setEditing] = useState<{ product: Product; isNew: boolean } | null>(null)
+  const [scanning, setScanning] = useState(false)
+  const [invitation, setInvitation] = useState(invitationFromUrl)
+
+  useEffect(() => {
+    const onHash = () => setInvitation(invitationFromUrl())
+    addEventListener('hashchange', onHash)
+    return () => removeEventListener('hashchange', onHash)
+  }, [])
+
+  useEffect(() => {
+    let stop = () => {}
+    let cancelled = false
+    setState(null)
+    setStore(null)
+    const open = async () => {
+      const next: Store = code && firebaseConfig ? new (await import('./cloud')).CloudStore(code) : new LocalStore()
+      if (cancelled) return
+      setStore(next)
+      stop = next.subscribe(setState, setMessage)
+    }
+    open().catch(() => setMessage('L’app n’a pas pu ouvrir la liste. Vérifie la connexion puis rouvre-la.'))
+    return () => {
+      cancelled = true
+      stop()
+    }
+  }, [code])
+
+  useEffect(() => {
+    if (!message) return
+    const timer = setTimeout(() => setMessage(''), 6000)
+    return () => clearTimeout(timer)
+  }, [message])
+
+  const link = (next: string | null) => {
+    writeCode(next)
+    setCode(next)
+  }
+
+  const closeInvitation = () => {
+    history.replaceState(null, '', location.pathname + location.search)
+    setInvitation(null)
+  }
+
+  // Le produit ouvert suit les changements faits sur l'autre téléphone.
+  const open = useMemo(() => {
+    if (!editing) return null
+    const live = state?.products.find((p) => p.id === editing.product.id)
+    return live ? { product: live, isNew: false } : editing.isNew ? editing : null
+  }, [editing, state])
+
+  if (!state || !store) {
+    return (
+      <main class="loading">
+        <p>{message || 'Ouverture de la liste…'}</p>
+        {code && <button class="quiet" onClick={() => link(null)}>Utiliser ce téléphone sans partage</button>}
+      </main>
+    )
+  }
+
+  const { products, sections } = state
+  const showTab = (id: Tab) => {
+    setTab(id)
+    scrollTo(0, 0)
+  }
+  const addByName = (name: string) => {
+    const product = newProduct({ name, inList: tab !== 'produits', inBase: tab === 'base' })
+    store.save([product])
+    setMessage(tab === 'base' ? `${name} ajouté à la base et à la liste` : `${name} ajouté`)
+  }
+  const addExisting = (p: Product) => {
+    if (tab === 'produits') return setEditing({ product: p, isNew: false })
+    store.save([{ ...p, inList: true, checked: false, inBase: p.inBase || tab === 'base' }])
+    setMessage(`${p.name} ajouté`)
+  }
+
+  return (
+    <>
+      <main>
+        {tab !== 'reglages' && (
+          <AddBar products={products} onAdd={addByName} onPick={addExisting} onScan={() => setScanning(true)} />
+        )}
+        {products.length === 0 && tab !== 'reglages' ? (
+          <section class="welcome">
+            <h1>On commence par quoi&nbsp;?</h1>
+            <p>La base, c’est ce que vous achetez chaque semaine. Elle revient toute seule dans la liste.</p>
+            <button class="primary" onClick={() => store.save(starterProducts())}>
+              Partir de 20 produits courants
+            </button>
+            <p class="hint">Ou ajoute ton premier produit avec le champ du haut.</p>
+          </section>
+        ) : (
+          <>
+            {tab === 'liste' && (
+              <ListView state={state} onSave={(p) => store.save(p)} onOpen={(product) => setEditing({ product, isNew: false })} />
+            )}
+            {tab === 'base' && (
+              <BaseView state={state} onSave={(p) => store.save(p)} onOpen={(product) => setEditing({ product, isNew: false })} />
+            )}
+            {tab === 'produits' && (
+              <ProductsView state={state} onOpen={(product) => setEditing({ product, isNew: false })} />
+            )}
+          </>
+        )}
+        {tab === 'reglages' && (
+          <Settings state={state} code={code} onLink={link} onSections={(next) => store.setSections(next)} />
+        )}
+      </main>
+
+      <nav aria-label="Écrans">
+        {TABS.map((t) => (
+          <button key={t.id} aria-current={tab === t.id ? 'page' : undefined} onClick={() => showTab(t.id)}>
+            <Icon name={t.icon} />
+            {t.label}
+          </button>
+        ))}
+      </nav>
+
+      <div class="toast" role="status">{message && <span>{message}</span>}</div>
+
+      {scanning && (
+        <Scanner
+          products={products}
+          onClose={() => setScanning(false)}
+          onFound={(product, isNew) => {
+            setScanning(false)
+            setEditing({ product, isNew })
+          }}
+        />
+      )}
+      {open && (
+        <ProductSheet
+          key={open.product.id}
+          product={open.product}
+          isNew={open.isNew}
+          sections={sections}
+          onClose={() => setEditing(null)}
+          onSave={(product) => store.save([product])}
+          onDelete={() => {
+            store.remove(open.product.id)
+            setEditing(null)
+          }}
+        />
+      )}
+      {invitation && invitation !== code && (
+        <Sheet title="Rejoindre la liste partagée" onClose={closeInvitation}>
+          <JoinConfirm
+            code={invitation}
+            hasProducts={products.length > 0}
+            onJoined={() => {
+              closeInvitation()
+              link(invitation)
+            }}
+          />
+        </Sheet>
+      )}
+    </>
+  )
+}
+
+export function JoinConfirm(props: { code: string; hasProducts: boolean; onJoined: () => void }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const join = async () => {
+    setBusy(true)
+    setError('')
+    try {
+      const { sharedListExists } = await import('./cloud')
+      if (await sharedListExists(props.code)) props.onJoined()
+      else setError('Aucune liste ne correspond à cette invitation. Demande un nouveau lien.')
+    } catch {
+      setError('Impossible de joindre la liste. Vérifie la connexion et réessaie.')
+    }
+    setBusy(false)
+  }
+  if (!firebaseConfig) return <p>Le partage n’est pas encore activé dans cette version de l’app.</p>
+  return (
+    <>
+      <p>
+        Vous verrez la même liste sur vos deux téléphones.
+        {props.hasProducts && ' Celle de ce téléphone est mise de côté, et revient si tu quittes le partage.'}
+      </p>
+      {error && <p class="error" role="alert">{error}</p>}
+      <button class="primary" disabled={busy} onClick={join}>{busy ? 'Connexion…' : 'Rejoindre la liste'}</button>
+    </>
+  )
+}

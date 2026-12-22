@@ -1,0 +1,159 @@
+import { useState } from 'preact/hooks'
+import { groupBySection, newWeekChanges, type ListState, type Product } from './model'
+import { Icon, Sheet, Stars } from './ui'
+
+interface ViewProps {
+  state: ListState
+  onSave: (products: Product[]) => void
+  onOpen: (product: Product) => void
+}
+
+function Details({ product: p }: { product: Product }) {
+  return (
+    <span class="details">
+      <span class="name">{p.name}</span>
+      {p.brand && <small>{p.brand}</small>}
+      <Stars value={p.rating} />
+    </span>
+  )
+}
+
+export function ListView({ state, onSave, onOpen }: ViewProps) {
+  const [confirming, setConfirming] = useState(false)
+  const list = state.products.filter((p) => p.inList)
+  const left = list.filter((p) => !p.checked).length
+  const oneOffsDone = list.filter((p) => p.checked && !p.inBase).length
+
+  return (
+    <>
+      <header class="title">
+        <h1>{list.length === 0 ? 'La liste est vide' : left === 0 ? 'Tout est dans le caddie' : `${left} à prendre`}</h1>
+        {list.length > 0 && <progress max={list.length} value={list.length - left} aria-label="Avancement des courses" />}
+      </header>
+
+      {groupBySection(list, state.sections).map(({ section, products }) => (
+        <section key={section.id} class="group">
+          <h2>{section.name}</h2>
+          <ul>
+            {[...products].sort((a, b) => Number(a.checked) - Number(b.checked)).map((p) => (
+              <li key={p.id} class={p.checked ? 'row done' : 'row'}>
+                <label class="check">
+                  <input
+                    type="checkbox"
+                    checked={p.checked}
+                    aria-label={`${p.name} dans le caddie`}
+                    onChange={(e) => onSave([{ ...p, checked: e.currentTarget.checked }])}
+                  />
+                  <span><Icon name="check" /></span>
+                </label>
+                <button class="open" onClick={() => onOpen(p)}>
+                  <Details product={p} />
+                  {p.qty && <b>{p.qty}</b>}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+
+      <button class={left === 0 ? 'primary' : 'quiet'} onClick={() => setConfirming(true)}>Nouvelle semaine</button>
+
+      {confirming && (
+        <Sheet title="Commencer une nouvelle semaine" onClose={() => setConfirming(false)}>
+          <p>
+            Toute la base revient dans la liste, rien n’est coché.
+            {oneOffsDone > 0 && ` ${oneOffsDone > 1 ? `Les ${oneOffsDone} achats ponctuels déjà pris sortent` : 'L’achat ponctuel déjà pris sort'} de la liste.`}
+            {' '}Ce que vous n’avez pas trouvé y reste.
+          </p>
+          <button
+            class="primary"
+            onClick={() => {
+              onSave(newWeekChanges(state.products))
+              setConfirming(false)
+            }}
+          >
+            Remettre la base dans la liste
+          </button>
+        </Sheet>
+      )}
+    </>
+  )
+}
+
+export function BaseView({ state, onSave, onOpen }: ViewProps) {
+  const base = state.products.filter((p) => p.inBase)
+  return (
+    <>
+      <header class="title">
+        <h1>{base.length} produit{base.length > 1 ? 's' : ''} chaque semaine</h1>
+        <p>Décoche ce que vous ne voulez pas cette fois. La base ne change pas.</p>
+      </header>
+      {groupBySection(base, state.sections).map(({ section, products }) => (
+        <section key={section.id} class="group">
+          <h2>{section.name}</h2>
+          <ul>
+            {products.map((p) => (
+              <li key={p.id} class="row">
+                <button class="open" onClick={() => onOpen(p)}>
+                  <Details product={p} />
+                  {p.qty && <b>{p.qty}</b>}
+                </button>
+                <label class="switch">
+                  <input
+                    type="checkbox"
+                    role="switch"
+                    checked={p.inList}
+                    aria-label={`${p.name} cette semaine`}
+                    onChange={(e) => onSave([{ ...p, inList: e.currentTarget.checked, checked: false }])}
+                  />
+                  <span />
+                </label>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </>
+  )
+}
+
+const FILTERS: { label: string; keep: (p: Product) => boolean }[] = [
+  { label: 'Tous', keep: () => true },
+  { label: 'On a aimé', keep: (p) => p.rating >= 4 },
+  { label: 'À éviter', keep: (p) => p.rating > 0 && p.rating <= 2 },
+  { label: 'Pas encore notés', keep: (p) => p.rating === 0 },
+]
+
+export function ProductsView({ state, onOpen }: Omit<ViewProps, 'onSave'>) {
+  const [filter, setFilter] = useState(0)
+  const shown = state.products.filter(FILTERS[filter].keep)
+  return (
+    <>
+      <header class="title"><h1>Tous nos produits</h1></header>
+      <div class="filters" role="group" aria-label="Filtrer les produits">
+        {FILTERS.map((f, i) => (
+          <button key={f.label} aria-pressed={filter === i} onClick={() => setFilter(i)}>{f.label}</button>
+        ))}
+      </div>
+      {shown.length === 0 && <p class="empty">Aucun produit ici pour l’instant. Ouvre un produit pour lui donner une note.</p>}
+      {groupBySection(shown, state.sections).map(({ section, products }) => (
+        <section key={section.id} class="group">
+          <h2>{section.name}</h2>
+          <ul>
+            {products.map((p) => (
+              <li key={p.id} class="row">
+                <button class="open" onClick={() => onOpen(p)}>
+                  {p.image && <img src={p.image} alt="" loading="lazy" />}
+                  <span class="details">
+                    <Details product={p} />
+                    {p.comment && <q>{p.comment}</q>}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </>
+  )
+}
