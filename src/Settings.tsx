@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks'
 import { JoinConfirm } from './App'
 import { firebaseConfig } from './firebase-config'
 import { randomId, type ListState, type Section } from './model'
+import { invitationUrl, shareInvitation } from './native'
 import { parseCode } from './store'
 import { Icon, Sheet } from './ui'
 
@@ -37,12 +38,9 @@ function Sharing({ state, code, onLink }: { state: ListState; code: string | nul
   }
 
   if (code) {
-    const url = `${location.origin}${location.pathname}#rejoindre=${code}`
+    const url = invitationUrl(code)
     const share = async () => {
-      if (navigator.share) {
-        await navigator.share({ title: 'Rebasket', text: 'Rejoins notre liste de courses', url }).catch(() => {})
-        return
-      }
+      if (await shareInvitation(url)) return
       try {
         await navigator.clipboard.writeText(url)
         setNote('Lien copié')

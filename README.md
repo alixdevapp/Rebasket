@@ -34,6 +34,19 @@ Avec un compte GitHub gratuit, Pages demande un dépôt public.
 
 Ouvrir l'adresse dans Chrome, puis menu **⋮ > Ajouter à l'écran d'accueil**. L'un crée la liste dans **Partage** et envoie l'invitation à l'autre.
 
+## APK Android
+
+L'APK contient l'app entière et utilise la même liste partagée que le site. Il faut Java 21 et le SDK Android 36.
+
+```sh
+npm run build && npx cap sync android
+cd android && REBASKET_KEYSTORE_PROPERTIES=/chemin/keystore.properties ./gradlew assembleRelease
+```
+
+À chaque nouvel APK, augmenter `versionCode` et `versionName` dans `android/app/build.gradle`.
+
+La clé de signature ne doit jamais être dans ce dépôt. Sans elle, une mise à jour ne peut pas s'installer par-dessus l'app existante.
+
 ## Développement
 
 ```sh
