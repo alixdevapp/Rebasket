@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks'
+import { tr } from './i18n'
 import { Sheet } from './ui'
 import { findUpdate, installedVersion, installUpdate, postpone, type Update } from './updates'
 
@@ -14,18 +15,18 @@ export function UpdateSheet({ update, onClose }: { update: Update; onClose: () =
   }
 
   return (
-    <Sheet title={`Rebasket ${update.version} est disponible`} onClose={onClose}>
+    <Sheet title={tr.updateAvailable(update.version)} onClose={onClose}>
       {update.notes && <p class="notes">{update.notes}</p>}
-      <p>Votre liste, vos notes et vos réglages restent en place.</p>
+      <p>{tr.updateKeeps}</p>
       {failed && (
         <p class="error" role="alert">
-          Le téléchargement a échoué. Réessaie, ou <a href={update.url} target="_blank" rel="noreferrer">télécharge le fichier dans Chrome</a>.
+          {tr.updateFailed} <a href={update.url} target="_blank" rel="noreferrer">{tr.updateFile}</a>.
         </p>
       )}
       <button class="primary" disabled={percent !== null} onClick={install}>
-        {percent === null ? 'Mettre à jour' : `Téléchargement… ${percent} %`}
+        {percent === null ? tr.update : tr.downloading(percent)}
       </button>
-      <button class="quiet" onClick={() => { postpone(update); onClose() }}>Plus tard</button>
+      <button class="quiet" onClick={() => { postpone(update); onClose() }}>{tr.later}</button>
     </Sheet>
   )
 }
@@ -49,14 +50,14 @@ export function VersionCard({ onFound }: { onFound: (update: Update) => void }) 
 
   return (
     <section class="card">
-      <h2>Version {version}</h2>
+      <h2>{tr.version(version)}</h2>
       <p role="status">
-        {status === 'current' && 'Tu as la dernière version.'}
-        {status === 'failed' && 'Le site ne répond pas. Vérifie la connexion et réessaie.'}
-        {(status === 'idle' || status === 'busy') && 'L’app cherche les mises à jour à chaque démarrage.'}
+        {status === 'current' && tr.upToDate}
+        {status === 'failed' && tr.siteDown}
+        {(status === 'idle' || status === 'busy') && tr.updateHint}
       </p>
       <button class="quiet" disabled={status === 'busy'} onClick={check}>
-        {status === 'busy' ? 'Recherche…' : 'Chercher une mise à jour'}
+        {status === 'busy' ? tr.searching : tr.findUpdate}
       </button>
     </section>
   )

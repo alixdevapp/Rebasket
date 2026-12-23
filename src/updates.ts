@@ -1,5 +1,6 @@
 import { App } from '@capacitor/app'
 import { registerPlugin, type PluginListenerHandle } from '@capacitor/core'
+import { language, type Language } from './i18n'
 import { readItem, writeItem } from './storage'
 
 /** Le dossier `telechargement` du dépôt, publié avec le site par GitHub Pages. */
@@ -36,12 +37,14 @@ export function isNewer(candidate: string, installed: string): boolean {
 interface Latest {
   version: string
   apk: string
+  /** En français, seule langue connue des versions d'avant la 1.9. */
   notes: string
+  translations?: Partial<Record<Language, string>>
 }
 
 export function updateFrom(latest: Latest, installed: string): Update | null {
   if (!isNewer(latest.version, installed)) return null
-  return { version: latest.version, url: DOWNLOADS + encodeURIComponent(latest.apk), notes: latest.notes }
+  return { version: latest.version, url: DOWNLOADS + encodeURIComponent(latest.apk), notes: latest.translations?.[language] ?? latest.notes }
 }
 
 export const installedVersion = async () => (await App.getInfo()).version

@@ -5,6 +5,7 @@ export default defineConfig({
   testDir: 'tests/sync',
   use: {
     ...devices['Pixel 7'],
+    locale: 'fr-FR',
     baseURL: 'http://127.0.0.1:4174',
     launchOptions: { executablePath: process.env.CHROMIUM_PATH },
   },

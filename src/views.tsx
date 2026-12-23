@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks'
 import { emojiFor } from './emoji'
 import { StoreMode } from './StoreMode'
+import { sectionLabel, tr } from './i18n'
 import { groupBySection, groupByShop, newWeekChanges, oftenBought, urgentFirst, type ListState, type Product } from './model'
 import type { Member } from './people'
 import { readItem, writeItem } from './storage'
@@ -26,14 +27,14 @@ function Details({ product: p, hideShop }: { product: Product; hideShop?: boolea
 
 function AddedBy({ member }: { member?: Member }) {
   if (!member) return null
-  return <span class="added-by" role="img" aria-label={`Ajouté par ${member.name}`}>{member.avatar}</span>
+  return <span class="added-by" role="img" aria-label={tr.addedBy(member.name)}>{member.avatar}</span>
 }
 
 type Grouping = 'rayon' | 'magasin'
 const GROUPING_KEY = 'courses.grouping'
-const GROUPINGS: { id: Grouping; label: string }[] = [
-  { id: 'rayon', label: 'Par rayon' },
-  { id: 'magasin', label: 'Par magasin' },
+const groupings = (): { id: Grouping; label: string }[] => [
+  { id: 'rayon', label: tr.bySection },
+  { id: 'magasin', label: tr.byShop },
 ]
 
 /** Un appui suffit pour ajouter un produit acheté régulièrement. */
@@ -81,27 +82,27 @@ export function ListView({ state, authors, shared, onAdd, onSave, onOpen, onNewW
   return (
     <>
       <header class="title">
-        <h1>{list.length === 0 ? 'La liste est vide' : left === 0 ? 'Panier plein, bravo à vous deux.' : `${left} à prendre`}</h1>
-        {list.length > 0 && <progress max={list.length} value={list.length - left} aria-label="Avancement des courses" />}
+        <h1>{list.length === 0 ? tr.listEmpty : left === 0 ? tr.listDone : tr.left(left)}</h1>
+        {list.length > 0 && <progress max={list.length} value={list.length - left} aria-label={tr.progress} />}
       </header>
 
-      {left > 0 && <button class="primary" onClick={() => setShopping(true)}>Mode magasin</button>}
+      {left > 0 && <button class="primary" onClick={() => setShopping(true)}>{tr.storeMode}</button>}
       {shopping && <StoreMode state={state} byShop={byShop} onSave={onSave} onClose={() => setShopping(false)} />}
 
       {list.length > 0 && (
-        <div class="filters" role="group" aria-label="Trier la liste">
-          {GROUPINGS.map((g) => (
+        <div class="filters" role="group" aria-label={tr.sortList}>
+          {groupings().map((g) => (
             <button key={g.id} aria-pressed={grouping === g.id} onClick={() => chooseGrouping(g.id)}>{g.label}</button>
           ))}
         </div>
       )}
       {byShop && list.length > 0 && !list.some((p) => p.shop) && (
-        <p class="hint">Aucun magasin pour l’instant. Écris par exemple « lait @Lidl », ou touche les trois points d’un produit.</p>
+        <p class="hint">{tr.noShopYet}</p>
       )}
 
       {(byShop ? groupByShop : groupBySection)(list, state.sections).map(({ section, products }) => (
         <section key={section.id} class="group">
-          <h2>{section.name}</h2>
+          <h2>{sectionLabel(section)}</h2>
           <ul>
             {urgentFirst(products).sort((a, b) => Number(a.checked) - Number(b.checked)).map((p) => (
               <li key={p.id} class={p.checked ? 'row done' : 'row'}>
@@ -109,7 +110,7 @@ export function ListView({ state, authors, shared, onAdd, onSave, onOpen, onNewW
                   <input
                     type="checkbox"
                     checked={p.checked}
-                    aria-label={`${p.name} dans le caddie`}
+                    aria-label={tr.inCart(p.name)}
                     onChange={(e) => onSave([{ ...p, checked: e.currentTarget.checked }])}
                   />
                   <span class="box"><Icon name="check" /></span>
@@ -117,7 +118,7 @@ export function ListView({ state, authors, shared, onAdd, onSave, onOpen, onNewW
                   <Quantity value={p.qty} />
                   <AddedBy member={avatars.get(p.addedBy)} />
                 </label>
-                <button class="more" aria-label={`Modifier ${p.name}`} onClick={() => onOpen(p)}><Icon name="more" /></button>
+                <button class="more" aria-label={tr.editProduct(p.name)} onClick={() => onOpen(p)}><Icon name="more" /></button>
               </li>
             ))}
           </ul>
@@ -125,14 +126,14 @@ export function ListView({ state, authors, shared, onAdd, onSave, onOpen, onNewW
       ))}
 
       <OftenBought
-        title="Souvent achetés"
+        title={tr.oftenBought}
         products={oftenBought(state.products).filter((p) => !p.inList)}
-        label={(p) => `Ajouter ${p.name} à la liste`}
+        label={(p) => tr.addToList(p.name)}
         onPick={onAdd}
       />
 
-      <button class={left === 0 ? 'primary' : 'quiet'} onClick={() => setConfirming(true)}>Nouvelle semaine</button>
-      <button class="quiet danger-text" onClick={() => setEmptying(true)}>Vider ou tout supprimer</button>
+      <button class={left === 0 ? 'primary' : 'quiet'} onClick={() => setConfirming(true)}>{tr.newWeek}</button>
+      <button class="quiet danger-text" onClick={() => setEmptying(true)}>{tr.emptyOrRemove}</button>
 
       {emptying && (
         <EmptySheet
@@ -146,11 +147,9 @@ export function ListView({ state, authors, shared, onAdd, onSave, onOpen, onNewW
       )}
 
       {confirming && (
-        <Sheet title="Commencer une nouvelle semaine" onClose={() => setConfirming(false)}>
+        <Sheet title={tr.newWeekTitle} onClose={() => setConfirming(false)}>
           <p>
-            Toute la base revient dans la liste, rien n’est coché.
-            {oneOffsDone > 0 && ` ${oneOffsDone > 1 ? `Les ${oneOffsDone} achats ponctuels déjà pris sortent` : 'L’achat ponctuel déjà pris sort'} de la liste.`}
-            {' '}Ce que vous n’avez pas trouvé y reste.
+            {tr.newWeekBase} {oneOffsDone > 0 && `${tr.newWeekOneOffs(oneOffsDone)} `}{tr.newWeekMissed}
           </p>
           <button
             class="primary"
@@ -160,7 +159,7 @@ export function ListView({ state, authors, shared, onAdd, onSave, onOpen, onNewW
               onNewWeek()
             }}
           >
-            Remettre la base dans la liste
+            {tr.newWeekConfirm}
           </button>
         </Sheet>
       )}
@@ -177,23 +176,21 @@ function EmptySheet(props: {
   onClose: () => void
 }) {
   const [removing, setRemoving] = useState(false)
-  const all = props.total > 1 ? `les ${props.total} produits` : 'le produit'
   return (
-    <Sheet title="Vider ou tout supprimer" onClose={props.onClose}>
+    <Sheet title={tr.emptyOrRemove} onClose={props.onClose}>
       {props.inList > 0 && (
         <>
-          <p>Vider la liste de courses garde vos produits, vos notes et la base.</p>
-          <button class="primary" onClick={() => { props.onClear(); props.onClose() }}>Vider la liste de courses</button>
+          <p>{tr.clearExplained}</p>
+          <button class="primary" onClick={() => { props.onClear(); props.onClose() }}>{tr.clearList}</button>
         </>
       )}
       <p>
-        Tout supprimer efface {all} de cette liste, avec la base et les notes
-        {props.shared && <b>, pour toutes les personnes qui la partagent</b>}. Vos autres listes ne changent pas.
+        {tr.removeAllExplained(props.total)}{props.shared && <b>{tr.removeAllShared}</b>}. {tr.otherListsKept}
       </p>
       {removing ? (
-        <button class="danger" onClick={() => { props.onRemoveAll(); props.onClose() }}>Oui, supprimer {all}</button>
+        <button class="danger" onClick={() => { props.onRemoveAll(); props.onClose() }}>{tr.removeAllConfirm(props.total)}</button>
       ) : (
-        <button class="quiet danger-text" onClick={() => setRemoving(true)}>Supprimer tous les produits</button>
+        <button class="quiet danger-text" onClick={() => setRemoving(true)}>{tr.removeAll}</button>
       )}
     </Sheet>
   )
@@ -204,18 +201,18 @@ export function BaseView({ state, onSave, onOpen }: ViewProps) {
   return (
     <>
       <header class="title">
-        <h1>{base.length} produit{base.length > 1 ? 's' : ''} chaque semaine</h1>
-        <p>Décoche ce que vous ne voulez pas cette fois. La base ne change pas.</p>
+        <h1>{tr.baseCount(base.length)}</h1>
+        <p>{tr.baseExplained}</p>
       </header>
       <OftenBought
-        title="Souvent achetés, à mettre dans la base ?"
+        title={tr.oftenForBase}
         products={oftenBought(state.products)}
-        label={(p) => `Mettre ${p.name} dans la base`}
+        label={(p) => tr.addToBase(p.name)}
         onPick={(p) => onSave([{ ...p, inBase: true, inList: true, checked: p.inList && p.checked }])}
       />
       {groupBySection(base, state.sections).map(({ section, products }) => (
         <section key={section.id} class="group">
-          <h2>{section.name}</h2>
+          <h2>{sectionLabel(section)}</h2>
           <ul>
             {products.map((p) => (
               <li key={p.id} class="row">
@@ -223,7 +220,7 @@ export function BaseView({ state, onSave, onOpen }: ViewProps) {
                   <Details product={p} />
                   <Quantity value={p.qty} />
                 </button>
-                <InListSwitch product={p} label={`${p.name} cette semaine`} onSave={onSave} />
+                <InListSwitch product={p} label={tr.thisWeek(p.name)} onSave={onSave} />
               </li>
             ))}
           </ul>
@@ -233,11 +230,11 @@ export function BaseView({ state, onSave, onOpen }: ViewProps) {
   )
 }
 
-const FILTERS: { label: string; keep: (p: Product) => boolean }[] = [
-  { label: 'Tous', keep: () => true },
-  { label: 'On a aimé', keep: (p) => p.rating >= 4 },
-  { label: 'À éviter', keep: (p) => p.rating > 0 && p.rating <= 2 },
-  { label: 'Pas encore notés', keep: (p) => p.rating === 0 },
+const FILTERS: { label: () => string; keep: (p: Product) => boolean }[] = [
+  { label: () => tr.filterAll, keep: () => true },
+  { label: () => tr.filterLiked, keep: (p) => p.rating >= 4 },
+  { label: () => tr.filterAvoid, keep: (p) => p.rating > 0 && p.rating <= 2 },
+  { label: () => tr.filterUnrated, keep: (p) => p.rating === 0 },
 ]
 
 /** Met un produit dans la liste en cours, ou l'en retire. */
@@ -262,18 +259,18 @@ export function ProductsView({ state, onSave, onOpen }: ViewProps) {
   return (
     <>
       <header class="title">
-        <h1>Tous nos produits</h1>
-        <p>Active un produit pour le mettre dans la liste.</p>
+        <h1>{tr.allProducts}</h1>
+        <p>{tr.allProductsExplained}</p>
       </header>
-      <div class="filters" role="group" aria-label="Filtrer les produits">
+      <div class="filters" role="group" aria-label={tr.filterProducts}>
         {FILTERS.map((f, i) => (
-          <button key={f.label} aria-pressed={filter === i} onClick={() => setFilter(i)}>{f.label}</button>
+          <button key={i} aria-pressed={filter === i} onClick={() => setFilter(i)}>{f.label()}</button>
         ))}
       </div>
-      {shown.length === 0 && <p class="empty">Aucun produit ici pour l’instant. Ouvre un produit pour lui donner une note.</p>}
+      {shown.length === 0 && <p class="empty">{tr.noProducts}</p>}
       {groupBySection(shown, state.sections).map(({ section, products }) => (
         <section key={section.id} class="group">
-          <h2>{section.name}</h2>
+          <h2>{sectionLabel(section)}</h2>
           <ul>
             {products.map((p) => (
               <li key={p.id} class="row">
@@ -283,7 +280,7 @@ export function ProductsView({ state, onSave, onOpen }: ViewProps) {
                     {p.comment && <q>{p.comment}</q>}
                   </span>
                 </button>
-                <InListSwitch product={p} label={`${p.name} dans la liste`} onSave={onSave} />
+                <InListSwitch product={p} label={tr.inList(p.name)} onSave={onSave} />
               </li>
             ))}
           </ul>

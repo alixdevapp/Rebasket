@@ -1,5 +1,6 @@
 import { registerPlugin } from '@capacitor/core'
 import { firebaseConfig } from './firebase-config'
+import { language } from './i18n'
 import { currentList, type Lists } from './lists'
 import { groupBySection, type ListState } from './model'
 import { isNative } from './native'
@@ -19,6 +20,7 @@ export function snapshotFor(lists: Lists, state: ListState, me: string | null) {
     apiKey: firebaseConfig?.apiKey ?? '',
     projectId: firebaseConfig?.projectId ?? '',
     me: me ?? '',
+    language,
     shared: lists.all.filter((l) => l.code).map((l) => ({ code: l.code, name: l.name })),
     current: {
       name,

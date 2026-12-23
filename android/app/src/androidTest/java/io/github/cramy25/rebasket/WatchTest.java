@@ -62,7 +62,7 @@ public class WatchTest {
     @Test
     public void previentEtMetLeWidgetAJour() throws Exception {
         state.setSnapshot(new JSONObject(
-            "{\"apiKey\":\"demo\",\"projectId\":\"demo\",\"me\":\"moi\",\"shared\":[{\"code\":\"" + CODE + "\",\"name\":\"Courses\"}],"
+            "{\"apiKey\":\"demo\",\"projectId\":\"demo\",\"me\":\"moi\",\"language\":\"pl\",\"shared\":[{\"code\":\"" + CODE + "\",\"name\":\"Courses\"}],"
                 + "\"current\":{\"name\":\"Courses\",\"code\":\"" + CODE + "\",\"sections\":[\"fruits\",\"frais\"],\"items\":[]}}"
         ));
         state.setNotifies(true);
@@ -99,7 +99,7 @@ public class WatchTest {
         InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> save(draw(view[0]), "widget.png"));
         describe(view[0], "");
         assertEquals(4, rows.getChildCount());
-        assertEquals("4 à prendre", ((TextView) view[0].findViewById(R.id.widget_count)).getText().toString());
+        assertEquals("4 do kupienia", ((TextView) view[0].findViewById(R.id.widget_count)).getText().toString());
         assertEquals("Bananes", ((TextView) rows.getChildAt(0).findViewById(R.id.row_name)).getText().toString());
         assertEquals("×5", ((TextView) rows.getChildAt(0).findViewById(R.id.row_qty)).getText().toString());
         assertEquals("Beurre", ((TextView) rows.getChildAt(2).findViewById(R.id.row_name)).getText().toString());
@@ -107,8 +107,21 @@ public class WatchTest {
         StatusBarNotification[] shown = context.getSystemService(NotificationManager.class).getActiveNotifications();
         assertEquals(1, shown.length);
         assertEquals("Courses", shown[0].getNotification().extras.getString(Notification.EXTRA_TITLE));
-        assertEquals("Camille a ajouté Bananes et Beurre", shown[0].getNotification().extras.getCharSequence(Notification.EXTRA_TEXT).toString());
+        assertEquals("Camille: dodano Bananes i Beurre", shown[0].getNotification().extras.getCharSequence(Notification.EXTRA_TEXT).toString());
         assertEquals(new HashSet<>(Arrays.asList("1", "2", "3", "4")), state.known(CODE));
+    }
+
+    @Test
+    public void accordeLesPhrasesDansChaqueLangue() throws Exception {
+        assertEquals("Quelqu’un a ajouté A, B, C et 2 autres produits", sentence("fr", 5));
+        assertEquals("Someone added A, B, C and 2 more products", sentence("en", 5));
+        assertEquals("Ktoś: dodano A, B, C i 2 inne produkty", sentence("pl", 5));
+        assertEquals("Ktoś: dodano A, B, C i 5 innych produktów", sentence("pl", 8));
+    }
+
+    private String sentence(String language, int count) throws Exception {
+        state.setSnapshot(new JSONObject().put("language", language));
+        return WatchWorker.sentence(state.localized(context), "", Arrays.asList("A", "B", "C", "D", "E", "F", "G", "H").subList(0, count));
     }
 
     private static void describe(View view, String indent) {

@@ -13,6 +13,7 @@ La liste de courses de la maison, à deux, sur téléphone.
 - **Mode magasin** : gros caractères et écran allumé pendant les courses.
 - **Sauvegarde** : toutes les listes dans un fichier, à restaurer sur n'importe quel téléphone.
 - **Widget et notifications** (APK) : la liste sur l'écran d'accueil, et un message quand quelqu'un ajoute un produit. Android regarde environ tous les quarts d'heure.
+- **Trois langues** : français, anglais et polonais, au choix sur chaque téléphone. Les textes sont dans `src/i18n/`, et ceux du widget dans `android/app/src/main/res/values*/`.
 
 ## Mise en service
 

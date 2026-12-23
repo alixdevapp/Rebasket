@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks'
 import { emojiFor } from './emoji'
+import { tr } from './i18n'
 import { guessSection, normalize, search, type Product } from './model'
 import { matchingShops, parseQuickAdd, sameName, shopBeingTyped, shopNames, type QuickAdd } from './quickAdd'
 import { Stars } from './ui'
@@ -42,8 +43,8 @@ export function AddBar(props: {
   return (
     <form class="add" onSubmit={submit}>
       <input
-        aria-label="Ajouter un produit"
-        placeholder="Ajouter, ex. : 2 L lait @Lidl"
+        aria-label={tr.addProduct}
+        placeholder={tr.addExample}
         value={text}
         maxLength={120}
         enterkeyhint="done"
@@ -53,7 +54,7 @@ export function AddBar(props: {
       {typed && (item.name || shops.length > 0) && (
         <div class="suggestions">
           {shops.length > 0 && (
-            <div class="shops" role="group" aria-label="Magasins">
+            <div class="shops" role="group" aria-label={tr.shops}>
               {shops.map((shop) => (
                 <button type="button" key={shop} onClick={() => setText(text.replace(/@[^@]*$/, `@${shop} `))}>{shop}</button>
               ))}
@@ -64,14 +65,14 @@ export function AddBar(props: {
               <li key={p.id}>
                 <button type="button" onClick={() => pick(p)}>
                   <span>{emojiFor(p)} {p.name}{p.brand && <small> {p.brand}</small>}</span>
-                  {extras ? <small>{extras}</small> : p.inList ? <small>dans la liste</small> : <Stars value={p.rating} />}
+                  {extras ? <small>{extras}</small> : p.inList ? <small>{tr.alreadyInList}</small> : <Stars value={p.rating} />}
                 </button>
               </li>
             ))}
             {item.name && !exact && (
               <li>
                 <button type="submit">
-                  <span>Ajouter {emojiFor({ name: item.name, sectionId: guessSection(item.name) })} {item.name}</span>
+                  <span>{tr.add} {emojiFor({ name: item.name, sectionId: guessSection(item.name) })} {item.name}</span>
                   {extras && <small>{extras}</small>}
                 </button>
               </li>

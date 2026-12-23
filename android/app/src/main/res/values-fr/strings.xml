@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="channel_added">Produits ajoutés</string>
+    <string name="widget_description">Ce qu’il reste à prendre dans la liste en cours</string>
+    <string name="widget_count">%d à prendre</string>
+    <string name="widget_empty">Rien à prendre</string>
+    <string name="widget_open_once">Ouvre Rebasket une fois pour voir ta liste ici.</string>
+    <string name="added_by">%1$s a ajouté %2$s</string>
+    <string name="someone">Quelqu’un</string>
+    <string name="and_word">et</string>
+    <plurals name="other_products">
+        <item quantity="one">%d autre produit</item>
+        <item quantity="many">%d autres produits</item>
+        <item quantity="other">%d autres produits</item>
+    </plurals>
+</resources>

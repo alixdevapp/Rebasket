@@ -1,3 +1,4 @@
+import { language, tr } from './i18n'
 import { readItem, writeItem } from './storage'
 
 export interface Profile {
@@ -44,8 +45,8 @@ export const markProfileAsked = () => writeItem(ASKED_KEY, '1')
 export function lastSeen(seen: number, now = Date.now()): string {
   const day = (time: number) => new Date(time).setHours(0, 0, 0, 0)
   const days = Math.round((day(now) - day(seen)) / 86_400_000)
-  if (days <= 0) return 'Aujourd’hui'
-  if (days === 1) return 'Hier'
-  if (days < 7) return `Il y a ${days} jours`
-  return `Le ${new Date(seen).toLocaleDateString('fr', { day: 'numeric', month: 'long' })}`
+  if (days <= 0) return tr.today
+  if (days === 1) return tr.yesterday
+  if (days < 7) return tr.daysAgo(days)
+  return tr.onDate(new Date(seen).toLocaleDateString(language, { day: 'numeric', month: 'long' }))
 }

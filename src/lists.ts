@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import { randomId } from './model'
 import { readItem, removeItem, writeItem } from './storage'
 
@@ -31,7 +32,7 @@ export function parseLists(saved: string | null, oldCode: string | null): Lists 
   } catch {
     // Illisible : on repart de la première liste, dont les produits sont toujours là.
   }
-  return { all: [{ id: FIRST_ID, name: 'Courses', code: oldCode }], currentId: FIRST_ID }
+  return { all: [{ id: FIRST_ID, name: tr.defaultList, code: oldCode }], currentId: FIRST_ID }
 }
 
 export const readLists = () => parseLists(readItem(LISTS_KEY), readItem(OLD_CODE_KEY))
@@ -58,7 +59,7 @@ export function joinList(lists: Lists, code: string, currentIsEmpty: boolean): L
   const known = lists.all.find((l) => l.code === code)
   if (known) return { ...lists, currentId: known.id }
   const current = currentList(lists)
-  return !current.code && currentIsEmpty ? changeList(lists, current.id, { code }) : addList(lists, 'Liste partagée', code)
+  return !current.code && currentIsEmpty ? changeList(lists, current.id, { code }) : addList(lists, tr.sharedList, code)
 }
 
 /** Il reste toujours au moins une liste. */

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
+import { tr } from './i18n'
 import { normalize } from './model'
 import { matchingShops, shopNames } from './quickAdd'
 import { Icon } from './ui'
@@ -20,9 +21,9 @@ export function ShopPicker(props: { value: string; used: string[]; onChange: (sh
   const known = all.find((shop) => normalize(shop) === normalize(value))
   const shops = typing ? matchingShops(all, value) : all
   const options = [
-    ...(value && !typing ? [{ shop: '', label: 'Peu importe' }] : []),
+    ...(value && !typing ? [{ shop: '', label: tr.anyShop }] : []),
     ...shops.map((shop) => ({ shop, label: shop })),
-    ...(value.trim() && !known ? [{ shop: value.trim(), label: `Utiliser « ${value.trim()} »` }] : []),
+    ...(value.trim() && !known ? [{ shop: value.trim(), label: tr.useShop(value.trim()) }] : []),
   ]
 
   const show = (next: boolean) => {
@@ -52,7 +53,7 @@ export function ShopPicker(props: { value: string; used: string[]; onChange: (sh
 
   return (
     <div class="picker" ref={picker}>
-      <label for="magasin">Magasin</label>
+      <label for="magasin">{tr.shop}</label>
       <div class="picker-field">
         <input
           id="magasin"
@@ -63,7 +64,7 @@ export function ShopPicker(props: { value: string; used: string[]; onChange: (sh
           aria-activedescendant={open && active >= 0 ? `magasin-${active}` : undefined}
           autocomplete="off"
           maxLength={40}
-          placeholder="Choisis ou tape un nom"
+          placeholder={tr.chooseShop}
           value={value}
           onClick={() => !open && show(true)}
           onInput={(e) => {
@@ -80,12 +81,12 @@ export function ShopPicker(props: { value: string; used: string[]; onChange: (sh
           }}
         />
         {/* Garder le focus où il est évite que le menu se ferme avant le clic. */}
-        <button type="button" class="icon" aria-label="Voir les magasins" aria-expanded={open} onMouseDown={(e) => e.preventDefault()} onClick={() => show(!open)}>
+        <button type="button" class="icon" aria-label={tr.showShops} aria-expanded={open} onMouseDown={(e) => e.preventDefault()} onClick={() => show(!open)}>
           <Icon name={open ? 'up' : 'down'} />
         </button>
       </div>
       {open && options.length > 0 && (
-        <ul id="magasins" role="listbox" aria-label="Magasins" onMouseDown={(e) => e.preventDefault()}>
+        <ul id="magasins" role="listbox" aria-label={tr.shops} onMouseDown={(e) => e.preventDefault()}>
           {options.map((option, i) => (
             <li
               key={option.label}

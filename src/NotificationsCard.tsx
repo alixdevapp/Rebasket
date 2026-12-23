@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks'
+import { tr } from './i18n'
 import { notificationsOn, setNotifications } from './watch'
 
 /** Dans l'APK seulement : être prévenu quand quelqu'un ajoute un produit. */
@@ -15,9 +16,9 @@ export function NotificationsCard() {
 
   return (
     <section class="card">
-      <h2>Notifications</h2>
+      <h2>{tr.notifications}</h2>
       <label class="setting">
-        <span>Me prévenir quand quelqu’un ajoute un produit</span>
+        <span>{tr.notifyMe}</span>
         <span class="switch">
           <input type="checkbox" role="switch" checked={on} onChange={(e) => {
             // Le bouton ne s'allume qu'avec l'accord d'Android.
@@ -27,8 +28,8 @@ export function NotificationsCard() {
           <span />
         </span>
       </label>
-      {refused && <p class="error" role="alert">Android bloque les notifications de Rebasket. Autorise-les dans les réglages du téléphone, puis réessaie.</p>}
-      <p class="hint">Rebasket regarde vos listes partagées environ toutes les 15 minutes. Android peut attendre plus longtemps pour économiser la batterie.</p>
+      {refused && <p class="error" role="alert">{tr.notificationsBlocked}</p>}
+      <p class="hint">{tr.notificationsHint}</p>
     </section>
   )
 }

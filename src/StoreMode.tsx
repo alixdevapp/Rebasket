@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
+import { sectionLabel, tr } from './i18n'
 import { groupBySection, groupByShop, urgentFirst, type ListState, type Product } from './model'
 import { keepScreenOn } from './native'
 import { Picture, Quantity, Tag } from './ui'
@@ -47,28 +48,28 @@ export function StoreMode(props: { state: ListState; byShop: boolean; onSave: (p
   )
 
   return (
-    <dialog ref={ref} class="store-mode" aria-label="Mode magasin" onClose={props.onClose}>
+    <dialog ref={ref} class="store-mode" aria-label={tr.storeMode} onClose={props.onClose}>
       <header>
-        <h2>{left.length ? `${left.length} à prendre` : 'Panier plein !'}</h2>
-        <button class="chip" onClick={() => ref.current?.close()}>Quitter</button>
-        <progress max={list.length} value={taken.length} aria-label="Avancement des courses" />
+        <h2>{left.length ? tr.left(left.length) : tr.cartFull}</h2>
+        <button class="chip" onClick={() => ref.current?.close()}>{tr.quit}</button>
+        <progress max={list.length} value={taken.length} aria-label={tr.progress} />
       </header>
       {(props.byShop ? groupByShop : groupBySection)(left, state.sections).map(({ section, products }) => (
         <section key={section.id}>
-          <h3>{section.name}</h3>
+          <h3>{sectionLabel(section)}</h3>
           <ul>{urgentFirst(products).map(row)}</ul>
         </section>
       ))}
       {taken.length > 0 && (
         <section class="taken">
-          <h3>Déjà pris</h3>
+          <h3>{tr.taken}</h3>
           <ul>{taken.map(row)}</ul>
         </section>
       )}
       {changed && (
         <div class="undo" role="status">
-          <span>{changed.name} : {changed.checked ? 'pris' : 'remis à prendre'}</span>
-          <button onClick={() => { check(changed, !changed.checked); setLast(null) }}>Annuler</button>
+          <span>{(changed.checked ? tr.justTaken : tr.putBack)(changed.name)}</span>
+          <button onClick={() => { check(changed, !changed.checked); setLast(null) }}>{tr.undo}</button>
         </div>
       )}
     </dialog>

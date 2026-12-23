@@ -12,6 +12,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.IntFunction;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.json.JSONArray;
@@ -152,16 +153,13 @@ class SharedLists {
         return byAuthor;
     }
 
-    static String sentence(String author, List<String> products) {
-        String who = author.isEmpty() ? "Quelqu’un" : author;
+    /** « Lait, Pain et Riz ». Au-delà de quatre produits, les derniers sont seulement comptés. */
+    static String enumerate(List<String> products, String and, IntFunction<String> others) {
         int shown = products.size() <= 4 ? products.size() : 3;
-        StringBuilder text = new StringBuilder(who).append(" a ajouté ");
-        for (int i = 0; i < shown; i++) {
-            if (i > 0) text.append(i == products.size() - 1 ? " et " : ", ");
-            text.append(products.get(i));
-        }
-        if (shown < products.size()) text.append(" et ").append(products.size() - shown).append(" autres produits");
-        return text.toString();
+        List<String> parts = new ArrayList<>(products.subList(0, shown));
+        if (shown < products.size()) parts.add(others.apply(products.size() - shown));
+        int last = parts.size() - 1;
+        return last == 0 ? parts.get(0) : String.join(", ", parts.subList(0, last)) + " " + and + " " + parts.get(last);
     }
 
     /** Comme dans l'app : « 5 » s'affiche « ×5 », et un seul ne se précise pas. */

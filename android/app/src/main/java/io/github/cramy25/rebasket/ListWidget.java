@@ -30,14 +30,16 @@ public class ListWidget extends AppWidgetProvider {
     }
 
     static RemoteViews views(Context context) {
-        JSONObject current = new WatchState(context).snapshot().optJSONObject("current");
+        WatchState state = new WatchState(context);
+        Context texts = state.localized(context);
+        JSONObject current = state.snapshot().optJSONObject("current");
         JSONArray items = current == null ? null : current.optJSONArray("items");
         int count = items == null ? 0 : items.length();
 
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_list);
-        views.setTextViewText(R.id.widget_title, current == null ? context.getString(R.string.app_name) : current.optString("name"));
-        views.setTextViewText(R.id.widget_count, count == 0 ? "" : context.getString(R.string.widget_count, count));
-        views.setTextViewText(R.id.widget_empty, context.getString(current == null ? R.string.widget_open_once : R.string.widget_empty));
+        views.setTextViewText(R.id.widget_title, current == null ? texts.getString(R.string.app_name) : current.optString("name"));
+        views.setTextViewText(R.id.widget_count, count == 0 ? "" : texts.getString(R.string.widget_count, count));
+        views.setTextViewText(R.id.widget_empty, texts.getString(current == null ? R.string.widget_open_once : R.string.widget_empty));
         views.setRemoteAdapter(R.id.widget_items, new Intent(context, ListWidgetService.class));
         views.setEmptyView(R.id.widget_items, R.id.widget_empty);
         views.setOnClickPendingIntent(R.id.widget_root, WatchWorker.openApp(context));

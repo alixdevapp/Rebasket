@@ -1,6 +1,7 @@
 import { App } from '@capacitor/app'
 import { Capacitor, registerPlugin } from '@capacitor/core'
 import { Share } from '@capacitor/share'
+import { tr } from './i18n'
 
 const Screen = registerPlugin<{ keepOn(options: { on: boolean }): Promise<void> }>('Screen')
 
@@ -30,7 +31,7 @@ export function invitationUrl(code: string): string {
 export async function shareInvitation(url: string): Promise<boolean> {
   const message = {
     title: 'Rebasket',
-    text: 'Rejoins notre liste de courses. Ouvre ce lien, ou colle-le dans l’onglet Partage de Rebasket.',
+    text: tr.invitationText,
     url,
   }
   if (!isNative && !navigator.share) return false

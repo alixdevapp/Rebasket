@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { canonicalBarcode, createDetector, isValidBarcode, lookupBarcode } from './barcode'
+import { tr } from './i18n'
 import { newProduct, type Product } from './model'
 import { Sheet } from './ui'
 
@@ -73,31 +74,31 @@ export function Scanner(props: {
   const submit = (e: Event) => {
     e.preventDefault()
     const code = typed.replace(/\D/g, '')
-    if (!isValidBarcode(code)) return setError('Ce numéro ne correspond pas à un code-barres. Vérifie les chiffres.')
+    if (!isValidBarcode(code)) return setError(tr.badBarcode)
     find(code)
   }
 
   return (
-    <Sheet title="Scanner un produit" onClose={props.onClose}>
+    <Sheet title={tr.scanTitle} onClose={props.onClose}>
       {searching ? (
-        <p role="status">Recherche du produit {searching}…</p>
+        <p role="status">{tr.searchingProduct(searching)}</p>
       ) : (
         <>
-          {camera === 'denied' && <p class="error">L’app n’a pas accès à l’appareil photo. Autorise-le dans les réglages du site, ou tape le numéro.</p>}
-          {camera === 'failed' && <p class="error">L’appareil photo ne répond pas. Tape le numéro sous le code-barres.</p>}
+          {camera === 'denied' && <p class="error">{tr.cameraDenied}</p>}
+          {camera === 'failed' && <p class="error">{tr.cameraFailed}</p>}
           {(camera === 'on' || camera === 'starting') && (
             <div class="camera">
               <video ref={video} playsInline muted />
-              <span>{camera === 'on' ? 'Place le code-barres dans le cadre' : 'Ouverture de l’appareil photo…'}</span>
+              <span>{camera === 'on' ? tr.cameraOn : tr.cameraStarting}</span>
             </div>
           )}
           <form onSubmit={submit}>
             <label>
-              Numéro du code-barres
+              {tr.barcodeNumber}
               <input inputMode="numeric" value={typed} placeholder="3017620422003" onInput={(e) => { setTyped(e.currentTarget.value); setError('') }} />
             </label>
             {error && <p class="error" role="alert">{error}</p>}
-            <button class="quiet" type="submit" disabled={!typed}>Chercher ce numéro</button>
+            <button class="quiet" type="submit" disabled={!typed}>{tr.findBarcode}</button>
           </form>
         </>
       )}

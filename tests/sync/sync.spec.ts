@@ -254,3 +254,27 @@ test('tout supprimer dans une liste partagée se voit sur l’autre téléphone,
   await alex.getByRole('button', { name: 'Annuler' }).click()
   await expect(title).toHaveText('20 à prendre')
 })
+
+test('une liste commune se lit dans deux langues', async ({ browser }) => {
+  const alex = await (await browser.newContext()).newPage()
+  const autre = await (await browser.newContext({ locale: 'pl-PL' })).newPage()
+  await alex.goto('/')
+  await alex.getByLabel('Ajouter un produit').fill('Lait')
+  await alex.getByLabel('Ajouter un produit').press('Enter')
+  await alex.getByRole('button', { name: 'Partage', exact: true }).click()
+  await alex.getByRole('button', { name: 'Créer la liste partagée' }).click()
+  await alex.getByRole('dialog', { name: 'Qui es-tu ?' }).getByRole('button', { name: 'Fermer' }).click()
+  const code = (await alex.locator('.code').innerText()).replaceAll('-', '')
+
+  await autre.goto(`/#rejoindre=${code}`)
+  await autre.getByRole('button', { name: 'Dołącz', exact: false }).first().click()
+  await autre.getByRole('dialog', { name: 'Kim jesteś?' }).getByRole('button', { name: 'Zamknij' }).click()
+  await expect(autre.getByRole('heading', { name: 'Nabiał' })).toBeVisible()
+  await autre.getByLabel('Dodaj produkt').fill('mleko kokosowe')
+  await autre.getByLabel('Dodaj produkt').press('Enter')
+
+  await alex.getByRole('navigation').getByRole('button', { name: 'Liste' }).click()
+  await expect(alex.getByLabel('Mleko kokosowe dans le caddie')).toBeAttached()
+  await expect(alex.getByRole('heading', { name: 'Frais et crémerie' })).toBeVisible()
+  await expect(alex.getByRole('heading', { name: 'Épicerie salée' })).toBeVisible()
+})

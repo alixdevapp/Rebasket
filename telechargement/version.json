@@ -1,5 +1,9 @@
 {
-  "version": "1.8.0",
-  "apk": "Rebasket-1.8.0.apk",
-  "notes": "Votre liste sur l'écran d'accueil : appui long sur un endroit vide, puis Widgets, puis Rebasket.\nNotifications quand quelqu'un ajoute un produit : à activer dans l'onglet Partage.\nAndroid regarde environ tous les quarts d'heure : ce n'est pas immédiat."
+  "version": "1.9.0",
+  "apk": "Rebasket-1.9.0.apk",
+  "notes": "Rebasket en français, anglais ou polonais : choisis ta langue dans l'onglet Partage.\nSur une liste commune, chacun voit l'app et les rayons dans sa langue.",
+  "translations": {
+    "en": "Rebasket in French, English or Polish: choose your language in the Sharing tab.\nOn a shared list, everyone sees the app and the aisles in their own language.",
+    "pl": "Rebasket po francusku, angielsku lub polsku: wybierz język w zakładce Udostępnij.\nNa wspólnej liście każdy widzi aplikację i działy w swoim języku."
+  }
 }

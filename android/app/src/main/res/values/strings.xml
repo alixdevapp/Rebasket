@@ -4,9 +4,16 @@
     <string name="title_activity_main">Rebasket</string>
     <string name="package_name">io.github.cramy25.rebasket</string>
     <string name="custom_url_scheme">io.github.cramy25.rebasket</string>
-    <string name="channel_added">Produits ajoutés</string>
-    <string name="widget_description">Ce qu’il reste à prendre dans la liste en cours</string>
-    <string name="widget_count">%d à prendre</string>
-    <string name="widget_empty">Rien à prendre</string>
-    <string name="widget_open_once">Ouvre Rebasket une fois pour voir ta liste ici.</string>
+    <string name="channel_added">Added products</string>
+    <string name="widget_description">What’s left to get on the current list</string>
+    <string name="widget_count">%d to get</string>
+    <string name="widget_empty">Nothing to get</string>
+    <string name="widget_open_once">Open Rebasket once to see your list here.</string>
+    <string name="added_by">%1$s added %2$s</string>
+    <string name="someone">Someone</string>
+    <string name="and_word">and</string>
+    <plurals name="other_products">
+        <item quantity="one">%d more product</item>
+        <item quantity="other">%d more products</item>
+    </plurals>
 </resources>

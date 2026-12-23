@@ -1,4 +1,5 @@
 import wasmUrl from 'zxing-wasm/reader/zxing_reader.wasm?url'
+import { language } from './i18n'
 import { guessSection, newProduct, type Product } from './model'
 
 const FORMATS = ['ean_13', 'ean_8', 'upc_a', 'upc_e'] as const
@@ -33,7 +34,7 @@ export const canonicalBarcode = (code: string) => (code.length === 12 ? `0${code
 
 /** Cherche le produit dans la base libre Open Food Facts. `null` : produit inconnu. */
 export async function lookupBarcode(barcode: string): Promise<Product | null> {
-  const fields = 'product_name,product_name_fr,brands,quantity,image_front_small_url,categories_tags'
+  const fields = `product_name,product_name_${language},brands,quantity,image_front_small_url,categories_tags`
   const response = await fetch(
     `https://world.openfoodfacts.org/api/v2/product/${barcode}.json?product_type=all&fields=${fields}`,
     { signal: AbortSignal.timeout(10_000) },
@@ -41,7 +42,7 @@ export async function lookupBarcode(barcode: string): Promise<Product | null> {
   if (response.status === 404) return null
   if (!response.ok) throw new Error(`Open Food Facts : ${response.status}`)
   const { product } = await response.json()
-  const name = (product?.product_name_fr || product?.product_name || '').trim()
+  const name = (product?.[`product_name_${language}`] || product?.product_name || '').trim()
   if (!name) return null
   const image = String(product.image_front_small_url ?? '')
   return newProduct({

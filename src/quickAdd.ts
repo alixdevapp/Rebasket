@@ -1,3 +1,4 @@
+import { language, tr } from './i18n'
 import { normalize } from './model'
 
 export interface QuickAdd {
@@ -8,34 +9,43 @@ export interface QuickAdd {
 
 const SHOPS = [
   'Aldi', 'Auchan', 'Biocoop', 'Carrefour', 'Carrefour City', 'Carrefour Market', 'Casino', 'Cora', 'Franprix',
-  'Grand Frais', 'Intermarché', 'La Vie Claire', 'Leader Price', 'Leclerc', 'Lidl', 'Marché', 'Match', 'Monoprix',
+  'Grand Frais', 'Intermarché', 'La Vie Claire', 'Leader Price', 'Leclerc', 'Lidl', 'Match', 'Monoprix',
   'Naturalia', 'Netto', 'Otera', 'Picard', 'Super U', 'Hyper U',
 ]
+
+// Les trois langues sont comprises partout : on écrit parfois dans une autre langue que celle de l'app.
 
 /** Écriture courte des unités de mesure. Les autres (paquets, boîtes…) restent comme on les a tapées. */
 const MEASURES: Record<string, string> = {
   kg: 'kg', kilo: 'kg', kilos: 'kg', g: 'g', gr: 'g', gramme: 'g', grammes: 'g',
   l: 'L', litre: 'L', litres: 'L', cl: 'cl', ml: 'ml',
+  kilogramme: 'kg', kilogrammes: 'kg', gram: 'g', grams: 'g', liter: 'L', liters: 'L', lb: 'lb', lbs: 'lb', pound: 'lb', pounds: 'lb', oz: 'oz',
+  kilogram: 'kg', kilogramy: 'kg', kilogramów: 'kg', gramy: 'g', gramów: 'g', litr: 'L', litry: 'L', litrów: 'L',
 }
 const CONTAINERS =
-  'paquets?|bo[iî]tes?|bouteilles?|sachets?|sacs?|pots?|packs?|tranches?|barquettes?|briques?|lots?|bottes?|filets?|bocal|bocaux|tablettes?|douzaines?|plaquettes?|rouleaux|rouleau'
+  'paquets?|bo[iî]tes?|bouteilles?|sachets?|sacs?|pots?|packs?|tranches?|barquettes?|briques?|lots?|bottes?|filets?|bocal|bocaux|tablettes?|douzaines?|plaquettes?|rouleaux|rouleau' +
+  '|bottles?|packets?|bags?|box|boxes|cans?|tins?|jars?|cartons?|slices?|bunch|bunches|loaf|loaves|rolls?|tubs?|dozen' +
+  '|paczk[aię]|paczek|opakowania?|opakowań|opakowanie|butelk[aię]|butelek|słoiki?|słoików|puszk[aię]|puszek|kartony?|kartonów|worek|worki|torebk[aię]|torebek' +
+  '|plastry|plastrów|plasterki|plasterków|kostk[aię]|kostek|pęczek|pęczki|bochenek|bochenki|rolk[aię]|rolek|sztuk[ai]?|szt\\.?'
 const NUMBER_WORDS: Record<string, string> = {
   un: '1', une: '1', deux: '2', trois: '3', quatre: '4', cinq: '5', six: '6', sept: '7', huit: '8', neuf: '9', dix: '10',
+  one: '1', two: '2', three: '3', four: '4', five: '5', seven: '7', eight: '8', nine: '9', ten: '10',
+  jeden: '1', jedna: '1', jedno: '1', dwa: '2', dwie: '2', trzy: '3', cztery: '4', pięć: '5', sześć: '6', siedem: '7', osiem: '8', dziewięć: '9', dziesięć: '10',
 }
 
 const NUMBER = String.raw`\d+(?:[.,/]\d+)?`
 const UNIT = `${Object.keys(MEASURES).sort((a, b) => b.length - a.length).join('|')}|${CONTAINERS}`
-const OF = String.raw`(?:\s+(?:de\s+la\s+|de\s+l['’]\s*|de\s+|du\s+|des\s+)|\s+d['’]\s*|\s+)`
+const OF = String.raw`(?:\s+(?:of\s+|de\s+la\s+|de\s+l['’]\s*|de\s+|du\s+|des\s+)|\s+d['’]\s*|\s+)`
 
 const LEADING_UNIT = new RegExp(String.raw`^(${NUMBER}|${Object.keys(NUMBER_WORDS).join('|')})\s*(${UNIT})${OF}(.+)$`, 'i')
 const LEADING_COUNT = new RegExp(String.raw`^(${NUMBER}|${Object.keys(NUMBER_WORDS).join('|')})(?:\s*x)?\s+(.+)$`, 'i')
 const TRAILING_UNIT = new RegExp(String.raw`^(.+?)\s+(${NUMBER})\s*(${UNIT})$`, 'i')
 const TRAILING_COUNT = /^(.+?)\s+(?:x\s*(\d+)|(\d+)\s*x)$/i
 
-const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase('fr') + text.slice(1)
+const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1)
 
 function quantity(number: string, unit = ''): string {
-  const value = NUMBER_WORDS[number.toLowerCase()] ?? number.replace('.', ',')
+  const value = NUMBER_WORDS[number.toLowerCase()] ?? (language === 'en' ? number.replace(',', '.') : number.replace('.', ','))
   return unit ? `${value} ${MEASURES[unit.toLowerCase()] ?? unit.toLowerCase()}` : value
 }
 
@@ -61,7 +71,7 @@ function splitQuantity(text: string): { name: string; qty: string } {
 /** Les magasins déjà utilisés d'abord, puis les enseignes courantes. */
 export function shopNames(used: string[]): string[] {
   const seen = new Set<string>()
-  return [...used, ...SHOPS].filter((shop) => shop && !seen.has(normalize(shop)) && seen.add(normalize(shop)))
+  return [...used, ...SHOPS, tr.market].filter((shop) => shop && !seen.has(normalize(shop)) && seen.add(normalize(shop)))
 }
 
 /** Les magasins qui contiennent ce texte, en commençant par ceux dont le nom débute ainsi. */

@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import { DEFAULT_SECTIONS, newProduct, randomId, type ListState, type Product, type Section } from './model'
 
 export interface SavedList extends ListState {
@@ -47,7 +48,7 @@ export function parseBackup(text: string): SavedList[] | null {
       const products: Product[] = (Array.isArray(list.products) ? list.products : []).map(readProduct).filter(Boolean)
       const seen = new Set<string>()
       return {
-        name: typeof list.name === 'string' && list.name.trim() ? list.name.trim().slice(0, 40) : 'Courses',
+        name: typeof list.name === 'string' && list.name.trim() ? list.name.trim().slice(0, 40) : tr.defaultList,
         sections: sections.length ? sections : DEFAULT_SECTIONS,
         products: products.map((p) => {
           const id = seen.has(p.id) ? randomId() : p.id

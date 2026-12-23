@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { emojiFor } from './emoji'
+import { tr } from './i18n'
 import { quantityLabel } from './quickAdd'
 import type { Product, ProductTag } from './model'
 
@@ -53,7 +54,7 @@ export function Sheet(props: { title: string; onClose: () => void; children: Com
       <div class="sheet-body">
         <header>
           <h2>{props.title}</h2>
-          <button class="icon" aria-label="Fermer" onClick={() => ref.current?.close()}><Icon name="close" /></button>
+          <button class="icon" aria-label={tr.close} onClick={() => ref.current?.close()}><Icon name="close" /></button>
         </header>
         {props.children}
       </div>
@@ -76,17 +77,13 @@ export function Quantity({ value }: { value: string }) {
   return label ? <b class="qty">{label}</b> : null
 }
 
-export const TAGS: { id: ProductTag; label: string }[] = [
-  { id: 'urgent', label: 'Urgent' },
-  { id: 'promo', label: 'Si promo' },
-]
+export const TAGS = ['urgent', 'promo'] as const
 
 export function Tag({ value }: { value: ProductTag }) {
-  const tag = TAGS.find((t) => t.id === value)
-  return tag ? <span class={`tag ${tag.id}`}>{tag.label}</span> : null
+  return value ? <span class={`tag ${value}`}>{tr[value]}</span> : null
 }
 
 export function Stars({ value }: { value: number }) {
   if (!value) return null
-  return <span class="stars" role="img" aria-label={`${value} sur 5`}>{'★'.repeat(value)}<i>{'★'.repeat(5 - value)}</i></span>
+  return <span class="stars" role="img" aria-label={tr.rating(value)}>{'★'.repeat(value)}<i>{'★'.repeat(5 - value)}</i></span>
 }

@@ -2,9 +2,11 @@ package io.github.cramy25.rebasket;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -24,7 +26,7 @@ final class WatchState {
         preferences = context.getSharedPreferences("rebasket.watch", Context.MODE_PRIVATE);
     }
 
-    /** `apiKey`, `projectId`, `me`, `shared` (code et nom) et `current` (code, nom, rayons et produits). */
+    /** `apiKey`, `projectId`, `me`, `language`, `shared` (code et nom) et `current` (code, nom, rayons et produits). */
     JSONObject snapshot() {
         try {
             return new JSONObject(preferences.getString(SNAPSHOT, "{}"));
@@ -43,6 +45,15 @@ final class WatchState {
             if (key.startsWith(KNOWN) && !codes.contains(key.substring(KNOWN.length()))) editor.remove(key);
         }
         editor.apply();
+    }
+
+    /** Pour lire les textes dans la langue choisie dans l'app, qui peut différer de celle du téléphone. */
+    Context localized(Context context) {
+        String language = snapshot().optString("language");
+        if (language.isEmpty()) return context;
+        Configuration configuration = new Configuration(context.getResources().getConfiguration());
+        configuration.setLocale(Locale.forLanguageTag(language));
+        return context.createConfigurationContext(configuration);
     }
 
     boolean notifies() {

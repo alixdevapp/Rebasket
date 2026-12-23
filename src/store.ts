@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import { completeProduct, emptyState, type ListState, type Product, type Section } from './model'
 import type { People } from './people'
 import { readItem, writeItem } from './storage'
@@ -67,7 +68,7 @@ export class LocalStore implements Store {
     try {
       writeLocal(this.key, next)
     } catch {
-      return this.onError('Ce téléphone n’a plus de place pour la liste. Retire quelques photos de produits.')
+      return this.onError(tr.noRoom)
     }
     this.state = next
     this.notify(this.state)

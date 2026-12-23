@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact'
 import { useState } from 'preact/hooks'
 import { firebaseConfig } from './firebase-config'
+import { chooseLanguage, language, LANGUAGES, sectionLabel, tr } from './i18n'
 import { randomId, type ListState, type Section } from './model'
 import { invitationUrl, isNative, shareInvitation } from './native'
 import { VersionCard } from './UpdateSheet'
@@ -21,16 +22,18 @@ export function Settings(props: {
   onInvitation: (code: string) => void
   onRename: (name: string) => void
   onDelete: () => void
+  onLanguage: () => void
   onUpdate: (update: Update) => void
   onSections: (sections: Section[]) => void
 }) {
   return (
     <>
-      <header class="title"><h1>Partage et rayons</h1></header>
+      <header class="title"><h1>{tr.sharingTitle}</h1></header>
       {props.people}
       {/* La clé remet à zéro les confirmations quand on change de liste. */}
       <Sharing key={`partage-${props.list.id}`} {...props} />
       <CurrentList key={`nom-${props.list.id}`} {...props} />
+      <LanguageCard onChange={props.onLanguage} />
       <Sections sections={props.state.sections} products={props.state.products} onChange={props.onSections} />
       {isNative && <NotificationsCard />}
       {props.backup}
@@ -39,14 +42,28 @@ export function Settings(props: {
   )
 }
 
+function LanguageCard({ onChange }: { onChange: () => void }) {
+  return (
+    <section class="card">
+      <h2>{tr.language}</h2>
+      <div class="filters" role="group" aria-label={tr.language}>
+        {LANGUAGES.map(({ id, name }) => (
+          <button key={id} lang={id} aria-pressed={id === language} onClick={() => { chooseLanguage(id); onChange() }}>{name}</button>
+        ))}
+      </div>
+      <p class="hint">{tr.languageExplained}</p>
+    </section>
+  )
+}
+
 function CurrentList(props: { list: ListRef; canDelete: boolean; onRename: (name: string) => void; onDelete: () => void }) {
   const { list } = props
   const [deleting, setDeleting] = useState(false)
   return (
     <section class="card">
-      <h2>Cette liste</h2>
+      <h2>{tr.thisList}</h2>
       <label>
-        Nom de la liste
+        {tr.listName}
         <input
           value={list.name}
           maxLength={40}
@@ -57,11 +74,11 @@ function CurrentList(props: { list: ListRef; canDelete: boolean; onRename: (name
           }}
         />
       </label>
-      <p class="hint">Pour créer une autre liste ou en changer, touche le nom de la liste en haut de l’écran.</p>
+      <p class="hint">{tr.listNameHint}</p>
       {!list.code && props.canDelete && (deleting ? (
-        <button class="danger" onClick={props.onDelete}>Supprimer « {list.name} » et ses produits</button>
+        <button class="danger" onClick={props.onDelete}>{tr.deleteListConfirm(list.name)}</button>
       ) : (
-        <button class="quiet danger-text" onClick={() => setDeleting(true)}>Supprimer cette liste</button>
+        <button class="quiet danger-text" onClick={() => setDeleting(true)}>{tr.deleteList}</button>
       ))}
     </section>
   )
@@ -82,8 +99,8 @@ function Sharing({ state, list, onShared, onLeave, onInvitation }: {
   if (!firebaseConfig) {
     return (
       <section class="card">
-        <h2>Partage</h2>
-        <p>La liste est gardée sur ce téléphone. Le partage à deux n’est pas encore activé dans cette version de l’app.</p>
+        <h2>{tr.tabSharing}</h2>
+        <p>{tr.sharingDisabled}</p>
       </section>
     )
   }
@@ -94,22 +111,22 @@ function Sharing({ state, list, onShared, onLeave, onInvitation }: {
       if (await shareInvitation(url)) return
       try {
         await navigator.clipboard.writeText(url)
-        setNote('Lien copié')
+        setNote(tr.linkCopied)
       } catch {
-        setNote('Copie le code ci-dessus et envoie-le.')
+        setNote(tr.copyCode)
       }
     }
     return (
       <section class="card">
-        <h2>Liste partagée</h2>
-        <p>Toute personne qui a ce lien peut voir et modifier la liste. Ne l’envoie qu’à ta moitié.</p>
+        <h2>{tr.sharedList}</h2>
+        <p>{tr.sharedExplained}</p>
         <p class="code">{code.match(/.{5}/g)!.join('-')}</p>
-        <button class="primary" onClick={share}>Envoyer l’invitation</button>
+        <button class="primary" onClick={share}>{tr.sendInvitation}</button>
         <p role="status" class="hint">{note}</p>
         {leaving ? (
-          <button class="danger" onClick={onLeave}>Quitter sur ce téléphone seulement</button>
+          <button class="danger" onClick={onLeave}>{tr.leaveConfirm}</button>
         ) : (
-          <button class="quiet" onClick={() => setLeaving(true)}>Quitter la liste partagée</button>
+          <button class="quiet" onClick={() => setLeaving(true)}>{tr.leave}</button>
         )}
       </section>
     )
@@ -123,16 +140,16 @@ function Sharing({ state, list, onShared, onLeave, onInvitation }: {
       onShared(await createSharedList(state, list.name))
     } catch (e) {
       console.error(e)
-      setNote('La liste n’a pas pu être mise en ligne. Vérifie la connexion et réessaie.')
+      setNote(tr.shareFailed)
       setBusy(false)
     }
   }
 
   return (
     <section class="card">
-      <h2>Partager à deux</h2>
-      <p>L’un de vous crée la liste partagée, puis envoie l’invitation à l’autre.</p>
-      <button class="primary" disabled={busy} onClick={create}>{busy ? 'Mise en ligne…' : 'Créer la liste partagée'}</button>
+      <h2>{tr.shareTitle}</h2>
+      <p>{tr.shareExplained}</p>
+      <button class="primary" disabled={busy} onClick={create}>{busy ? tr.sharingNow : tr.share}</button>
       {note && <p class="error" role="alert">{note}</p>}
       <JoinForm onInvitation={onInvitation} />
     </section>
@@ -148,32 +165,33 @@ function Sections({ sections, products, onChange }: { sections: Section[]; produ
   }
   return (
     <section class="card">
-      <h2>Rayons</h2>
-      <p>Mets-les dans l’ordre de ton magasin, la liste suivra.</p>
+      <h2>{tr.sectionsTitle}</h2>
+      <p>{tr.sectionsExplained}</p>
       <ul class="sections">
         {sections.map((s, i) => {
           const count = products.filter((p) => p.sectionId === s.id).length
+          const label = sectionLabel(s)
           return (
             <li key={s.id}>
               <input
-                aria-label={`Nom du rayon ${s.name}`}
-                value={s.name}
+                aria-label={tr.sectionName(label)}
+                value={label}
                 maxLength={40}
                 onChange={(e) => {
                   const value = e.currentTarget.value.trim()
-                  if (value) onChange(sections.map((x) => (x.id === s.id ? { ...x, name: value } : x)))
-                  else e.currentTarget.value = s.name
+                  if (value && value !== label) onChange(sections.map((x) => (x.id === s.id ? { ...x, name: value } : x)))
+                  else e.currentTarget.value = label
                 }}
               />
-              <button class="icon" aria-label={`Monter ${s.name}`} disabled={i === 0} onClick={() => move(i, -1)}><Icon name="up" /></button>
-              <button class="icon" aria-label={`Descendre ${s.name}`} disabled={i === sections.length - 1} onClick={() => move(i, 1)}><Icon name="down" /></button>
+              <button class="icon" aria-label={tr.moveUp(label)} disabled={i === 0} onClick={() => move(i, -1)}><Icon name="up" /></button>
+              <button class="icon" aria-label={tr.moveDown(label)} disabled={i === sections.length - 1} onClick={() => move(i, 1)}><Icon name="down" /></button>
               {/* Un rayon encore utilisé ne se supprime pas : on déplace d'abord ses produits. */}
-              <button class="icon" aria-label={`Supprimer ${s.name}`} disabled={count > 0} onClick={() => onChange(sections.filter((x) => x.id !== s.id))}><Icon name="close" /></button>
+              <button class="icon" aria-label={tr.deleteNamed(label)} disabled={count > 0} onClick={() => onChange(sections.filter((x) => x.id !== s.id))}><Icon name="close" /></button>
             </li>
           )
         })}
       </ul>
-      <p class="hint">Un rayon qui contient des produits ne peut pas être supprimé.</p>
+      <p class="hint">{tr.sectionInUse}</p>
       <form
         class="add-row"
         onSubmit={(e) => {
@@ -183,8 +201,8 @@ function Sections({ sections, products, onChange }: { sections: Section[]; produ
           setName('')
         }}
       >
-        <input aria-label="Nouveau rayon" placeholder="Nouveau rayon" maxLength={40} value={name} onInput={(e) => setName(e.currentTarget.value)} />
-        <button class="scan" disabled={!name.trim()}>Ajouter</button>
+        <input aria-label={tr.newSection} placeholder={tr.newSection} maxLength={40} value={name} onInput={(e) => setName(e.currentTarget.value)} />
+        <button class="scan" disabled={!name.trim()}>{tr.add}</button>
       </form>
     </section>
   )

@@ -17,6 +17,7 @@ import {
   writeBatch,
   type FirestoreError,
 } from 'firebase/firestore'
+import { tr } from './i18n'
 import { firebaseConfig, useEmulators } from './firebase-config'
 import { completeProduct, DEFAULT_SECTIONS, randomId, type ListState, type Product, type Section } from './model'
 import type { Member, People } from './people'
@@ -168,7 +169,7 @@ export class CloudStore implements Store {
       // Règles pas encore mises à jour : mieux vaut garder le produit sans son magasin que le perdre.
       const withoutShop = products.map((p) => ({ ...p, shop: before.get(p.id)?.shop ?? '' }))
       this.commit(withoutShop, before).then(
-        () => this.onError('Produit enregistré sans le magasin. Il faut d’abord mettre à jour les règles Firebase.'),
+        () => this.onError(tr.savedWithoutShop),
         this.fail,
       )
     })
@@ -211,7 +212,7 @@ export class CloudStore implements Store {
   rename(name: string) {
     updateDoc(doc(db, 'lists', this.code), { name }).catch((error: FirestoreError) => {
       if (error.code !== 'permission-denied') return this.fail(error)
-      this.onError('Le nom a changé sur ce téléphone seulement. Il faut d’abord mettre à jour les règles Firebase.')
+      this.onError(tr.renamedHere)
     })
   }
 
@@ -222,8 +223,8 @@ export class CloudStore implements Store {
     if (code === 'not-found') return
     this.onError(
       code === 'resource-exhausted'
-        ? 'Le quota gratuit du jour est atteint. La liste se synchronisera demain.'
-        : 'La synchronisation a échoué. Vérifie la connexion puis rouvre l’app.',
+        ? tr.quotaReached
+        : tr.syncFailed,
     )
   }
 }

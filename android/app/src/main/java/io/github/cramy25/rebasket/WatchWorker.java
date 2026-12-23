@@ -78,6 +78,7 @@ public class WatchWorker extends Worker {
 
     static void check(Context context, WatchState state, SharedLists lists) throws IOException, JSONException {
         JSONObject snapshot = state.snapshot();
+        Context texts = state.localized(context);
         String current = snapshot.getJSONObject("current").optString("code");
         JSONArray shared = snapshot.getJSONArray("shared");
         for (int i = 0; i < shared.length(); i++) {
@@ -91,7 +92,7 @@ public class WatchWorker extends Worker {
                 StringBuilder text = new StringBuilder();
                 for (Map.Entry<String, List<String>> added : SharedLists.additions(items, known, snapshot.optString("me")).entrySet()) {
                     if (text.length() > 0) text.append('\n');
-                    text.append(SharedLists.sentence(lists.nameOf(code, added.getKey()), added.getValue()));
+                    text.append(sentence(texts, lists.nameOf(code, added.getKey()), added.getValue()));
                 }
                 if (text.length() > 0) notify(context, code, shared.getJSONObject(i).optString("name"), text.toString());
             }
@@ -105,11 +106,18 @@ public class WatchWorker extends Worker {
         }
     }
 
+    static String sentence(Context texts, String author, List<String> products) {
+        String list = SharedLists.enumerate(
+            products, texts.getString(R.string.and_word), (n) -> texts.getResources().getQuantityString(R.plurals.other_products, n, n)
+        );
+        return texts.getString(R.string.added_by, author.isEmpty() ? texts.getString(R.string.someone) : author, list);
+    }
+
     static void notify(Context context, String code, String list, String text) {
         if (Build.VERSION.SDK_INT >= 33
             && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
         context.getSystemService(NotificationManager.class).createNotificationChannel(
-            new NotificationChannel(CHANNEL, context.getString(R.string.channel_added), NotificationManager.IMPORTANCE_DEFAULT)
+            new NotificationChannel(CHANNEL, new WatchState(context).localized(context).getString(R.string.channel_added), NotificationManager.IMPORTANCE_DEFAULT)
         );
         NotificationManagerCompat.from(context).notify(code, 1, new NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_basket)

@@ -139,7 +139,6 @@ nav [aria-current] { color: var(--ink); font-weight: 700; }
 .inline input { width: 1.4rem; height: 1.4rem; accent-color: var(--accent); }
 .picker { display: grid; gap: 0.3rem; scroll-margin-top: 1rem; }
 .picker-field { position: relative; }
-.picker-field input { padding-right: 3.2rem; }
 .picker-field button { position: absolute; inset: 0 0.2rem 0 auto; }
 .picker ul { max-height: 15rem; overflow-y: auto; overscroll-behavior: contain; background: var(--card); border: 1px solid var(--line); border-radius: 1rem; }
 .picker li { min-height: 3rem; padding: 0.5rem 0.9rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; cursor: pointer; overflow-wrap: anywhere; }
@@ -229,6 +228,7 @@ nav [aria-current] { color: var(--ink); font-weight: 700; }
 .sheet form.product { gap: 0.55rem; }
 .sheet .product label:not(.file), .product .picker { gap: 0.15rem; font-size: 0.85rem; }
 .product input:not([type='checkbox'], [type='file']), .product select, .product textarea { min-height: 2.75rem; padding: 0.4rem 0.8rem; font-size: 1rem; }
+.product .picker-field input:not([type='checkbox'], [type='file']) { padding-right: 3rem; text-overflow: ellipsis; }
 .product textarea { resize: none; field-sizing: content; max-height: 6rem; }
 .product-top { display: flex; align-items: center; gap: 0.9rem; }
 .photo-button { flex: none; width: 4.25rem; height: 4.25rem; padding: 0; display: grid; place-items: center; overflow: hidden; border-radius: 1rem; background: var(--soft); }

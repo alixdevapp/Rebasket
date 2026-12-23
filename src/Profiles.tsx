@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks'
+import { tr } from './i18n'
 import { AVATARS, lastSeen, type Member, type Profile } from './people'
 import { Icon, Sheet } from './ui'
 
@@ -7,25 +8,25 @@ export function ProfileSheet(props: { profile: Profile | null; onSave: (profile:
   const [avatar, setAvatar] = useState(props.profile?.avatar ?? AVATARS[0])
 
   return (
-    <Sheet title={props.profile ? 'Ton profil' : 'Qui es-tu ?'} onClose={props.onClose}>
+    <Sheet title={props.profile ? tr.yourProfile : tr.whoAreYou} onClose={props.onClose}>
       <form
         onSubmit={(e) => {
           e.preventDefault()
           if (name.trim()) props.onSave({ name: name.trim(), avatar })
         }}
       >
-        <p>Les personnes de ta liste partagée verront ton prénom et ton avatar.</p>
+        <p>{tr.profileExplained}</p>
         <label>
-          Prénom
+          {tr.firstName}
           <input required maxLength={30} autocomplete="given-name" value={name} onInput={(e) => setName(e.currentTarget.value)} />
         </label>
         <fieldset class="avatars">
-          <legend>Avatar</legend>
+          <legend>{tr.avatar}</legend>
           {AVATARS.map((a) => (
-            <button type="button" key={a} class="avatar" aria-label={`Avatar ${a}`} aria-pressed={avatar === a} onClick={() => setAvatar(a)}>{a}</button>
+            <button type="button" key={a} class="avatar" aria-label={`${tr.avatar} ${a}`} aria-pressed={avatar === a} onClick={() => setAvatar(a)}>{a}</button>
           ))}
         </fieldset>
-        <button class="primary" type="submit" disabled={!name.trim()}>Enregistrer</button>
+        <button class="primary" type="submit" disabled={!name.trim()}>{tr.save}</button>
       </form>
     </Sheet>
   )
@@ -46,34 +47,34 @@ export function PeopleCard(props: {
 
   return (
     <section class="card">
-      <h2>Qui partage cette liste</h2>
+      <h2>{tr.whoShares}</h2>
       <ul class="people">
         <li>
           <span class="avatar">{profile?.avatar ?? '🙂'}</span>
-          <span class="who"><b>{profile ? `${profile.name} (toi)` : 'Toi'}</b>{!profile && <small>Pas encore de profil</small>}</span>
-          <button class="chip" onClick={props.onEdit}>{profile ? 'Modifier' : 'Créer'}</button>
+          <span class="who"><b>{profile ? tr.isYou(profile.name) : tr.you}</b>{!profile && <small>{tr.noProfile}</small>}</span>
+          <button class="chip" onClick={props.onEdit}>{profile ? tr.edit : tr.create}</button>
         </li>
         {others.map((m) => (
           <li key={m.id}>
             <span class="avatar">{m.avatar}</span>
             <span class="who"><b>{m.name}</b><small>{lastSeen(m.seen)}</small></span>
             {removing === m.id ? (
-              <button class="chip danger-text" onClick={() => { props.onRemove(m.id); setRemoving(null) }}>Retirer</button>
+              <button class="chip danger-text" onClick={() => { props.onRemove(m.id); setRemoving(null) }}>{tr.remove}</button>
             ) : (
-              <button class="icon" aria-label={`Retirer ${m.name}`} onClick={() => setRemoving(m.id)}><Icon name="close" /></button>
+              <button class="icon" aria-label={tr.removePerson(m.name)} onClick={() => setRemoving(m.id)}><Icon name="close" /></button>
             )}
           </li>
         ))}
       </ul>
-      {removing && <p class="hint">Sa fiche disparaît d’ici, mais son téléphone garde l’accès à la liste.</p>}
+      {removing && <p class="hint">{tr.removePersonHint}</p>}
       {!props.shared && (
-        <p class="hint">Cette liste est seulement sur ce téléphone. Les autres personnes s’afficheront ici dès que tu auras créé ou rejoint une liste partagée, juste en dessous.</p>
+        <p class="hint">{tr.peopleUnshared}</p>
       )}
       {props.shared && members === null && (
-        <p class="error">Pour voir les autres personnes, il faut d’abord mettre à jour les règles Firebase.</p>
+        <p class="error">{tr.peopleNeedRules}</p>
       )}
       {props.shared && members !== null && others.length === 0 && (
-        <p class="hint">Personne d’autre pour l’instant. Chaque personne apparaît ici après avoir créé son profil dans l’app.</p>
+        <p class="hint">{tr.nobodyElse}</p>
       )}
     </section>
   )

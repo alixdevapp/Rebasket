@@ -1,3 +1,6 @@
+import { fr } from './i18n/fr'
+import { language, tr } from './i18n'
+
 export interface Section {
   id: string
   name: string
@@ -38,42 +41,12 @@ export interface ListState {
   products: Product[]
 }
 
-export const DEFAULT_SECTIONS: Section[] = [
-  { id: 'fruits-legumes', name: 'Fruits et légumes' },
-  { id: 'boucherie', name: 'Viande et poisson' },
-  { id: 'frais', name: 'Frais et crémerie' },
-  { id: 'boulangerie', name: 'Boulangerie' },
-  { id: 'epicerie-salee', name: 'Épicerie salée' },
-  { id: 'epicerie-sucree', name: 'Épicerie sucrée' },
-  { id: 'boissons', name: 'Boissons' },
-  { id: 'surgeles', name: 'Surgelés' },
-  { id: 'hygiene', name: 'Hygiène' },
-  { id: 'maison', name: 'Entretien et maison' },
-  { id: 'divers', name: 'Divers' },
-]
+export type SectionId =
+  | 'fruits-legumes' | 'boucherie' | 'frais' | 'boulangerie' | 'epicerie-salee' | 'epicerie-sucree'
+  | 'boissons' | 'surgeles' | 'hygiene' | 'maison' | 'divers'
 
-const STARTER: [string, string][] = [
-  ['Bananes', 'fruits-legumes'],
-  ['Pommes', 'fruits-legumes'],
-  ['Tomates', 'fruits-legumes'],
-  ['Salade', 'fruits-legumes'],
-  ['Pommes de terre', 'fruits-legumes'],
-  ['Oignons', 'fruits-legumes'],
-  ['Poulet', 'boucherie'],
-  ['Jambon', 'boucherie'],
-  ['Lait', 'frais'],
-  ['Œufs', 'frais'],
-  ['Beurre', 'frais'],
-  ['Yaourts', 'frais'],
-  ['Fromage râpé', 'frais'],
-  ['Pain', 'boulangerie'],
-  ['Pâtes', 'epicerie-salee'],
-  ['Riz', 'epicerie-salee'],
-  ['Café', 'epicerie-sucree'],
-  ['Eau', 'boissons'],
-  ['Papier toilette', 'hygiene'],
-  ['Liquide vaisselle', 'maison'],
-]
+/** Enregistrés en français, quelle que soit la langue : `sectionLabel` les traduit à l'affichage. */
+export const DEFAULT_SECTIONS: Section[] = Object.entries(fr.sections).map(([id, name]) => ({ id, name }))
 
 const ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789'
 
@@ -124,48 +97,70 @@ export function emptyState(): ListState {
 }
 
 export function starterProducts(): Product[] {
-  return STARTER.map(([name, sectionId]) => newProduct({ name, sectionId, inBase: true, inList: true }))
+  return tr.starter.map(([name, sectionId]) => newProduct({ name, sectionId, inBase: true, inList: true }))
 }
 
 export function normalize(text: string): string {
   return text
     .toLowerCase()
     .replace(/œ/g, 'oe')
+    .replace(/ł/g, 'l')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
 }
 
-// Le premier rayon qui correspond gagne, donc les cas précis passent avant les généraux.
-const KEYWORDS: [string, string[]][] = [
-  ['surgeles', ['surgele', 'glace', 'frozen', 'ice cream']],
-  ['hygiene', ['papier toilette', 'dentifrice', 'shampo', 'savon', 'gel douche', 'deodorant', 'coton', 'rasoir', 'couche', 'mouchoir']],
-  ['maison', ['lessive', 'liquide vaisselle', 'eponge', 'sac poubelle', 'essuie tout', 'javel', 'nettoyant', 'pile', 'ampoule', 'aluminium']],
-  ['boissons', ['eau', 'jus', 'biere', 'vin', 'soda', 'coca', 'sirop', 'limonade', 'boisson', 'beverages']],
-  ['boulangerie', ['pain', 'baguette', 'brioche', 'croissant', 'breads']],
-  ['epicerie-sucree', ['chocolat', 'biscuit', 'gateau', 'confiture', 'miel', 'sucre', 'cafe', 'the', 'cereale', 'farine', 'compote', 'bonbon', 'tartiner', 'sweet', 'breakfasts', 'spreads']],
-  ['epicerie-salee', ['pate', 'spaghetti', 'riz', 'huile', 'vinaigre', 'sel', 'poivre', 'moutarde', 'conserve', 'sauce', 'chips', 'lentille', 'pois chiche', 'semoule', 'soupe', 'thon', 'ketchup', 'mayonnaise', 'pastas', 'canned', 'salty snacks', 'condiments', 'cereals and potatoes']],
-  ['boucherie', ['poulet', 'boeuf', 'porc', 'veau', 'dinde', 'jambon', 'steak', 'saucisse', 'lardon', 'poisson', 'saumon', 'cabillaud', 'crevette', 'viande', 'meats', 'seafood']],
-  ['frais', ['lait', 'yaourt', 'fromage', 'beurre', 'creme', 'oeuf', 'mozzarella', 'comte', 'emmental', 'camembert', 'dairies', 'cheeses', 'eggs']],
-  ['fruits-legumes', ['pomme', 'banane', 'poire', 'orange', 'citron', 'clementine', 'fraise', 'raisin', 'kiwi', 'avocat', 'tomate', 'salade', 'carotte', 'courgette', 'aubergine', 'poivron', 'oignon', 'ail', 'champignon', 'concombre', 'poireau', 'brocoli', 'chou', 'epinard', 'haricot', 'persil', 'fresh fruits', 'fresh vegetables']],
+// Le premier rayon qui correspond gagne, donc les cas précis passent avant les généraux. Les trois langues
+// sont mélangées : sur une liste commune, chacun écrit dans la sienne. « * » remplace une fin de mot.
+const words = (text: string) => text.split(', ')
+const KEYWORDS: [SectionId, string[]][] = [
+  ['surgeles', words('surgele*, glace, frozen, ice cream, mrozon*, lody')],
+  ['hygiene', words('papier toilette, dentifrice, shampo*, savon, gel douche, deodorant, coton, rasoir, couche, mouchoir, ' +
+    'toilet paper, toothpaste, toothbrush, soap, shower gel, cotton, razor, diaper, nappy, nappies, tissue, sunscreen, ' +
+    'papier toaletowy, papieru toaletowego, pasta do zebow, szczoteczk*, szampon*, mydlo, mydla, zel pod prysznic, plyn do kapieli, dezodorant*, wata, patyczk*, platki kosmetyczne, maszynk*, pieluch*, chusteczk*, krem do')],
+  ['maison', words('lessive, liquide vaisselle, eponge, sac poubelle, essuie tout, javel, nettoyant, pile, ampoule, aluminium, ' +
+    'washing up liquid, washing powder, laundry, detergent, dishwasher, sponge, bin bag, trash bag, garbage bag, paper towel, kitchen roll, bleach, cleaner, battery, batteries, light bulb, tin foil, cling film, ' +
+    'proszek do prania, plyn, gabk*, worki na smieci, recznik*, wybielacz, bateri*, zarowk*, foli*')],
+  ['boissons', words('eau, jus, biere, vin, soda, coca, sirop, limonade, boisson, beverages, ' +
+    'water, juice, beer, wine, cider, cola, lemonade, drink, woda, wody, sok, soki, piwo, piwa, wino, wina, napoj*, syrop, lemoniad*')],
+  ['boulangerie', words('pain, baguette, brioche, croissant, breads, bread, bun, bagel, chleb*, bulk*, bagietk*, rogal*')],
+  ['epicerie-sucree', words('chocolat, biscuit, gateau, confiture, miel, sucre, cafe, the, cereale, farine, compote, bonbon, tartiner, sweet snack, sweet spread, breakfasts, spreads, ' +
+    'chocolate, cookie, cake, jam, honey, sugar, coffee, tea, cereal, oats, flour, candy, candies, sweets, peanut butter, ' +
+    'czekolad*, ciast*, dzem*, miod, miodu, cukier, cukru, cukierk*, kawa, kawy, herbat*, platki, maka, maki, maslo orzechowe')],
+  ['epicerie-salee', words('pate, spaghetti, riz, huile, vinaigre, sel, poivre, moutarde, conserve, sauce, chips, lentille, pois chiche, semoule, soupe, thon, ketchup, mayonnaise, pastas, canned, salty snacks, condiments, cereals and potatoes, ' +
+    'pasta, noodle, rice, oil, vinegar, salt, black pepper, mustard, crisps, lentil, chickpea, bean, soup, tuna, spice, ' +
+    'makaron*, ryz, ryzu, olej*, oliwa, oliwy, ocet, sol, soli, pieprz*, musztard*, sos, sosy, chipsy, kasz*, soczewic*, ciecierzyc*, zup*, tunczyk*, majonez*, przypraw*, konserw*, koncentrat*')],
+  ['boucherie', words('poulet, boeuf, porc, veau, dinde, jambon, steak, saucisse, lardon, poisson, saumon, cabillaud, crevette, viande, meats, seafood, ' +
+    'chicken, beef, pork, turkey, lamb, ham, bacon, sausage, meat, fish, salmon, cod, shrimp, prawn, ' +
+    'kurczak*, wolow*, wieprz*, cielec*, indyk*, szynk*, kielbas*, parowk*, boczek, boczku, mieso, miesa, schab*, ryba, ryby, losos*, dorsz*, sledz*, krewetk*')],
+  ['frais', words('lait, yaourt, fromage, beurre, creme, oeuf, mozzarella, comte, emmental, camembert, dairies, cheeses, eggs, ' +
+    'milk, yogurt, yoghurt, cheese, butter, cream, egg, mleko, mleka, jogurt*, ser, sera, sery, serek, serki, twarog*, maslo, masla, smietan*, jaj*, kefir*')],
+  ['fruits-legumes', words('pomme, banane, poire, orange, citron, clementine, fraise, raisin, kiwi, avocat, tomate, salade, carotte, courgette, aubergine, poivron, oignon, ail, champignon, concombre, poireau, brocoli, chou, epinard, haricot, persil, fresh fruits, fresh vegetables, ' +
+    'fruit, vegetable, apple, banana, pear, lemon, lime, strawberry, strawberries, grape, avocado, tomato, lettuce, salad, carrot, zucchini, eggplant, pepper, onion, garlic, mushroom, cucumber, leek, broccoli, cabbage, spinach, potato, parsley, ' +
+    'owoc*, warzyw*, jablk*, jablek, banan*, gruszk*, pomarancz*, cytryn*, mandarynk*, truskaw*, malin*, winogron*, awokado, pomidor*, salat*, marchew*, cukini*, baklazan*, papryk*, cebul*, czosnek, czosnku, pieczark*, ogorek, ogork*, por, pory, brokul*, kapust*, szpinak*, fasol*, ziemniak*, pietruszk*, burak*, sliwk*, arbuz*')],
 ]
 
-const EXCEPTIONS: [RegExp, string][] = [
-  [/^pommes? de terre\b/, 'fruits-legumes'],
+const EXCEPTIONS: [RegExp, SectionId][] = [
+  [/^pommes? de terre\b|\bsweet potato|\bgreen beans?\b/, 'fruits-legumes'],
   [/\bsauce tomate\b|\bconcentre de tomate/, 'epicerie-salee'],
   [/\bcreme (dessert|fraiche)\b/, 'frais'],
-  [/\blait de (coco|corps)\b/, 'epicerie-salee'],
+  [/\blait de (coco|corps)\b|\bcoconut milk\b|\bmleko kokosowe\b/, 'epicerie-salee'],
+  [/\bdish soap\b/, 'maison'],
 ]
+
+const KEYWORD_PATTERNS = KEYWORDS.map(([id, list]) => ({
+  id,
+  pattern: new RegExp(`(^| )(${list.map((w) => w.replace('*', '[a-z]*')).join('|')})(s|x|es)?( |$)`),
+}))
 
 export function guessSection(name: string, categories: string[] = []): string {
   const label = normalize(name)
   for (const [pattern, id] of EXCEPTIONS) if (pattern.test(label)) return id
   for (const text of [label, normalize(categories.map((c) => c.replace(/^\w\w:/, '')).join(' | '))]) {
     if (!text) continue
-    for (const [id, words] of KEYWORDS) {
-      if (words.some((w) => new RegExp(`(^| )${w}(s|x|es)?( |$)`).test(text))) return id
-    }
+    const found = KEYWORD_PATTERNS.find(({ pattern }) => pattern.test(text))
+    if (found) return found.id
   }
   return 'divers'
 }
@@ -173,10 +168,10 @@ export function guessSection(name: string, categories: string[] = []): string {
 /** Regroupe par rayon, dans l'ordre du magasin. Un rayon supprimé ne fait pas disparaître ses produits. */
 export function groupBySection(products: Product[], sections: Section[]): { section: Section; products: Product[] }[] {
   const known = new Set(sections.map((s) => s.id))
-  const byName = (a: Product, b: Product) => a.name.localeCompare(b.name, 'fr')
+  const byName = (a: Product, b: Product) => a.name.localeCompare(b.name, language)
   return [
     ...sections.map((section) => ({ section, products: products.filter((p) => p.sectionId === section.id) })),
-    { section: { id: '', name: 'Sans rayon' }, products: products.filter((p) => !known.has(p.sectionId)) },
+    { section: { id: '', name: tr.noSection }, products: products.filter((p) => !known.has(p.sectionId)) },
   ]
     .filter((group) => group.products.length > 0)
     .map((group) => ({ ...group, products: group.products.sort(byName) }))
@@ -191,11 +186,11 @@ export function groupByShop(products: Product[], sections: Section[]): { section
   for (const p of groupBySection(products, sections).flatMap((group) => group.products)) {
     // « lidl » et « Lidl » sont le même magasin.
     const id = normalize(p.shop)
-    if (!shops.has(id)) shops.set(id, { section: { id, name: p.shop || 'Sans magasin' }, products: [] })
+    if (!shops.has(id)) shops.set(id, { section: { id, name: p.shop || tr.noShop }, products: [] })
     shops.get(id)!.products.push(p)
   }
   return [...shops.values()].sort(
-    (a, b) => Number(!a.section.id) - Number(!b.section.id) || a.section.name.localeCompare(b.section.name, 'fr'),
+    (a, b) => Number(!a.section.id) - Number(!b.section.id) || a.section.name.localeCompare(b.section.name, language),
   )
 }
 
@@ -213,7 +208,7 @@ export const clearedList = (products: Product[]): Product[] =>
 export const oftenBought = (products: Product[]): Product[] =>
   products
     .filter((p) => p.bought >= 2 && !p.inBase)
-    .sort((a, b) => b.bought - a.bought || a.name.localeCompare(b.name, 'fr'))
+    .sort((a, b) => b.bought - a.bought || a.name.localeCompare(b.name, language))
     .slice(0, 8)
 
 export const urgentFirst = (products: Product[]): Product[] =>

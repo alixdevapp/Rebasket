@@ -6,6 +6,7 @@ import { updateWatch } from './watch'
 import { BackupCard } from './BackupCard'
 import type { SavedList } from './backup'
 import { ListsSheet } from './ListsSheet'
+import { language, tr } from './i18n'
 import { LocalStore, parseCode, readLocal, writeLocal, type Store } from './store'
 import { AddBar } from './AddBar'
 import { markProfileAsked, profileAsked, readProfile, writeProfile, type Member, type Profile } from './people'
@@ -23,11 +24,11 @@ import { Icon, Logo, Sheet } from './ui'
 
 type Tab = 'liste' | 'base' | 'produits' | 'reglages'
 
-const TABS: { id: Tab; label: string; icon: string }[] = [
-  { id: 'liste', label: 'Liste', icon: 'list' },
-  { id: 'base', label: 'Base', icon: 'repeat' },
-  { id: 'produits', label: 'Produits', icon: 'star' },
-  { id: 'reglages', label: 'Partage', icon: 'people' },
+const tabs = (): { id: Tab; label: string; icon: string }[] => [
+  { id: 'liste', label: tr.tabList, icon: 'list' },
+  { id: 'base', label: tr.tabBase, icon: 'repeat' },
+  { id: 'produits', label: tr.tabProducts, icon: 'star' },
+  { id: 'reglages', label: tr.tabSharing, icon: 'people' },
 ]
 
 function invitationFromUrl(): string | null {
@@ -35,6 +36,8 @@ function invitationFromUrl(): string | null {
 }
 
 export function App() {
+  // Changer de langue redessine tout l'écran, sans rien perdre de ce qui est ouvert.
+  const [shownLanguage, setShownLanguage] = useState(language)
   const [lists, setLists] = useState(readLists)
   const [choosingList, setChoosingList] = useState(false)
   const current = currentList(lists)
@@ -79,7 +82,7 @@ export function App() {
       setStore(next)
       stop = next.subscribe(setState, setMessage)
     }
-    open().catch(() => setMessage('L’app n’a pas pu ouvrir la liste. Vérifie la connexion puis rouvre-la.'))
+    open().catch(() => setMessage(tr.openFailed))
     return () => {
       cancelled = true
       stop()
@@ -122,7 +125,7 @@ export function App() {
     update()
     document.addEventListener('visibilitychange', update)
     return () => document.removeEventListener('visibilitychange', update)
-  }, [lists, state, store])
+  }, [lists, state, store, shownLanguage])
 
   useEffect(() => {
     if (!undo) return
@@ -167,15 +170,15 @@ export function App() {
     let next = lists
     try {
       for (const { name, ...content } of saved) {
-        next = addList(next, next.all.some((l) => l.name === name) ? `${name} (sauvegarde)` : name)
+        next = addList(next, next.all.some((l) => l.name === name) ? tr.restoredName(name) : name)
         writeLocal(dataKey(next.currentId), content)
       }
     } catch {
       next.all.filter((l) => !lists.all.includes(l)).forEach((l) => removeItem(dataKey(l.id)))
-      return setMessage('Ce téléphone n’a pas assez de place pour cette sauvegarde.')
+      return setMessage(tr.noRoomForBackup)
     }
     updateLists({ ...next, currentId: next.all[lists.all.length].id })
-    setMessage(saved.length > 1 ? `${saved.length} listes restaurées` : 'Liste restaurée')
+    setMessage(tr.restored(saved.length))
   }
   const rename = (name: string) => {
     updateLists(changeList(lists, listId, { name }))
@@ -224,11 +227,11 @@ export function App() {
   if (!state || !store) {
     return (
       <main class="loading">
-        <p>{message || 'Ouverture de la liste…'}</p>
+        <p>{message || tr.opening}</p>
         {code && (message || slow) && (lists.all.length > 1 ? (
-          <button class="quiet" onClick={() => setChoosingList(true)}>Ouvrir une autre liste</button>
+          <button class="quiet" onClick={() => setChoosingList(true)}>{tr.openOther}</button>
         ) : (
-          <button class="quiet" onClick={leave}>Utiliser ce téléphone sans partage</button>
+          <button class="quiet" onClick={leave}>{tr.useUnshared}</button>
         ))}
         {listsSheet}
       </main>
@@ -246,17 +249,17 @@ export function App() {
   const clearList = () => {
     const before = products.filter((p) => p.inList)
     store.save(clearedList(products))
-    setUndo({ message: 'La liste de courses est vide.', run: () => store.save(before) })
+    setUndo({ message: tr.listCleared, run: () => store.save(before) })
   }
   const removeAll = () => {
     store.remove(products.map((p) => p.id))
-    setUndo({ message: 'Tous les produits sont supprimés.', run: () => store.save(products) })
+    setUndo({ message: tr.allRemoved, run: () => store.save(products) })
   }
   const addNew = (item: QuickAdd) => {
     const { name } = item
     const product = newProduct({ ...item, inList: tab !== 'produits', inBase: tab === 'base' })
     save([product])
-    setMessage(tab === 'base' ? `${name} ajouté à la base et à la liste` : `${name} ajouté`)
+    setMessage(tab === 'base' ? tr.addedToBase(name) : tr.added(name))
   }
   const addExisting = (existing: Product, { qty, shop }: QuickAdd) => {
     const p = { ...existing, qty: qty || existing.qty, shop: shop || existing.shop }
@@ -265,34 +268,34 @@ export function App() {
       return setEditing({ product: p, isNew: false })
     }
     save([{ ...p, inList: true, checked: false, inBase: p.inBase || tab === 'base' }])
-    setMessage(`${p.name} ajouté`)
+    setMessage(tr.added(p.name))
   }
 
   return (
     <>
       <main>
         <header class="brand">
-          <button class="current-list" aria-label={`${current.name}, changer de liste`} onClick={() => setChoosingList(true)}>
+          <button class="current-list" aria-label={tr.changeList(current.name)} onClick={() => setChoosingList(true)}>
             <Logo /><span>{current.name}</span><Icon name="down" />
           </button>
-          <button class="scan" onClick={() => setScanning(true)}><Icon name="scan" />Scanner</button>
+          <button class="scan" onClick={() => setScanning(true)}><Icon name="scan" />{tr.scan}</button>
         </header>
         {tab !== 'reglages' && (
           <AddBar products={products} onAdd={addNew} onPick={addExisting} />
         )}
         {products.length === 0 && tab !== 'reglages' ? (
           <section class="welcome">
-            <h1>On commence par quoi&nbsp;?</h1>
-            <p>La base, c’est ce que vous achetez chaque semaine. Elle revient toute seule dans la liste.</p>
+            <h1>{tr.welcomeTitle}</h1>
+            <p>{tr.welcome}</p>
             <button class="primary" onClick={() => store.save(starterProducts())}>
-              Partir de 20 produits courants
+              {tr.welcomeStart}
             </button>
-            <p class="hint">Ou ajoute ton premier produit avec le champ du haut.</p>
+            <p class="hint">{tr.welcomeHint}</p>
           </section>
         ) : (
           <>
             {tab === 'liste' && (
-              <ListView state={state} authors={authors} onSave={(p) => store.save(p)} onAdd={(p) => save([{ ...p, inList: true, checked: false }])} onNewWeek={() => setMessage('La base est de retour.')} shared={!!code} onClear={clearList} onRemoveAll={removeAll} onOpen={(product) => setEditing({ product, isNew: false })} />
+              <ListView state={state} authors={authors} onSave={(p) => store.save(p)} onAdd={(p) => save([{ ...p, inList: true, checked: false }])} onNewWeek={() => setMessage(tr.baseIsBack)} shared={!!code} onClear={clearList} onRemoveAll={removeAll} onOpen={(product) => setEditing({ product, isNew: false })} />
             )}
             {tab === 'base' && (
               <BaseView state={state} onSave={save} onOpen={(product) => setEditing({ product, isNew: false })} />
@@ -326,12 +329,13 @@ export function App() {
               updateLists(removeList(lists, listId))
               removeItem(dataKey(listId))
             }}
+            onLanguage={() => setShownLanguage(language)}
             onUpdate={setUpdate} onSections={(next) => store.setSections(next)} />
         )}
       </main>
 
-      <nav aria-label="Écrans">
-        {TABS.map((t) => (
+      <nav aria-label={tr.screens}>
+        {tabs().map((t) => (
           <button key={t.id} aria-current={tab === t.id ? 'page' : undefined} onClick={() => showTab(t.id)}>
             <Icon name={t.icon} />
             {t.label}
@@ -343,7 +347,7 @@ export function App() {
         {undo && (
           <span>
             {undo.message}
-            <button onClick={() => { undo.run(); setUndo(null) }}>Annuler</button>
+            <button onClick={() => { undo.run(); setUndo(null) }}>{tr.undo}</button>
           </span>
         )}
       </div>
@@ -379,11 +383,11 @@ export function App() {
       {editingProfile && !update && !invitation && <ProfileSheet profile={profile} onSave={saveProfile} onClose={closeProfile} />}
       {update && <UpdateSheet update={update} onClose={() => setUpdate(null)} />}
       {invitation && (!invitationKnown || inAndroidBrowser) && (
-        <Sheet title="Rejoindre la liste partagée" onClose={closeInvitation}>
+        <Sheet title={tr.joinTitle} onClose={closeInvitation}>
           {inAndroidBrowser && (
             <>
-              <p>L’app Rebasket est installée sur ce téléphone&nbsp;? Rejoins la liste dans l’app : le navigateur garde la sienne à part.</p>
-              <a class="primary" href={appInvitationUrl(invitation)}>Ouvrir dans l’app Rebasket</a>
+              <p>{tr.joinAppInstalled}</p>
+              <a class="primary" href={appInvitationUrl(invitation)}>{tr.joinOpenApp}</a>
             </>
           )}
           {!invitationKnown && <JoinConfirm
@@ -409,22 +413,22 @@ function JoinConfirm(props: { code: string; isNew: boolean; onJoined: () => void
     try {
       const { sharedListExists } = await import('./cloud')
       if (await sharedListExists(props.code)) props.onJoined()
-      else setError('Aucune liste ne correspond à cette invitation. Demande un nouveau lien.')
+      else setError(tr.joinUnknown)
     } catch {
-      setError('Impossible de joindre la liste. Vérifie la connexion et réessaie.')
+      setError(tr.joinFailed)
     }
     setBusy(false)
   }
-  if (!firebaseConfig) return <p>Le partage n’est pas encore activé dans cette version de l’app.</p>
+  if (!firebaseConfig) return <p>{tr.joinDisabled}</p>
   return (
     <>
       <p>
-        Vous verrez la même liste sur vos deux téléphones.
-        {props.isNew && ' Elle s’ajoute à tes listes, qui ne changent pas.'}
+        {tr.joinExplained}
+        {props.isNew && ` ${tr.joinKeepsLists}`}
       </p>
       {error && <p class="error" role="alert">{error}</p>}
       <button class={inAndroidBrowser ? 'quiet' : 'primary'} disabled={busy} onClick={join}>
-        {busy ? 'Connexion…' : inAndroidBrowser ? 'Rejoindre dans ce navigateur' : 'Rejoindre la liste'}
+        {busy ? tr.joining : inAndroidBrowser ? tr.joinInBrowser : tr.join}
       </button>
     </>
   )

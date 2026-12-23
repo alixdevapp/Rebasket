@@ -31,9 +31,9 @@ public class SharedListsTest {
 
     @Test
     public void resumeLesAjoutsEnUnePhrase() {
-        assertEquals("Camille a ajouté Lait", SharedLists.sentence("Camille", Collections.singletonList("Lait")));
-        assertEquals("Camille a ajouté Lait, Pain et Riz", SharedLists.sentence("Camille", Arrays.asList("Lait", "Pain", "Riz")));
-        assertEquals("Quelqu’un a ajouté A, B, C et 2 autres produits", SharedLists.sentence("", Arrays.asList("A", "B", "C", "D", "E")));
+        assertEquals("Lait", SharedLists.enumerate(Collections.singletonList("Lait"), "et", (n) -> ""));
+        assertEquals("Lait, Pain et Riz", SharedLists.enumerate(Arrays.asList("Lait", "Pain", "Riz"), "et", (n) -> ""));
+        assertEquals("A, B, C et 2 autres", SharedLists.enumerate(Arrays.asList("A", "B", "C", "D", "E"), "et", (n) -> n + " autres"));
     }
 
     @Test

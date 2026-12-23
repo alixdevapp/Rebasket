@@ -1,5 +1,6 @@
 import { normalize, type Product } from './model'
 
+/** « * » remplace une fin de mot, pour les déclinaisons du polonais. */
 const NAMES: [string, string][] = [
   ['🥔', 'pomme de terre|patate'], ['🍟', 'frite'], ['🍠', 'patate douce'], ['🥥', 'lait de coco|noix de coco|coco'],
   ['🧻', 'papier toilette|essuie tout|mouchoir'], ['🍅', 'sauce tomate|tomate'], ['🥜', 'beurre de cacahuete|cacahuete|noix|amande|noisette'],
@@ -16,6 +17,32 @@ const NAMES: [string, string][] = [
   ['☕', 'cafe'], ['🍵', 'the|tisane|infusion'], ['💧', 'eau'], ['🍺', 'biere'], ['🍷', 'vin'], ['🥤', 'coca|soda|limonade|sirop'], ['🥔', 'chips'],
   ['🪥', 'dentifrice|brosse a dent'], ['🧴', 'shampoing|shampooing|gel douche|deodorant|creme solaire'], ['🧼', 'savon|liquide vaisselle'], ['🧽', 'eponge'], ['🧺', 'lessive|adoucissant'],
   ['🗑️', 'sac poubelle'], ['🔋', 'pile'], ['💡', 'ampoule'], ['🕯️', 'bougie'], ['👶', 'couche'], ['🐾', 'croquette|patee|litiere'], ['💐', 'fleur'],
+  // Les mêmes, en anglais et en polonais.
+  ['🥔', 'potato|ziemniak*'], ['🍟', 'fries|frytk*'], ['🍠', 'sweet potato|batat*'], ['🥥', 'coconut milk|coconut|mleko kokosowe|kokos*'],
+  ['🧻', 'toilet paper|paper towel|kitchen roll|tissue|papier toaletowy|recznik*|chusteczk*'], ['🍅', 'tomato sauce|tomato|pomidor*|koncentrat*'],
+  ['🥜', 'peanut butter|peanut|nut|almond|hazelnut|maslo orzechowe|orzech*|orzeszk*|migdal*'], ['🍫', 'chocolate|cocoa|czekolad*|kakao'],
+  ['🍪', 'ciastk*|ciasteczk*|cake|ciasto'], ['🧃', 'juice|sok|soki'], ['🍦', 'ice cream|lody'], ['🍌', 'banana|banan*'], ['🍎', 'apple|jablk*|jablek'],
+  ['🍐', 'pear|gruszk*'], ['🍊', 'pomarancz*|mandarynk*|klementynk*'], ['🍋', 'lemon|lime|cytryn*|limonk*'],
+  ['🍓', 'strawberry|strawberries|raspberry|raspberries|truskaw*|malin*'], ['🍇', 'grape|winogron*'], ['🍍', 'pineapple|ananas*'], ['🥭', 'mango*'],
+  ['🍑', 'peach|apricot|brzoskwin*|morel*|nektaryn*'], ['🍒', 'cherry|cherries|czeresni*|wisni*'], ['🍉', 'watermelon|arbuz*'],
+  ['🥑', 'avocado|awokado'], ['🥬', 'lettuce|salad|spinach|cabbage|leek|salat*|szpinak*|kapust*|por|pory'], ['🥕', 'carrot|marchew*'],
+  ['🥒', 'cucumber|zucchini|gherkin|pickle|ogorek|ogork*|cukini*'], ['🍆', 'eggplant|baklazan*'], ['🌶️', 'pepper|chilli|chili|papryk*'],
+  ['🧅', 'onion|shallot|cebul*|szalotk*'], ['🧄', 'garlic|czosnek|czosnku'], ['🍄', 'mushroom|pieczark*|grzyb*'], ['🥦', 'broccoli|brokul*'],
+  ['🌽', 'corn|sweetcorn|kukurydz*'], ['🌿', 'parsley|basil|mint|coriander|cilantro|herb|pietruszk*|bazyli*|miet*|koperek'],
+  ['🍗', 'chicken|turkey|kurczak*|indyk*'], ['🥓', 'boczek|boczku'], ['🍖', 'ham|pork|szynk*|wieprz*|schab*'],
+  ['🥩', 'beef|meat|veal|lamb|mieso|miesa|wolow*|cielec*'], ['🌭', 'sausage|kielbas*|parowk*'], ['🦐', 'shrimp|prawn|krewetk*'],
+  ['🐟', 'fish|salmon|tuna|cod|ryba|ryby|losos*|tunczyk*|dorsz*|sledz*'], ['🥛', 'milk|cream|mleko|mleka|smietan*|kefir*'], ['🥚', 'egg|jaj*'],
+  ['🧈', 'butter|margarine|maslo|masla|margaryn*'], ['🍶', 'yogurt|yoghurt|jogurt*'], ['🧀', 'cheese|ser|sera|sery|serek|serki|twarog*'],
+  ['🥖', 'bagietk*'], ['🥐', 'pastry|pastries|rogal*'], ['🍞', 'bread|bun|bagel|toast|chleb*|bulk*'], ['🍝', 'pasta|noodle|makaron*'],
+  ['🍚', 'rice|ryz|ryzu|kasz*'], ['🥫', 'bean|lentil|chickpea|sos|sosy|fasol*|soczewic*|ciecierzyc*|konserw*'], ['🍲', 'soup|zup*'],
+  ['🫒', 'oil|olej*|oliw*'], ['🧂', 'salt|black pepper|spice|sol|soli|pieprz*|przypraw*'], ['🍯', 'honey|miod|miodu'],
+  ['🥣', 'cereal|oats|oatmeal|platki'], ['🍬', 'candy|candies|sweets|sugar|cukier|cukru|cukierk*'], ['🌾', 'flour|maka|maki'],
+  ['☕', 'coffee|kawa|kawy'], ['🍵', 'tea|herbat*'], ['💧', 'water|woda|wody'], ['🍺', 'beer|cider|piwo|piwa'], ['🍷', 'wine|wino|wina'],
+  ['🥤', 'cola|lemonade|napoj*|syrop|lemoniad*'], ['🪥', 'toothpaste|toothbrush|pasta do zebow|szczoteczk*'],
+  ['🧴', 'shampoo|shower gel|deodorant|sunscreen|szampon*|zel pod prysznic|dezodorant*|krem do'], ['🧼', 'soap|washing up liquid|mydlo|mydla|plyn'],
+  ['🧽', 'sponge|gabk*'], ['🧺', 'laundry|detergent|washing powder|proszek do prania'], ['🗑️', 'bin bag|trash bag|garbage bag|worki na smieci'],
+  ['🔋', 'battery|batteries|bateri*'], ['💡', 'light bulb|zarowk*'], ['🕯️', 'candle|swieczk*'], ['👶', 'diaper|nappy|nappies|pieluch*'],
+  ['🐾', 'cat food|dog food|cat litter|karma|zwirek'], ['💐', 'flower|kwiat*'],
 ]
 
 const SECTIONS: Record<string, string> = {
@@ -26,7 +53,7 @@ const SECTIONS: Record<string, string> = {
 const PATTERNS = NAMES.flatMap(([emoji, words]) => words.split('|').map((word) => ({ emoji, word })))
   // Le nom le plus précis gagne : « pomme de terre » avant « pomme ».
   .sort((a, b) => b.word.length - a.word.length)
-  .map(({ emoji, word }) => ({ emoji, pattern: new RegExp(`\\b${word.replace(/ /g, '[sx]? ')}[sx]?\\b`) }))
+  .map(({ emoji, word }) => ({ emoji, pattern: new RegExp(`\\b${word.replace(/ /g, '[sx]? ').replace('*', '[a-z]*')}(es|[sx])?\\b`) }))
 
 /** Déduite du nom, jamais enregistrée : renommer un produit change son icône. */
 export function emojiFor({ name, sectionId }: Pick<Product, 'name' | 'sectionId'>): string {
