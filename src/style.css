@@ -221,3 +221,25 @@ nav [aria-current] { color: var(--ink); font-weight: 700; }
 .photo-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .store-mode .qty { padding: 0.2rem 0.9rem; border-radius: 1.5rem; font-size: 1.6rem; }
 .store-mode .taken .qty { font-size: 1.15rem; }
+
+/* Fiche d'un produit : tout doit tenir sur un petit écran sans défiler. */
+.sheet:has(.product) { max-height: calc(100dvh - env(safe-area-inset-top) - 0.5rem); }
+.sheet-body:has(.product) { gap: 0.3rem; padding: 0.4rem 1rem env(safe-area-inset-bottom); }
+.sheet-body:has(.product) h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sheet form.product { gap: 0.55rem; }
+.sheet .product label:not(.file), .product .picker { gap: 0.15rem; font-size: 0.85rem; }
+.product input:not([type='checkbox'], [type='file']), .product select, .product textarea { min-height: 2.75rem; padding: 0.4rem 0.8rem; font-size: 1rem; }
+.product textarea { resize: none; field-sizing: content; max-height: 6rem; }
+.product-top { display: flex; align-items: center; gap: 0.9rem; }
+.photo-button { flex: none; width: 4.25rem; height: 4.25rem; padding: 0; display: grid; place-items: center; overflow: hidden; border-radius: 1rem; background: var(--soft); }
+.photo-button img { width: 100%; height: 100%; object-fit: cover; background: #fff; }
+.product .rating button { width: 2.75rem; height: 2.5rem; font-size: 2rem; }
+.author { font-size: 0.85rem; }
+.photo-actions .photo { flex-basis: 100%; min-width: 0; object-fit: contain; background: none; }
+/* Le menu des magasins s'ouvre sur toute la largeur, par-dessus la suite. */
+.pair { position: relative; }
+.pair .picker ul { position: absolute; z-index: 3; inset: calc(100% + 0.3rem) 0 auto; box-shadow: 0 10px 30px rgb(0 0 0 / 0.16); }
+.product .tags { flex-wrap: nowrap; }
+.product .tags button { flex: 1 1 auto; padding: 0 0.5rem; font-size: 0.95rem; white-space: nowrap; }
+.actions { position: sticky; bottom: 0; z-index: 2; display: flex; gap: 0.6rem; padding: 0.3rem 0 0.6rem; background: var(--ground); }
+.actions > :first-child:not(:only-child) { flex: 0 1 40%; }

@@ -288,7 +288,7 @@ export function App() {
               <BaseView state={state} onSave={save} onOpen={(product) => setEditing({ product, isNew: false })} />
             )}
             {tab === 'produits' && (
-              <ProductsView state={state} onOpen={(product) => setEditing({ product, isNew: false })} />
+              <ProductsView state={state} onSave={save} onOpen={(product) => setEditing({ product, isNew: false })} />
             )}
           </>
         )}
@@ -354,6 +354,7 @@ export function App() {
           key={open.product.id}
           product={open.product}
           isNew={open.isNew}
+          shared={!!code}
           sections={sections}
           shops={products.map((p) => p.shop)}
           author={authors.find((m) => open.product.inList && m.id === open.product.addedBy)}

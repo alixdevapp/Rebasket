@@ -1,5 +1,5 @@
 {
-  "version": "1.7.1",
-  "apk": "Rebasket-1.7.1.apk",
-  "notes": "• La quantité se voit mieux : ×5, 2 L ou 3 paquets, dans une pastille de couleur. Elle est encore plus grande en mode magasin.\n\nDepuis la 1.7 : photo des produits et sauvegarde des listes."
+  "version": "1.7.2",
+  "apk": "Rebasket-1.7.2.apk",
+  "notes": "• La fiche d’un produit tient sur l’écran, sans défiler. « Enregistrer » reste toujours visible.\n• Dans l’onglet Produits, un bouton met chaque produit dans la liste ou l’en retire.\n\nDepuis la 1.7 : quantité en couleur, photo des produits et sauvegarde des listes."
 }

@@ -83,7 +83,7 @@ test('sans caméra, le numéro se tape et un produit inconnu se nomme à la main
   await expect(page.getByText('Ce numéro ne correspond pas')).toBeVisible()
   await page.getByLabel('Numéro du code-barres').fill('96385074')
   await page.getByRole('button', { name: 'Chercher ce numéro' }).click()
-  await expect(page.getByText('Ce code-barres (96385074) est inconnu')).toBeVisible()
+  await expect(page.getByText('Code-barres inconnu (96385074)')).toBeVisible()
   await page.getByLabel('Nom').fill('Savon du marché')
   await page.getByRole('button', { name: 'Ajouter à la liste' }).click()
   await expect(page.getByLabel('Savon du marché dans le caddie')).toBeAttached()
@@ -359,8 +359,9 @@ test('une photo se met sur un produit, puis la sauvegarde la rend sur un autre t
     context.fillRect(0, 0, 3000, 2000)
     return canvas.toDataURL('image/png').split(',')[1]
   })
+  await page.getByRole('button', { name: 'Ajouter une photo' }).click()
   await page.getByLabel('Choisir une photo').setInputFiles({ name: 'cafe.png', mimeType: 'image/png', buffer: Buffer.from(big, 'base64') })
-  await expect(page.locator('.photo')).toBeVisible()
+  await expect(page.locator('.photo-button img')).toBeVisible()
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/photo.png` })
   await page.getByRole('button', { name: 'Enregistrer' }).click()
   const picture = page.locator('.row .picture')
@@ -406,3 +407,40 @@ test('la quantité se voit dans la liste et en mode magasin', async ({ page }) =
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/quantite-magasin.png` })
   await expect(page.getByRole('dialog').getByText('×5')).toBeVisible()
 })
+
+for (const [width, height] of [[360, 640], [412, 839]]) {
+  test(`la fiche d’un produit tient sans défiler sur un écran de ${width} × ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('/')
+    await page.getByLabel('Ajouter un produit').fill('2 L Lait demi-écrémé bio de la ferme @Lidl')
+    await page.getByLabel('Ajouter un produit').press('Enter')
+    await page.getByRole('button', { name: /^Modifier Lait/ }).click()
+    const sheet = page.getByRole('dialog')
+    const hidden = () => sheet.evaluate((el) => [el.scrollHeight - el.clientHeight, el.scrollWidth - el.clientWidth])
+    expect(await hidden()).toEqual([0, 0])
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/fiche-${width}.png` })
+    await expect(sheet.getByRole('button', { name: 'à la liste' })).toHaveCount(0)
+    await sheet.getByRole('button', { name: 'Chaque semaine' }).click()
+
+    // Le menu des magasins reste entier, et la suppression demande une confirmation.
+    await sheet.getByRole('button', { name: 'Voir les magasins' }).click()
+    await expect(sheet.getByRole('listbox')).toBeInViewport({ ratio: 1 })
+    await sheet.getByRole('option', { name: 'Leclerc' }).click()
+    await sheet.getByRole('button', { name: 'Supprimer le produit' }).click()
+    await sheet.getByRole('button', { name: 'Garder' }).click()
+
+    // Clavier ouvert : l'écran rétrécit, et « Enregistrer » reste à portée.
+    await page.setViewportSize({ width, height: height - 280 })
+    await expect(sheet.getByRole('button', { name: 'Enregistrer' })).toBeInViewport({ ratio: 1 })
+    await sheet.getByRole('button', { name: 'Enregistrer' }).click()
+    await page.setViewportSize({ width, height })
+
+    // Ajouter ou retirer de la liste se fait depuis l'onglet Produits.
+    await page.getByRole('button', { name: 'Produits', exact: true }).click()
+    const inList = page.getByRole('switch', { name: 'dans la liste' })
+    await expect(inList).toBeChecked()
+    await inList.click({ force: true })
+    await page.getByRole('button', { name: 'Liste', exact: true }).click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('La liste est vide')
+  })
+}

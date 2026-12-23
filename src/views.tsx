@@ -223,16 +223,7 @@ export function BaseView({ state, onSave, onOpen }: ViewProps) {
                   <Details product={p} />
                   <Quantity value={p.qty} />
                 </button>
-                <label class="switch">
-                  <input
-                    type="checkbox"
-                    role="switch"
-                    checked={p.inList}
-                    aria-label={`${p.name} cette semaine`}
-                    onChange={(e) => onSave([{ ...p, inList: e.currentTarget.checked, checked: false }])}
-                  />
-                  <span />
-                </label>
+                <InListSwitch product={p} label={`${p.name} cette semaine`} onSave={onSave} />
               </li>
             ))}
           </ul>
@@ -249,12 +240,31 @@ const FILTERS: { label: string; keep: (p: Product) => boolean }[] = [
   { label: 'Pas encore notés', keep: (p) => p.rating === 0 },
 ]
 
-export function ProductsView({ state, onOpen }: Omit<ViewProps, 'onSave'>) {
+/** Met un produit dans la liste en cours, ou l'en retire. */
+function InListSwitch({ product: p, label, onSave }: { product: Product; label: string; onSave: ViewProps['onSave'] }) {
+  return (
+    <label class="switch">
+      <input
+        type="checkbox"
+        role="switch"
+        checked={p.inList}
+        aria-label={label}
+        onChange={(e) => onSave([{ ...p, inList: e.currentTarget.checked, checked: false }])}
+      />
+      <span />
+    </label>
+  )
+}
+
+export function ProductsView({ state, onSave, onOpen }: ViewProps) {
   const [filter, setFilter] = useState(0)
   const shown = state.products.filter(FILTERS[filter].keep)
   return (
     <>
-      <header class="title"><h1>Tous nos produits</h1></header>
+      <header class="title">
+        <h1>Tous nos produits</h1>
+        <p>Active un produit pour le mettre dans la liste.</p>
+      </header>
       <div class="filters" role="group" aria-label="Filtrer les produits">
         {FILTERS.map((f, i) => (
           <button key={f.label} aria-pressed={filter === i} onClick={() => setFilter(i)}>{f.label}</button>
@@ -273,6 +283,7 @@ export function ProductsView({ state, onOpen }: Omit<ViewProps, 'onSave'>) {
                     {p.comment && <q>{p.comment}</q>}
                   </span>
                 </button>
+                <InListSwitch product={p} label={`${p.name} dans la liste`} onSave={onSave} />
               </li>
             ))}
           </ul>
