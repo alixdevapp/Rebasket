@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact'
-import { useEffect, useRef } from 'preact/hooks'
-import type { ProductTag } from './model'
+import { useEffect, useRef, useState } from 'preact/hooks'
+import { emojiFor } from './emoji'
+import type { Product, ProductTag } from './model'
 
 const PATHS: Record<string, string> = {
   list: 'M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2',
@@ -55,6 +56,16 @@ export function Sheet(props: { title: string; onClose: () => void; children: Com
         {props.children}
       </div>
     </dialog>
+  )
+}
+
+/** La photo du produit, sinon son icône. Une photo en ligne peut manquer au fond du magasin. */
+export function Picture({ product }: { product: Product }) {
+  const [broken, setBroken] = useState('')
+  return product.image && broken !== product.image ? (
+    <img class="picture" src={product.image} alt="" loading="lazy" onError={() => setBroken(product.image)} />
+  ) : (
+    <span class="emoji" aria-hidden="true">{emojiFor(product)}</span>
   )
 }
 

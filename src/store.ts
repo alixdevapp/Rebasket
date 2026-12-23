@@ -25,17 +25,21 @@ export function readLocal(key: string): ListState {
   }
 }
 
+export const writeLocal = (key: string, state: ListState) => writeItem(key, JSON.stringify(state))
+
 /** Une liste d'un seul téléphone, gardée dans le navigateur. */
 export class LocalStore implements Store {
   private state: ListState
   private notify: (state: ListState) => void = () => {}
+  private onError: (message: string) => void = () => {}
 
   constructor(private key: string) {
     this.state = readLocal(key)
   }
 
-  subscribe(onChange: (state: ListState) => void) {
+  subscribe(onChange: (state: ListState) => void, onError: (message: string) => void) {
     this.notify = onChange
+    this.onError = onError
     onChange(this.state)
     return () => {
       this.notify = () => {}
@@ -59,8 +63,13 @@ export class LocalStore implements Store {
   }
 
   private update(change: Partial<ListState>) {
-    this.state = { ...this.state, ...change }
-    writeItem(this.key, JSON.stringify(this.state))
+    const next = { ...this.state, ...change }
+    try {
+      writeLocal(this.key, next)
+    } catch {
+      return this.onError('Ce téléphone n’a plus de place pour la liste. Retire quelques photos de produits.')
+    }
+    this.state = next
     this.notify(this.state)
   }
 }

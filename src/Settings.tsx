@@ -14,6 +14,7 @@ export function Settings(props: {
   list: ListRef
   canDelete: boolean
   people: ComponentChildren
+  backup: ComponentChildren
   onShared: (code: string) => void
   onLeave: () => void
   onInvitation: (code: string) => void
@@ -30,6 +31,7 @@ export function Settings(props: {
       <Sharing key={`partage-${props.list.id}`} {...props} />
       <CurrentList key={`nom-${props.list.id}`} {...props} />
       <Sections sections={props.state.sections} products={props.state.products} onChange={props.onSections} />
+      {props.backup}
       {isNative && <VersionCard onFound={props.onUpdate} />}
     </>
   )

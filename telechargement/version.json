@@ -1,5 +1,5 @@
 {
-  "version": "1.6.0",
-  "apk": "Rebasket-1.6.0.apk",
-  "notes": "• Mode magasin : gros caractères, écran allumé, et ce qui est pris descend en bas.\n• Souvent achetés : ajoute en un appui ce que vous achetez régulièrement.\n• Étiquettes « Urgent » et « Si promo », dans la fiche d’un produit."
+  "version": "1.7.0",
+  "apk": "Rebasket-1.7.0.apk",
+  "notes": "• Mets une photo sur un produit, pour prendre la bonne marque.\n• Sauvegarde toutes tes listes dans un fichier, et restaure-les quand tu veux. C’est dans l’onglet Partage.\n\nDepuis la 1.6 : mode magasin, souvent achetés, étiquettes « Urgent » et « Si promo »."
 }

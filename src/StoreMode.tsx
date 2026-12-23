@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
-import { emojiFor } from './emoji'
 import { groupBySection, groupByShop, urgentFirst, type ListState, type Product } from './model'
 import { keepScreenOn } from './native'
-import { Tag } from './ui'
+import { Picture, Tag } from './ui'
 
 /** Après une coche, la ligne suivante remonte sous le doigt : un double appui ne doit pas la cocher aussi. */
 const DOUBLE_TAP = 400
@@ -36,7 +35,7 @@ export function StoreMode(props: { state: ListState; byShop: boolean; onSave: (p
   const row = (p: Product) => (
     <li key={p.id}>
       <button aria-pressed={p.checked} onClick={() => tap(p)}>
-        <span class="emoji" aria-hidden="true">{emojiFor(p)}</span>
+        <Picture product={p} />
         <span class="details">
           <span class="name">{p.name}</span>
           <Tag value={p.tag} />

@@ -345,3 +345,47 @@ test('un produit acheté deux fois est proposé dans la liste, puis dans la base
   await page.getByRole('button', { name: 'Mettre Mangue dans la base' }).click()
   await expect(page.getByRole('switch', { name: 'Mangue cette semaine' })).toBeChecked()
 })
+
+test('une photo se met sur un produit, puis la sauvegarde la rend sur un autre téléphone', async ({ page, browser }) => {
+  await page.goto('/')
+  await page.getByLabel('Ajouter un produit').fill('Café')
+  await page.getByLabel('Ajouter un produit').press('Enter')
+  await page.getByRole('button', { name: 'Modifier Café' }).click()
+  // Une grande photo, comme celles d'un téléphone.
+  const big = await page.evaluate(() => {
+    const canvas = Object.assign(document.createElement('canvas'), { width: 3000, height: 2000 })
+    const context = canvas.getContext('2d')!
+    context.fillStyle = '#a0522d'
+    context.fillRect(0, 0, 3000, 2000)
+    return canvas.toDataURL('image/png').split(',')[1]
+  })
+  await page.getByLabel('Choisir une photo').setInputFiles({ name: 'cafe.png', mimeType: 'image/png', buffer: Buffer.from(big, 'base64') })
+  await expect(page.locator('.photo')).toBeVisible()
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/photo.png` })
+  await page.getByRole('button', { name: 'Enregistrer' }).click()
+  const picture = page.locator('.row .picture')
+  await expect(picture).toBeVisible()
+  expect(await picture.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight])).toEqual([280, 187])
+  expect((await picture.getAttribute('src'))!.length).toBeLessThan(30_000)
+
+  await page.getByRole('button', { name: 'Partage', exact: true }).click()
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Sauvegarder mes listes' }).click()
+  const file = await (await download).path()
+
+  const other = await (await browser.newContext({ serviceWorkers: 'block' })).newPage()
+  await other.goto('/')
+  await other.getByLabel('Ajouter un produit').fill('Pain')
+  await other.getByLabel('Ajouter un produit').press('Enter')
+  await other.getByRole('button', { name: 'Partage', exact: true }).click()
+  await other.getByLabel('Restaurer une sauvegarde').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{}') })
+  await expect(other.getByText('Ce fichier n’est pas une sauvegarde')).toBeVisible()
+  if (process.env.SHOTS) await other.locator('.card', { hasText: 'Sauvegarde' }).screenshot({ path: `${process.env.SHOTS}/sauvegarde.png` })
+  await other.getByLabel('Restaurer une sauvegarde').setInputFiles({ name: 'r.json', mimeType: 'application/json', buffer: (await import('node:fs')).readFileSync(file) })
+  await expect(other.getByRole('button', { name: 'Courses (sauvegarde), changer de liste' })).toBeVisible()
+  await expect(other.getByLabel('Café dans le caddie')).toBeAttached()
+  await expect(other.locator('.row .picture')).toBeVisible()
+  await other.getByRole('button', { name: 'changer de liste' }).click()
+  await other.getByRole('dialog', { name: 'Mes listes' }).getByRole('button', { name: /^Courses\s*Seulement/ }).click()
+  await expect(other.getByLabel('Pain dans le caddie')).toBeAttached()
+})

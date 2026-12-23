@@ -2,8 +2,10 @@ import { useEffect, useMemo, useState } from 'preact/hooks'
 import { firebaseConfig } from './firebase-config'
 import { clearedList, newProduct, signAdditions, starterProducts, type ListState, type Product } from './model'
 import { addList, changeList, currentList, dataKey, joinList, readLists, removeList, writeLists, type Lists } from './lists'
+import { BackupCard } from './BackupCard'
+import type { SavedList } from './backup'
 import { ListsSheet } from './ListsSheet'
-import { LocalStore, parseCode, readLocal, type Store } from './store'
+import { LocalStore, parseCode, readLocal, writeLocal, type Store } from './store'
 import { AddBar } from './AddBar'
 import { markProfileAsked, profileAsked, readProfile, writeProfile, type Member, type Profile } from './people'
 import { PeopleCard, ProfileSheet } from './Profiles'
@@ -146,6 +148,25 @@ export function App() {
     const hadProducts = readLocal(dataKey(listId)).products.length > 0
     updateLists(hadProducts || lists.all.length === 1 ? changeList(lists, listId, { code: null }) : removeList(lists, listId))
   }
+  const collectLists = (): Promise<SavedList[]> =>
+    Promise.all(lists.all.map(async ({ id, name, code }) => {
+      const { sections, products } = code ? await (await import('./cloud')).fetchSharedList(code) : readLocal(dataKey(id))
+      return { name, sections, products }
+    }))
+  const restore = (saved: SavedList[]) => {
+    let next = lists
+    try {
+      for (const { name, ...content } of saved) {
+        next = addList(next, next.all.some((l) => l.name === name) ? `${name} (sauvegarde)` : name)
+        writeLocal(dataKey(next.currentId), content)
+      }
+    } catch {
+      next.all.filter((l) => !lists.all.includes(l)).forEach((l) => removeItem(dataKey(l.id)))
+      return setMessage('Ce téléphone n’a pas assez de place pour cette sauvegarde.')
+    }
+    updateLists({ ...next, currentId: next.all[lists.all.length].id })
+    setMessage(saved.length > 1 ? `${saved.length} listes restaurées` : 'Liste restaurée')
+  }
   const rename = (name: string) => {
     updateLists(changeList(lists, listId, { name }))
     store?.rename?.(name)
@@ -283,6 +304,7 @@ export function App() {
                 onRemove={(id) => store.people?.remove(id)}
               />
             }
+            backup={<BackupCard collect={collectLists} onRestore={restore} />}
             state={state}
             list={current}
             canDelete={lists.all.length > 1}

@@ -4,7 +4,7 @@ import { StoreMode } from './StoreMode'
 import { groupBySection, groupByShop, newWeekChanges, oftenBought, urgentFirst, type ListState, type Product } from './model'
 import type { Member } from './people'
 import { readItem, writeItem } from './storage'
-import { Icon, Sheet, Stars, Tag } from './ui'
+import { Icon, Picture, Sheet, Stars, Tag } from './ui'
 
 interface ViewProps {
   state: ListState
@@ -15,7 +15,7 @@ interface ViewProps {
 function Details({ product: p, hideShop }: { product: Product; hideShop?: boolean }) {
   return (
     <span class="details">
-      <span class="name"><span class="emoji" aria-hidden="true">{emojiFor(p)}</span>{p.name}</span>
+      <span class="name"><Picture product={p} />{p.name}</span>
       <Tag value={p.tag} />
       {p.shop && !hideShop && <small class="shop">{p.shop}</small>}
       {p.brand && <small>{p.brand}</small>}
@@ -268,7 +268,6 @@ export function ProductsView({ state, onOpen }: Omit<ViewProps, 'onSave'>) {
             {products.map((p) => (
               <li key={p.id} class="row">
                 <button class="open" onClick={() => onOpen(p)}>
-                  {p.image && <img src={p.image} alt="" loading="lazy" />}
                   <span class="details">
                     <Details product={p} />
                     {p.comment && <q>{p.comment}</q>}

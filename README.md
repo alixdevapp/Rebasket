@@ -10,6 +10,8 @@ La liste de courses de la maison, à deux, sur téléphone.
 - **Scanner** : le code-barres retrouve le produit dans [Open Food Facts](https://world.openfoodfacts.org), ou dans nos propres produits s'il est déjà connu.
 - **Partage** : une liste commune, synchronisée en direct, utilisable sans réseau dans le magasin. Chacun a son profil, avec un prénom et un avatar, et la liste montre qui a ajouté quoi.
 - **Plusieurs listes** : chacune a son nom, ses produits et ses personnes. On en change en touchant le nom en haut de l'écran.
+- **Mode magasin** : gros caractères et écran allumé pendant les courses.
+- **Sauvegarde** : toutes les listes dans un fichier, à restaurer sur n'importe quel téléphone.
 
 ## Mise en service
 

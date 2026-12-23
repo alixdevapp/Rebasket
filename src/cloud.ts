@@ -5,7 +5,9 @@ import {
   connectFirestoreEmulator,
   deleteDoc,
   doc,
+  getDoc,
   getDocFromServer,
+  getDocs,
   initializeFirestore,
   onSnapshot,
   persistentLocalCache,
@@ -61,6 +63,19 @@ export async function createSharedList(state: ListState, name: string): Promise<
 export async function sharedListExists(code: string): Promise<boolean> {
   await signIn()
   return (await getDocFromServer(doc(db, 'lists', code))).exists()
+}
+
+/** Le contenu d'une liste partagée, pour la sauvegarde. Sans réseau, celui gardé sur le téléphone. */
+export async function fetchSharedList(code: string): Promise<ListState> {
+  await signIn()
+  const [list, products] = await Promise.all([
+    getDoc(doc(db, 'lists', code)),
+    getDocs(collection(db, 'lists', code, 'products')),
+  ])
+  return {
+    sections: (list.data()?.sections as Section[] | undefined) ?? DEFAULT_SECTIONS,
+    products: products.docs.map((d) => completeProduct(d.data() as Product)),
+  }
 }
 
 async function writeProducts(code: string, products: Product[]) {

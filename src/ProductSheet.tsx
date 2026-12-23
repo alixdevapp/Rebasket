@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks'
 import type { Product, Section } from './model'
+import { shrinkPhoto } from './photo'
 import type { Member } from './people'
 import { ShopPicker } from './ShopPicker'
 import { Sheet, TAGS } from './ui'
@@ -18,9 +19,22 @@ export function ProductSheet(props: {
   // Seuls les champs touchés ici sont gardés : le reste suit ce que l'autre téléphone enregistre.
   const [edits, setEdits] = useState<Partial<Product>>({})
   const [deleting, setDeleting] = useState(false)
+  const [photoFailed, setPhotoFailed] = useState(false)
   const draft = { ...product, ...edits }
   const set = (change: Partial<Product>) => setEdits((e) => ({ ...e, ...change }))
   const name = draft.name.trim()
+
+  const addPhoto = async (input: HTMLInputElement) => {
+    const file = input.files?.[0]
+    input.value = ''
+    if (!file) return
+    setPhotoFailed(false)
+    try {
+      set({ image: await shrinkPhoto(file) })
+    } catch {
+      setPhotoFailed(true)
+    }
+  }
 
   const save = (change: Partial<Product> = {}) => {
     if (!name) return
@@ -33,6 +47,18 @@ export function ProductSheet(props: {
       <form onSubmit={(e) => { e.preventDefault(); save(isNew ? { inList: true } : {}) }}>
         {props.author && <p class="hint">{props.author.avatar} Ajouté à la liste par {props.author.name}</p>}
         {draft.image && <img class="photo" src={draft.image} alt="" />}
+        <div class="photo-actions">
+          <label class="chip file">
+            {draft.image ? 'Reprendre la photo' : 'Prendre une photo'}
+            <input type="file" accept="image/*" capture="environment" onChange={(e) => addPhoto(e.currentTarget)} />
+          </label>
+          <label class="chip file">
+            Choisir une photo
+            <input type="file" accept="image/*" onChange={(e) => addPhoto(e.currentTarget)} />
+          </label>
+          {draft.image && <button type="button" class="chip" onClick={() => set({ image: '' })}>Retirer</button>}
+        </div>
+        {photoFailed && <p class="error" role="alert">Cette photo ne s’ouvre pas. Essaie avec une autre.</p>}
         {isNew && draft.barcode && !product.name && (
           <p>Ce code-barres ({draft.barcode}) est inconnu. Donne un nom au produit et l’app le reconnaîtra la prochaine fois.</p>
         )}

@@ -4,6 +4,8 @@ import { Share } from '@capacitor/share'
 
 const Screen = registerPlugin<{ keepOn(options: { on: boolean }): Promise<void> }>('Screen')
 
+const Files = registerPlugin<{ save(options: { name: string; text: string }): Promise<{ saved: boolean }> }>('Files')
+
 /** Vrai dans l'APK, faux dans le navigateur. */
 export const isNative = Capacitor.isNativePlatform()
 
@@ -51,6 +53,15 @@ export function onInvitation(callback: (url: string) => void): () => void {
   App.getLaunchUrl().then(open).catch(() => {})
   const listener = App.addListener('appUrlOpen', open)
   return () => void listener.then((l) => l.remove())
+}
+
+/** Dans l'APK, Android demande où ranger le fichier. Renvoie `false` si la personne renonce. */
+export async function saveFile(name: string, text: string): Promise<boolean> {
+  if (isNative) return (await Files.save({ name, text })).saved
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
+  Object.assign(document.createElement('a'), { href: url, download: name }).click()
+  setTimeout(() => URL.revokeObjectURL(url), 10_000)
+  return true
 }
 
 /** Garde l'écran allumé jusqu'à l'appel de la fonction renvoyée. Sans effet si l'appareil ne sait pas le faire. */

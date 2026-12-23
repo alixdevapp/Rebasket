@@ -206,6 +206,13 @@ test('deux listes, chacune avec ses personnes et son nom commun', async ({ brows
   await alex.getByRole('button', { name: 'Partage', exact: true }).click()
   await expect(alex.locator('.people li')).toHaveText([/Alex/, /Camille/])
 
+  // La sauvegarde contient les deux listes partagées, sans leur code d'accès.
+  const download = alex.waitForEvent('download')
+  await alex.getByRole('button', { name: 'Sauvegarder mes listes' }).click()
+  const saved = (await import('node:fs')).readFileSync(await (await download).path(), 'utf8')
+  expect(JSON.parse(saved).lists.map((l: { name: string }) => l.name)).toEqual(['Courses', 'Été'])
+  expect(saved).not.toContain(maison)
+
   // Ce qui est ajouté dans l'une n'arrive pas dans l'autre.
   await alex.getByRole('button', { name: 'Liste', exact: true }).click()
   await alex.getByLabel('Ajouter un produit').fill('Mangue')
