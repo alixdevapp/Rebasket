@@ -15,14 +15,14 @@ import java.util.concurrent.Executors;
 public class UpdaterPlugin extends Plugin {
 
     /** Rien d'autre que les versions publiées de Rebasket ne peut être téléchargé. */
-    private static final String RELEASES = "https://github.com/cramy25/Rebasket/releases/download/";
+    private static final String DOWNLOADS = "https://cramy25.github.io/Rebasket/telechargement/";
 
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
 
     @PluginMethod
     public void install(PluginCall call) {
         String url = call.getString("url", "");
-        if (!url.startsWith(RELEASES)) {
+        if (!url.startsWith(DOWNLOADS)) {
             call.reject("Adresse refusée");
             return;
         }

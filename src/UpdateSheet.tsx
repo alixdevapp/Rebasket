@@ -52,7 +52,7 @@ export function VersionCard({ onFound }: { onFound: (update: Update) => void }) 
       <h2>Version {version}</h2>
       <p role="status">
         {status === 'current' && 'Tu as la dernière version.'}
-        {status === 'failed' && 'GitHub ne répond pas. Vérifie la connexion et réessaie.'}
+        {status === 'failed' && 'Le site ne répond pas. Vérifie la connexion et réessaie.'}
         {(status === 'idle' || status === 'busy') && 'L’app cherche les mises à jour quand tu l’ouvres.'}
       </p>
       <button class="quiet" disabled={status === 'busy'} onClick={check}>

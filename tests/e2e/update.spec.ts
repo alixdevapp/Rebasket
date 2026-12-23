@@ -21,30 +21,24 @@ async function openAsApk(page: Page, latest: string) {
       },
     })
   })
-  await page.route('https://api.github.com/repos/cramy25/Rebasket/releases/latest', (route) =>
-    route.fulfill({
-      json: {
-        tag_name: latest,
-        body: 'Une nouveauté',
-        assets: [{ name: 'Rebasket.apk', browser_download_url: `https://github.com/cramy25/Rebasket/releases/download/${latest}/Rebasket.apk` }],
-      },
-    }),
+  await page.route('https://cramy25.github.io/Rebasket/telechargement/version.json', (route) =>
+    route.fulfill({ json: { version: latest, apk: `Rebasket-${latest}.apk`, notes: 'Une nouveauté' } }),
   )
   await page.goto('/')
 }
 
 test('l’APK propose une version plus récente et l’installe', async ({ page }) => {
-  await openAsApk(page, 'v1.2.0')
+  await openAsApk(page, '1.2.0')
   const sheet = page.getByRole('dialog', { name: 'Rebasket 1.2.0 est disponible' })
   await expect(sheet.getByText('Une nouveauté')).toBeVisible()
   await sheet.getByRole('button', { name: 'Mettre à jour' }).click()
   await expect
     .poll(() => page.evaluate(() => (window as any).calls))
-    .toContainEqual(['Updater', 'install', { url: 'https://github.com/cramy25/Rebasket/releases/download/v1.2.0/Rebasket.apk' }])
+    .toContainEqual(['Updater', 'install', { url: 'https://cramy25.github.io/Rebasket/telechargement/Rebasket-1.2.0.apk' }])
 })
 
 test('« Plus tard » ne redemande pas, mais la recherche reste possible', async ({ page }) => {
-  await openAsApk(page, 'v1.2.0')
+  await openAsApk(page, '1.2.0')
   await page.getByRole('button', { name: 'Plus tard' }).click()
   await page.evaluate(() => localStorage.removeItem('courses.update.checked'))
   await page.reload()
@@ -56,7 +50,7 @@ test('« Plus tard » ne redemande pas, mais la recherche reste possible', async
 })
 
 test('à jour : rien ne s’affiche', async ({ page }) => {
-  await openAsApk(page, 'v1.1.0')
+  await openAsApk(page, '1.1.0')
   await page.getByRole('button', { name: 'Partage' }).click()
   await page.getByRole('button', { name: 'Chercher une mise à jour' }).click()
   await expect(page.getByText('Tu as la dernière version.')).toBeVisible()

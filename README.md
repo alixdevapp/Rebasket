@@ -45,10 +45,11 @@ cd android && REBASKET_KEYSTORE_PROPERTIES=/chemin/keystore.properties ./gradlew
 
 ### Publier une nouvelle version
 
-À l'ouverture, l'APK regarde la [dernière version publiée](https://github.com/cramy25/Rebasket/releases/latest) et propose de l'installer. Pour en publier une :
+À l'ouverture, l'APK lit `telechargement/version.json` sur le site et propose la version plus récente. Pour en publier une :
 
 1. Augmenter `version` dans `package.json`, puis fabriquer l'APK.
-2. Créer une version GitHub dont l'étiquette est ce numéro, par exemple `v1.2.0`, et y joindre l'APK. Le texte de la version s'affiche dans l'app.
+2. Remplacer l'APK du dossier `telechargement`, et mettre à jour `version.json` : numéro, nom du fichier, et nouveautés à afficher.
+3. Envoyer sur `main` : GitHub Pages publie le site et l'APK ensemble.
 
 Les données restent en place tant que `appId` et la clé de signature ne changent pas.
 

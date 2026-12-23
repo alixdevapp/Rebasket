@@ -65,19 +65,16 @@ it('lit un code d’invitation sous toutes ses formes', () => {
 })
 
 describe('mises à jour', () => {
-  const release = (tag_name: string, name = 'Rebasket.apk') => ({
-    tag_name,
-    body: 'Nouveautés',
-    assets: [{ name, browser_download_url: `https://github.com/x/${name}` }],
-  })
+  const latest = (version: string) => ({ version, apk: `Rebasket-${version}.apk`, notes: '' })
   it('compare les numéros de version, pas leur texte', () => {
-    expect(isNewer('v1.10.0', '1.9.0')).toBe(true)
-    expect(isNewer('v1.1.0', '1.1')).toBe(false)
-    expect(isNewer('v1.0.9', '1.1.0')).toBe(false)
+    expect(isNewer('1.10.0', '1.9.0')).toBe(true)
+    expect(isNewer('1.1.0', '1.1')).toBe(false)
+    expect(isNewer('1.0.9', '1.1.0')).toBe(false)
   })
-  it('ne propose qu’une version plus récente, avec un APK', () => {
-    expect(updateFrom(release('v1.2.0'), '1.1.0')?.version).toBe('1.2.0')
-    expect(updateFrom(release('v1.1.0'), '1.1.0')).toBeNull()
-    expect(updateFrom(release('v1.2.0', 'notes.txt'), '1.1.0')).toBeNull()
+  it('ne propose qu’une version plus récente', () => {
+    expect(updateFrom(latest('1.2.0'), '1.1.0')?.url).toBe(
+      'https://cramy25.github.io/Rebasket/telechargement/Rebasket-1.2.0.apk',
+    )
+    expect(updateFrom(latest('1.1.0'), '1.1.0')).toBeNull()
   })
 })
