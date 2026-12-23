@@ -1,9 +1,10 @@
 import { useState } from 'preact/hooks'
 import { emojiFor } from './emoji'
-import { groupBySection, groupByShop, newWeekChanges, type ListState, type Product } from './model'
+import { StoreMode } from './StoreMode'
+import { groupBySection, groupByShop, newWeekChanges, oftenBought, urgentFirst, type ListState, type Product } from './model'
 import type { Member } from './people'
 import { readItem, writeItem } from './storage'
-import { Icon, Sheet, Stars } from './ui'
+import { Icon, Sheet, Stars, Tag } from './ui'
 
 interface ViewProps {
   state: ListState
@@ -15,6 +16,7 @@ function Details({ product: p, hideShop }: { product: Product; hideShop?: boolea
   return (
     <span class="details">
       <span class="name"><span class="emoji" aria-hidden="true">{emojiFor(p)}</span>{p.name}</span>
+      <Tag value={p.tag} />
       {p.shop && !hideShop && <small class="shop">{p.shop}</small>}
       {p.brand && <small>{p.brand}</small>}
       <Stars value={p.rating} />
@@ -34,13 +36,32 @@ const GROUPINGS: { id: Grouping; label: string }[] = [
   { id: 'magasin', label: 'Par magasin' },
 ]
 
-export function ListView({ state, authors, shared, onSave, onOpen, onNewWeek, onClear, onRemoveAll }: ViewProps & {
+/** Un appui suffit pour ajouter un produit acheté régulièrement. */
+function OftenBought(props: { title: string; products: Product[]; label: (p: Product) => string; onPick: (p: Product) => void }) {
+  if (!props.products.length) return null
+  return (
+    <section class="often">
+      <h2>{props.title}</h2>
+      <div>
+        {props.products.map((p) => (
+          <button key={p.id} aria-label={props.label(p)} onClick={() => props.onPick(p)}>
+            <span aria-hidden="true">{emojiFor(p)}</span> {p.name}
+          </button>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+export function ListView({ state, authors, shared, onAdd, onSave, onOpen, onNewWeek, onClear, onRemoveAll }: ViewProps & {
   authors: Member[]
   shared: boolean
+  onAdd: (product: Product) => void
   onNewWeek: () => void
   onClear: () => void
   onRemoveAll: () => void
 }) {
+  const [shopping, setShopping] = useState(false)
   const [emptying, setEmptying] = useState(false)
   const [confirming, setConfirming] = useState(false)
   // Un choix par téléphone : chacun peut trier la liste commune à sa façon.
@@ -64,6 +85,9 @@ export function ListView({ state, authors, shared, onSave, onOpen, onNewWeek, on
         {list.length > 0 && <progress max={list.length} value={list.length - left} aria-label="Avancement des courses" />}
       </header>
 
+      {left > 0 && <button class="primary" onClick={() => setShopping(true)}>Mode magasin</button>}
+      {shopping && <StoreMode state={state} byShop={byShop} onSave={onSave} onClose={() => setShopping(false)} />}
+
       {list.length > 0 && (
         <div class="filters" role="group" aria-label="Trier la liste">
           {GROUPINGS.map((g) => (
@@ -79,7 +103,7 @@ export function ListView({ state, authors, shared, onSave, onOpen, onNewWeek, on
         <section key={section.id} class="group">
           <h2>{section.name}</h2>
           <ul>
-            {[...products].sort((a, b) => Number(a.checked) - Number(b.checked)).map((p) => (
+            {urgentFirst(products).sort((a, b) => Number(a.checked) - Number(b.checked)).map((p) => (
               <li key={p.id} class={p.checked ? 'row done' : 'row'}>
                 <label class="check">
                   <input
@@ -99,6 +123,13 @@ export function ListView({ state, authors, shared, onSave, onOpen, onNewWeek, on
           </ul>
         </section>
       ))}
+
+      <OftenBought
+        title="Souvent achetés"
+        products={oftenBought(state.products).filter((p) => !p.inList)}
+        label={(p) => `Ajouter ${p.name} à la liste`}
+        onPick={onAdd}
+      />
 
       <button class={left === 0 ? 'primary' : 'quiet'} onClick={() => setConfirming(true)}>Nouvelle semaine</button>
       <button class="quiet danger-text" onClick={() => setEmptying(true)}>Vider ou tout supprimer</button>
@@ -176,6 +207,12 @@ export function BaseView({ state, onSave, onOpen }: ViewProps) {
         <h1>{base.length} produit{base.length > 1 ? 's' : ''} chaque semaine</h1>
         <p>Décoche ce que vous ne voulez pas cette fois. La base ne change pas.</p>
       </header>
+      <OftenBought
+        title="Souvent achetés, à mettre dans la base ?"
+        products={oftenBought(state.products)}
+        label={(p) => `Mettre ${p.name} dans la base`}
+        onPick={(p) => onSave([{ ...p, inBase: true, inList: true, checked: p.inList && p.checked }])}
+      />
       {groupBySection(base, state.sections).map(({ section, products }) => (
         <section key={section.id} class="group">
           <h2>{section.name}</h2>

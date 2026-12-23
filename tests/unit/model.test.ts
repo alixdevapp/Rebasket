@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { canonicalBarcode, isValidBarcode } from '../../src/barcode'
-import { groupByShop, groupBySection, guessSection, newProduct, newWeekChanges, randomId, search, signAdditions } from '../../src/model'
+import { clearedList, oftenBought, urgentFirst, groupByShop, groupBySection, guessSection, newProduct, newWeekChanges, randomId, search, signAdditions } from '../../src/model'
 import { lastSeen } from '../../src/people'
 import { parseCode } from '../../src/store'
 import { isNewer, updateFrom } from '../../src/updates'
@@ -119,4 +119,26 @@ describe('qui a ajouté quoi', () => {
     const missed = newProduct({ name: 'Riz', inList: true, addedBy: 'alex' })
     expect(newWeekChanges([taken, missed]).map((p) => [p.name, p.addedBy])).toEqual([['Pain', '']])
   })
+})
+
+describe('souvent achetés', () => {
+  const buy = (p: ReturnType<typeof newProduct>) => clearedList([{ ...p, inList: true, checked: true }])[0]
+  it('compte ce qui a été pris, pas ce qui a seulement été listé', () => {
+    const mango = buy(buy(newProduct({ name: 'Mangue' })))
+    const [skipped] = clearedList([newProduct({ name: 'Kiwi', inList: true })])
+    expect([mango.bought, skipped.bought]).toEqual([2, 0])
+    expect(newWeekChanges([{ ...mango, inList: true, checked: true }])[0].bought).toBe(3)
+  })
+  it('propose les plus fréquents, sans ceux de la base', () => {
+    const products = [['Mangue', 2], ['Kiwi', 1], ['Bière', 5]].map(([name, bought]) => newProduct({ name: String(name), bought: Number(bought) }))
+    products.push(newProduct({ name: 'Lait', bought: 9, inBase: true }))
+    expect(oftenBought(products).map((p) => p.name)).toEqual(['Bière', 'Mangue'])
+  })
+})
+
+it('un produit urgent passe devant, et ne l’est plus une fois acheté', () => {
+  const urgent = newProduct({ name: 'Riz', tag: 'urgent', inList: true, checked: true })
+  const promo = newProduct({ name: 'Café', tag: 'promo', inList: true, checked: true })
+  expect(urgentFirst([promo, urgent])[0].name).toBe('Riz')
+  expect(clearedList([urgent, promo]).map((p) => p.tag)).toEqual(['', 'promo'])
 })

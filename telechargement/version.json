@@ -1,5 +1,5 @@
 {
-  "version": "1.5.2",
-  "apk": "Rebasket-1.5.2.apk",
-  "notes": "• Vide la liste de courses, ou supprime tous ses produits d’un coup. « Annuler » reste affiché dix secondes.\n• Otera est proposé dans les magasins.\n\nDepuis la 1.5 : plusieurs listes, et un menu déroulant pour choisir le magasin."
+  "version": "1.6.0",
+  "apk": "Rebasket-1.6.0.apk",
+  "notes": "• Mode magasin : gros caractères, écran allumé, et ce qui est pris descend en bas.\n• Souvent achetés : ajoute en un appui ce que vous achetez régulièrement.\n• Étiquettes « Urgent » et « Si promo », dans la fiche d’un produit."
 }

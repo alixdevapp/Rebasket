@@ -302,3 +302,46 @@ test('vider la liste garde les produits, tout supprimer les efface, et les deux 
   await page.getByRole('button', { name: 'Base', exact: true }).click()
   await expect(title).toHaveText('20 produits chaque semaine')
 })
+
+test('mode magasin : ce qui est pris descend, s’annule, et un double appui ne coche pas le suivant', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Partir de 20 produits courants' }).click()
+  await page.getByRole('button', { name: 'Modifier Pommes', exact: true }).click()
+  await page.getByRole('button', { name: 'Urgent' }).click()
+  await page.getByRole('button', { name: 'Enregistrer' }).click()
+
+  await page.getByRole('button', { name: 'Mode magasin' }).click()
+  const mode = page.getByRole('dialog', { name: 'Mode magasin' })
+  await expect(mode.getByRole('heading', { level: 2 })).toHaveText('20 à prendre')
+  const first = mode.getByRole('listitem').first()
+  await expect(first).toContainText('Pommes')
+  await expect(first).toContainText('Urgent')
+
+  await first.getByRole('button').dblclick()
+  await expect(mode.getByRole('heading', { level: 2 })).toHaveText('19 à prendre')
+  await expect(mode.locator('.taken')).toContainText('Pommes')
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/magasin.png` })
+  await mode.getByRole('button', { name: 'Annuler' }).click()
+  await expect(mode.getByRole('heading', { level: 2 })).toHaveText('20 à prendre')
+  await mode.getByRole('button', { name: 'Quitter' }).click()
+  await expect(mode).toHaveCount(0)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('20 à prendre')
+})
+
+test('un produit acheté deux fois est proposé dans la liste, puis dans la base', async ({ page }) => {
+  await page.goto('/')
+  for (let i = 0; i < 2; i++) {
+    await page.getByLabel('Ajouter un produit').fill('Mangue')
+    await page.getByLabel('Ajouter un produit').press('Enter')
+    await page.getByLabel('Mangue dans le caddie').check({ force: true })
+    await page.getByRole('button', { name: 'Vider ou tout supprimer' }).click()
+    await page.getByRole('button', { name: 'Vider la liste de courses' }).click()
+  }
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/souvent.png` })
+  await page.getByRole('button', { name: 'Ajouter Mangue à la liste' }).click()
+  await expect(page.getByLabel('Mangue dans le caddie')).toBeAttached()
+  await expect(page.getByRole('button', { name: 'Ajouter Mangue à la liste' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Base', exact: true }).click()
+  await page.getByRole('button', { name: 'Mettre Mangue dans la base' }).click()
+  await expect(page.getByRole('switch', { name: 'Mangue cette semaine' })).toBeChecked()
+})

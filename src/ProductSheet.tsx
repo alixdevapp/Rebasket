@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks'
 import type { Product, Section } from './model'
 import type { Member } from './people'
 import { ShopPicker } from './ShopPicker'
-import { Sheet } from './ui'
+import { Sheet, TAGS } from './ui'
 
 export function ProductSheet(props: {
   product: Product
@@ -77,6 +77,12 @@ export function ProductSheet(props: {
             {props.sections.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
           </select>
         </label>
+        <fieldset class="tags">
+          <legend>Étiquette</legend>
+          {TAGS.map((t) => (
+            <button type="button" key={t.id} aria-pressed={draft.tag === t.id} onClick={() => set({ tag: draft.tag === t.id ? '' : t.id })}>{t.label}</button>
+          ))}
+        </fieldset>
         <label class="inline">
           <input type="checkbox" checked={draft.inBase} onChange={(e) => set({ inBase: e.currentTarget.checked })} />
           On l’achète chaque semaine

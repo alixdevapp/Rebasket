@@ -1,6 +1,8 @@
 import { App } from '@capacitor/app'
-import { Capacitor } from '@capacitor/core'
+import { Capacitor, registerPlugin } from '@capacitor/core'
 import { Share } from '@capacitor/share'
+
+const Screen = registerPlugin<{ keepOn(options: { on: boolean }): Promise<void> }>('Screen')
 
 /** Vrai dans l'APK, faux dans le navigateur. */
 export const isNative = Capacitor.isNativePlatform()
@@ -49,6 +51,30 @@ export function onInvitation(callback: (url: string) => void): () => void {
   App.getLaunchUrl().then(open).catch(() => {})
   const listener = App.addListener('appUrlOpen', open)
   return () => void listener.then((l) => l.remove())
+}
+
+/** Garde l'écran allumé jusqu'à l'appel de la fonction renvoyée. Sans effet si l'appareil ne sait pas le faire. */
+export function keepScreenOn(): () => void {
+  if (isNative) {
+    Screen.keepOn({ on: true }).catch(() => {})
+    return () => void Screen.keepOn({ on: false }).catch(() => {})
+  }
+  let lock: WakeLockSentinel | undefined
+  let stopped = false
+  // Le navigateur relâche l'écran dès qu'on change d'onglet : il faut le redemander au retour.
+  const request = async () => {
+    if (stopped || document.visibilityState !== 'visible') return
+    const next = await navigator.wakeLock?.request('screen').catch(() => undefined)
+    if (stopped) next?.release()
+    else lock = next
+  }
+  request()
+  document.addEventListener('visibilitychange', request)
+  return () => {
+    stopped = true
+    document.removeEventListener('visibilitychange', request)
+    lock?.release()
+  }
 }
 
 /** Le bouton retour d'Android ferme d'abord le panneau ouvert, puis quitte l'app sans la tuer. */

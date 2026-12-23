@@ -178,3 +178,32 @@ nav [aria-current] { color: var(--ink); font-weight: 700; }
 .sections { display: grid; gap: 0.5rem; }
 .sections li { display: flex; align-items: center; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Étiquettes */
+.tag { padding: 0.05rem 0.55rem; border-radius: 1rem; background: var(--soft); font-size: 0.8rem; font-weight: 600; }
+.tag.urgent { background: var(--alert); color: var(--card); }
+.tags { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.tags legend { font-weight: 600; font-size: 0.92rem; padding: 0 0 0.4rem; }
+.tags button, .often button { min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--line); border-radius: 2rem; background: var(--card); }
+.tags [aria-pressed='true'] { background: var(--button); color: var(--on-button); border-color: transparent; }
+
+/* Souvent achetés */
+.often { display: grid; gap: 0.5rem; }
+.often h2 { font-size: 1.05rem; font-weight: 600; color: var(--section); }
+.often div { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+/* Mode magasin */
+.store-mode { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0 1rem calc(env(safe-area-inset-bottom) + 6rem); border: 0; background: var(--ground); color: var(--ink); overflow-y: auto; }
+.store-mode header { position: sticky; top: 0; z-index: 1; margin: 0 -1rem; padding: calc(env(safe-area-inset-top) + 0.75rem) 1rem 0.75rem; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.6rem; background: var(--ground); }
+.store-mode header progress { grid-column: 1 / -1; }
+.store-mode h2 { font-size: 1.9rem; }
+.store-mode h3 { margin: 1.1rem 0 0.4rem; font-size: 1.15rem; font-weight: 600; color: var(--section); }
+.store-mode ul { background: var(--card); border-radius: var(--radius); overflow: hidden; }
+.store-mode li + li { border-top: 1px solid var(--line); }
+.store-mode li button { width: 100%; min-height: 4.6rem; padding: 0.7rem 1rem; display: flex; align-items: center; gap: 0.9rem; text-align: left; font-size: 1.4rem; }
+.store-mode li b { margin-left: auto; white-space: nowrap; }
+.store-mode .taken li button { min-height: 3.6rem; font-size: 1.15rem; color: var(--muted); }
+.store-mode .taken .name { text-decoration: line-through; }
+.store-mode .undo { position: fixed; inset: auto 1rem calc(env(safe-area-inset-bottom) + 1rem); display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.5rem 0.6rem 0.5rem 1.1rem; border-radius: 1rem; background: var(--ink); color: var(--ground); }
+.store-mode .undo span { min-width: 0; overflow-wrap: anywhere; }
+.store-mode .undo button { min-height: 3rem; padding: 0 0.8rem; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }

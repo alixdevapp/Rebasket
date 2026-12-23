@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact'
 import { useEffect, useRef } from 'preact/hooks'
+import type { ProductTag } from './model'
 
 const PATHS: Record<string, string> = {
   list: 'M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2',
@@ -55,6 +56,16 @@ export function Sheet(props: { title: string; onClose: () => void; children: Com
       </div>
     </dialog>
   )
+}
+
+export const TAGS: { id: ProductTag; label: string }[] = [
+  { id: 'urgent', label: 'Urgent' },
+  { id: 'promo', label: 'Si promo' },
+]
+
+export function Tag({ value }: { value: ProductTag }) {
+  const tag = TAGS.find((t) => t.id === value)
+  return tag ? <span class={`tag ${tag.id}`}>{tag.label}</span> : null
 }
 
 export function Stars({ value }: { value: number }) {

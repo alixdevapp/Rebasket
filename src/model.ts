@@ -24,7 +24,12 @@ export interface Product {
   shop: string
   /** Qui l'a mis dans la liste en cours. Vide s'il vient de la base ou si la liste n'est pas partagée. */
   addedBy: string
+  /** Nombre de fois où il a été pris, compté quand la liste se vide ou change de semaine. */
+  bought: number
+  tag: ProductTag
 }
+
+export type ProductTag = '' | 'urgent' | 'promo'
 
 export interface ListState {
   /** Le nom commun d'une liste partagée. Absent si personne ne l'a encore nommée. */
@@ -99,12 +104,20 @@ export function newProduct(fields: Partial<Product> & { name: string }): Product
     comment: '',
     shop: '',
     addedBy: '',
+    bought: 0,
+    tag: '',
     ...fields,
   }
 }
 
 /** Les produits enregistrés par une ancienne version n'ont pas tous les champs. */
-export const completeProduct = (saved: Product): Product => ({ ...saved, shop: saved.shop ?? '', addedBy: saved.addedBy ?? '' })
+export const completeProduct = (saved: Product): Product => ({
+  ...saved,
+  shop: saved.shop ?? '',
+  addedBy: saved.addedBy ?? '',
+  bought: saved.bought ?? 0,
+  tag: saved.tag ?? '',
+})
 
 export function emptyState(): ListState {
   return { sections: DEFAULT_SECTIONS, products: [] }
@@ -186,6 +199,26 @@ export function groupByShop(products: Product[], sections: Section[]): { section
   )
 }
 
+/** Un produit coché vient d'être acheté : il compte une fois de plus, et n'est plus urgent. */
+function countPurchase(p: Product): Product {
+  if (!p.inList || !p.checked) return p
+  return { ...p, bought: p.bought + 1, tag: p.tag === 'urgent' ? '' : p.tag }
+}
+
+/** Ce qui change pour vider la liste, en gardant les produits et la base. */
+export const clearedList = (products: Product[]): Product[] =>
+  products.filter((p) => p.inList).map((p) => ({ ...countPurchase(p), inList: false, checked: false }))
+
+/** Achetés au moins deux fois sans être dans la base, du plus fréquent au moins fréquent. */
+export const oftenBought = (products: Product[]): Product[] =>
+  products
+    .filter((p) => p.bought >= 2 && !p.inBase)
+    .sort((a, b) => b.bought - a.bought || a.name.localeCompare(b.name, 'fr'))
+    .slice(0, 8)
+
+export const urgentFirst = (products: Product[]): Product[] =>
+  [...products].sort((a, b) => Number(b.tag === 'urgent') - Number(a.tag === 'urgent'))
+
 /**
  * Ce qui change pour repartir sur une nouvelle semaine : la base revient entière, les achats
  * ponctuels déjà faits sortent, et ceux qu'on n'a pas trouvés restent.
@@ -194,7 +227,7 @@ export function newWeekChanges(products: Product[]): Product[] {
   return products
     .map((p) => {
       const missed = p.inList && !p.checked
-      return { ...p, inList: p.inBase || missed, checked: false, addedBy: missed ? p.addedBy : '' }
+      return { ...countPurchase(p), inList: p.inBase || missed, checked: false, addedBy: missed ? p.addedBy : '' }
     })
     .filter((next, i) => next.inList !== products[i].inList || next.checked !== products[i].checked)
 }

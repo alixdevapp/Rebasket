@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'preact/hooks'
 import { firebaseConfig } from './firebase-config'
-import { newProduct, signAdditions, starterProducts, type ListState, type Product } from './model'
+import { clearedList, newProduct, signAdditions, starterProducts, type ListState, type Product } from './model'
 import { addList, changeList, currentList, dataKey, joinList, readLists, removeList, writeLists, type Lists } from './lists'
 import { ListsSheet } from './ListsSheet'
 import { LocalStore, parseCode, readLocal, type Store } from './store'
@@ -214,7 +214,7 @@ export function App() {
   }
   const clearList = () => {
     const before = products.filter((p) => p.inList)
-    store.save(before.map((p) => ({ ...p, inList: false, checked: false })))
+    store.save(clearedList(products))
     setUndo({ message: 'La liste de courses est vide.', run: () => store.save(before) })
   }
   const removeAll = () => {
@@ -261,7 +261,7 @@ export function App() {
         ) : (
           <>
             {tab === 'liste' && (
-              <ListView state={state} authors={authors} onSave={(p) => store.save(p)} onNewWeek={() => setMessage('La base est de retour.')} shared={!!code} onClear={clearList} onRemoveAll={removeAll} onOpen={(product) => setEditing({ product, isNew: false })} />
+              <ListView state={state} authors={authors} onSave={(p) => store.save(p)} onAdd={(p) => save([{ ...p, inList: true, checked: false }])} onNewWeek={() => setMessage('La base est de retour.')} shared={!!code} onClear={clearList} onRemoveAll={removeAll} onOpen={(product) => setEditing({ product, isNew: false })} />
             )}
             {tab === 'base' && (
               <BaseView state={state} onSave={save} onOpen={(product) => setEditing({ product, isNew: false })} />
