@@ -7,6 +7,9 @@ import { BaseView, ListView, ProductsView } from './views'
 import { ProductSheet } from './ProductSheet'
 import { Scanner } from './Scanner'
 import { Settings } from './Settings'
+import { isNative, onResume } from './native'
+import { findUpdateQuietly, type Update } from './updates'
+import { UpdateSheet } from './UpdateSheet'
 import { Icon, Logo, Sheet } from './ui'
 
 type Tab = 'liste' | 'base' | 'produits' | 'reglages'
@@ -31,6 +34,14 @@ export function App() {
   const [editing, setEditing] = useState<{ product: Product; isNew: boolean } | null>(null)
   const [scanning, setScanning] = useState(false)
   const [invitation, setInvitation] = useState(invitationFromUrl)
+  const [update, setUpdate] = useState<Update | null>(null)
+
+  useEffect(() => {
+    if (!isNative) return
+    const check = () => findUpdateQuietly().then((found) => found && setUpdate(found))
+    check()
+    return onResume(check)
+  }, [])
 
   useEffect(() => {
     const onHash = () => setInvitation(invitationFromUrl())
@@ -137,7 +148,7 @@ export function App() {
           </>
         )}
         {tab === 'reglages' && (
-          <Settings state={state} code={code} onLink={link} onSections={(next) => store.setSections(next)} />
+          <Settings state={state} code={code} onLink={link} onUpdate={setUpdate} onSections={(next) => store.setSections(next)} />
         )}
       </main>
 
@@ -176,6 +187,7 @@ export function App() {
           }}
         />
       )}
+      {update && <UpdateSheet update={update} onClose={() => setUpdate(null)} />}
       {invitation && invitation !== code && (
         <Sheet title="Rejoindre la liste partagée" onClose={closeInvitation}>
           <JoinConfirm

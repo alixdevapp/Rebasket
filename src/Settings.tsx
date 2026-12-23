@@ -2,7 +2,9 @@ import { useState } from 'preact/hooks'
 import { JoinConfirm } from './App'
 import { firebaseConfig } from './firebase-config'
 import { randomId, type ListState, type Section } from './model'
-import { invitationUrl, shareInvitation } from './native'
+import { invitationUrl, isNative, shareInvitation } from './native'
+import { VersionCard } from './UpdateSheet'
+import type { Update } from './updates'
 import { parseCode } from './store'
 import { Icon, Sheet } from './ui'
 
@@ -10,6 +12,7 @@ export function Settings(props: {
   state: ListState
   code: string | null
   onLink: (code: string | null) => void
+  onUpdate: (update: Update) => void
   onSections: (sections: Section[]) => void
 }) {
   return (
@@ -17,6 +20,7 @@ export function Settings(props: {
       <header class="title"><h1>Partage et rayons</h1></header>
       <Sharing {...props} />
       <Sections sections={props.state.sections} products={props.state.products} onChange={props.onSections} />
+      {isNative && <VersionCard onFound={props.onUpdate} />}
     </>
   )
 }

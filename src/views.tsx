@@ -44,12 +44,11 @@ export function ListView({ state, onSave, onOpen, onNewWeek }: ViewProps & { onN
                     aria-label={`${p.name} dans le caddie`}
                     onChange={(e) => onSave([{ ...p, checked: e.currentTarget.checked }])}
                   />
-                  <span><Icon name="check" /></span>
-                </label>
-                <button class="open" onClick={() => onOpen(p)}>
+                  <span class="box"><Icon name="check" /></span>
                   <Details product={p} />
                   {p.qty && <b>{p.qty}</b>}
-                </button>
+                </label>
+                <button class="more" aria-label={`Modifier ${p.name}`} onClick={() => onOpen(p)}><Icon name="more" /></button>
               </li>
             ))}
           </ul>

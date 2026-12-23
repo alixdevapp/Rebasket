@@ -43,7 +43,14 @@ npm run build && npx cap sync android
 cd android && REBASKET_KEYSTORE_PROPERTIES=/chemin/keystore.properties ./gradlew assembleRelease
 ```
 
-À chaque nouvel APK, augmenter `versionCode` et `versionName` dans `android/app/build.gradle`.
+### Publier une nouvelle version
+
+À l'ouverture, l'APK regarde la [dernière version publiée](https://github.com/cramy25/Rebasket/releases/latest) et propose de l'installer. Pour en publier une :
+
+1. Augmenter `version` dans `package.json`, puis fabriquer l'APK.
+2. Créer une version GitHub dont l'étiquette est ce numéro, par exemple `v1.2.0`, et y joindre l'APK. Le texte de la version s'affiche dans l'app.
+
+Les données restent en place tant que `appId` et la clé de signature ne changent pas.
 
 La clé de signature ne doit jamais être dans ce dépôt. Sans elle, une mise à jour ne peut pas s'installer par-dessus l'app existante.
 

@@ -26,6 +26,12 @@ export async function shareInvitation(url: string): Promise<boolean> {
   return true
 }
 
+/** L'app reste souvent ouverte plusieurs jours en arrière-plan : on veut aussi savoir quand elle revient. */
+export function onResume(callback: () => void): () => void {
+  const listener = App.addListener('resume', callback)
+  return () => void listener.then((l) => l.remove())
+}
+
 /** Le bouton retour d'Android ferme d'abord le panneau ouvert, puis quitte l'app sans la tuer. */
 export function handleBackButton() {
   if (!isNative) return

@@ -95,8 +95,22 @@ test('ajouter un rayon et y ranger un produit', async ({ page }) => {
   await page.getByLabel('Nouveau rayon').fill('Animaux')
   await page.getByRole('button', { name: 'Ajouter', exact: true }).click()
   await tab(page, 'Liste')
-  await page.getByRole('button', { name: 'Croquettes' }).click()
+  await page.getByRole('button', { name: 'Modifier Croquettes' }).click()
   await page.getByLabel('Rayon').selectOption({ label: 'Animaux' })
   await page.getByRole('button', { name: 'Enregistrer' }).click()
   await expect(page.getByRole('heading', { name: 'Animaux' })).toBeVisible()
+})
+
+test('toucher la ligne coche le produit, les trois points ouvrent sa fiche', async ({ page }) => {
+  await add(page, 'Croquettes')
+  const box = page.getByLabel('Croquettes dans le caddie')
+  await page.getByText('Croquettes', { exact: true }).click()
+  await expect(box).toBeChecked()
+  // Le vide à droite du nom compte aussi.
+  const row = (await page.locator('.check').boundingBox())!
+  await page.mouse.click(row.x + row.width - 10, row.y + row.height / 2)
+  await expect(box).not.toBeChecked()
+  await page.getByRole('button', { name: 'Modifier Croquettes' }).click()
+  await expect(page.getByRole('dialog', { name: 'Croquettes' })).toBeVisible()
+  await expect(box).not.toBeChecked()
 })

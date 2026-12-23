@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { canonicalBarcode, isValidBarcode } from '../../src/barcode'
 import { groupBySection, guessSection, newProduct, newWeekChanges, randomId, search } from '../../src/model'
 import { parseCode } from '../../src/store'
+import { isNewer, updateFrom } from '../../src/updates'
 
 describe('nouvelle semaine', () => {
   const base = { inBase: true }
@@ -61,4 +62,22 @@ it('lit un code d’invitation sous toutes ses formes', () => {
   expect(parseCode(code.match(/.{5}/g)!.join('-').toUpperCase())).toBe(code)
   expect(parseCode(`https://exemple.fr/courses/#rejoindre=${code}`)).toBe(code)
   expect(parseCode('trop-court')).toBeNull()
+})
+
+describe('mises à jour', () => {
+  const release = (tag_name: string, name = 'Rebasket.apk') => ({
+    tag_name,
+    body: 'Nouveautés',
+    assets: [{ name, browser_download_url: `https://github.com/x/${name}` }],
+  })
+  it('compare les numéros de version, pas leur texte', () => {
+    expect(isNewer('v1.10.0', '1.9.0')).toBe(true)
+    expect(isNewer('v1.1.0', '1.1')).toBe(false)
+    expect(isNewer('v1.0.9', '1.1.0')).toBe(false)
+  })
+  it('ne propose qu’une version plus récente, avec un APK', () => {
+    expect(updateFrom(release('v1.2.0'), '1.1.0')?.version).toBe('1.2.0')
+    expect(updateFrom(release('v1.1.0'), '1.1.0')).toBeNull()
+    expect(updateFrom(release('v1.2.0', 'notes.txt'), '1.1.0')).toBeNull()
+  })
 })

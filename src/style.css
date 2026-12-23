@@ -71,18 +71,19 @@ input:not([type='checkbox']), select, textarea {
 .row { display: flex; align-items: stretch; }
 .row + .row { border-top: 1px solid var(--line); }
 .open { flex: 1; min-width: 0; min-height: 3.4rem; padding: 0.55rem 0.9rem; display: flex; align-items: center; gap: 0.8rem; text-align: left; }
-.open b { margin-left: auto; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.open b, .check b { margin-left: auto; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .open img { width: 2.6rem; height: 2.6rem; object-fit: contain; border-radius: 0.4rem; background: #fff; }
 .details { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5rem; min-width: 0; overflow-wrap: anywhere; }
 .details q { flex-basis: 100%; color: var(--muted); font-size: 0.9rem; quotes: '«\a0' '\a0»'; }
-.check + .open { padding-left: 0; }
 .done .name { text-decoration: line-through; color: var(--muted); }
-.check { display: grid; place-items: center; width: 3.4rem; cursor: pointer; }
+.check { flex: 1; min-width: 0; min-height: 3.4rem; padding: 0.55rem 0 0.55rem 0.9rem; display: flex; align-items: center; gap: 0.9rem; cursor: pointer; user-select: none; }
+.more { display: grid; place-items: center; width: 3.2rem; flex: none; color: var(--muted); }
+.more svg { stroke-width: 3.5; }
 .check input, .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.check span { width: 1.5rem; height: 1.5rem; display: grid; place-items: center; border: 2px solid var(--muted); border-radius: 50%; color: transparent; }
+.check .box { flex: none; width: 1.5rem; height: 1.5rem; display: grid; place-items: center; border: 2px solid var(--muted); border-radius: 50%; color: transparent; }
 .check svg { width: 0.95rem; height: 0.95rem; stroke-width: 3.5; }
-.check input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.check input:focus-visible + span, .switch input:focus-visible + span { outline: 3px solid var(--section); outline-offset: 2px; }
+.check input:checked + .box { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.check input:focus-visible + .box, .switch input:focus-visible + span { outline: 3px solid var(--section); outline-offset: 2px; }
 .switch { display: grid; place-items: center; padding: 0 0.9rem; cursor: pointer; }
 .switch span { width: 2.9rem; height: 1.7rem; padding: 0.2rem; border-radius: 1rem; background: var(--muted); }
 .switch span::after { content: ''; display: block; width: 1.3rem; height: 1.3rem; border-radius: 50%; background: var(--card); transition: translate 0.15s; }
@@ -138,6 +139,7 @@ nav [aria-current] { color: var(--ink); font-weight: 700; }
 .card input { background: var(--ground); }
 .card .add-row { display: flex; }
 .code { font: 600 1.05rem/1.4 ui-monospace, monospace; background: var(--ground); padding: 0.7rem; border-radius: 0.6rem; text-align: center; user-select: all; }
+.notes { white-space: pre-line; }
 .sections { display: grid; gap: 0.5rem; }
 .sections li { display: flex; align-items: center; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
