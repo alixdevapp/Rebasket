@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { groupBySection, groupByShop, urgentFirst, type ListState, type Product } from './model'
 import { keepScreenOn } from './native'
-import { Picture, Tag } from './ui'
+import { Picture, Quantity, Tag } from './ui'
 
 /** Après une coche, la ligne suivante remonte sous le doigt : un double appui ne doit pas la cocher aussi. */
 const DOUBLE_TAP = 400
@@ -41,7 +41,7 @@ export function StoreMode(props: { state: ListState; byShop: boolean; onSave: (p
           <Tag value={p.tag} />
           {p.brand && <small>{p.brand}</small>}
         </span>
-        {p.qty && <b>{p.qty}</b>}
+        <Quantity value={p.qty} />
       </button>
     </li>
   )

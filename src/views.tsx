@@ -4,7 +4,7 @@ import { StoreMode } from './StoreMode'
 import { groupBySection, groupByShop, newWeekChanges, oftenBought, urgentFirst, type ListState, type Product } from './model'
 import type { Member } from './people'
 import { readItem, writeItem } from './storage'
-import { Icon, Picture, Sheet, Stars, Tag } from './ui'
+import { Icon, Picture, Quantity, Sheet, Stars, Tag } from './ui'
 
 interface ViewProps {
   state: ListState
@@ -114,7 +114,7 @@ export function ListView({ state, authors, shared, onAdd, onSave, onOpen, onNewW
                   />
                   <span class="box"><Icon name="check" /></span>
                   <Details product={p} hideShop={byShop} />
-                  {p.qty && <b>{p.qty}</b>}
+                  <Quantity value={p.qty} />
                   <AddedBy member={avatars.get(p.addedBy)} />
                 </label>
                 <button class="more" aria-label={`Modifier ${p.name}`} onClick={() => onOpen(p)}><Icon name="more" /></button>
@@ -221,7 +221,7 @@ export function BaseView({ state, onSave, onOpen }: ViewProps) {
               <li key={p.id} class="row">
                 <button class="open" onClick={() => onOpen(p)}>
                   <Details product={p} />
-                  {p.qty && <b>{p.qty}</b>}
+                  <Quantity value={p.qty} />
                 </button>
                 <label class="switch">
                   <input

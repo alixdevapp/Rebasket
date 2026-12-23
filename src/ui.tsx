@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { emojiFor } from './emoji'
+import { quantityLabel } from './quickAdd'
 import type { Product, ProductTag } from './model'
 
 const PATHS: Record<string, string> = {
@@ -67,6 +68,11 @@ export function Picture({ product }: { product: Product }) {
   ) : (
     <span class="emoji" aria-hidden="true">{emojiFor(product)}</span>
   )
+}
+
+export function Quantity({ value }: { value: string }) {
+  const label = quantityLabel(value)
+  return label ? <b class="qty">{label}</b> : null
 }
 
 export const TAGS: { id: ProductTag; label: string }[] = [

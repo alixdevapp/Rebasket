@@ -389,3 +389,20 @@ test('une photo se met sur un produit, puis la sauvegarde la rend sur un autre t
   await other.getByRole('dialog', { name: 'Mes listes' }).getByRole('button', { name: /^Courses\s*Seulement/ }).click()
   await expect(other.getByLabel('Pain dans le caddie')).toBeAttached()
 })
+
+test('la quantité se voit dans la liste et en mode magasin', async ({ page }) => {
+  await page.goto('/')
+  for (const text of ['5 yaourts', '2 L lait', '1 pain', '3 paquets de pâtes complètes']) {
+    await page.getByLabel('Ajouter un produit').fill(text)
+    await page.getByLabel('Ajouter un produit').press('Enter')
+  }
+  const row = (name: string) => page.getByRole('listitem').filter({ hasText: name })
+  await expect(row('Yaourts').locator('.qty')).toHaveText('×5')
+  await expect(row('Lait').locator('.qty')).toHaveText('2 L')
+  await expect(row('Pain').locator('.qty')).toHaveCount(0)
+  await page.getByLabel('Lait dans le caddie').check({ force: true })
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/quantite.png` })
+  await page.getByRole('button', { name: 'Mode magasin' }).click()
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/quantite-magasin.png` })
+  await expect(page.getByRole('dialog').getByText('×5')).toBeVisible()
+})

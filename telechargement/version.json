@@ -1,5 +1,5 @@
 {
-  "version": "1.7.0",
-  "apk": "Rebasket-1.7.0.apk",
-  "notes": "• Mets une photo sur un produit, pour prendre la bonne marque.\n• Sauvegarde toutes tes listes dans un fichier, et restaure-les quand tu veux. C’est dans l’onglet Partage.\n\nDepuis la 1.6 : mode magasin, souvent achetés, étiquettes « Urgent » et « Si promo »."
+  "version": "1.7.1",
+  "apk": "Rebasket-1.7.1.apk",
+  "notes": "• La quantité se voit mieux : ×5, 2 L ou 3 paquets, dans une pastille de couleur. Elle est encore plus grande en mode magasin.\n\nDepuis la 1.7 : photo des produits et sauvegarde des listes."
 }

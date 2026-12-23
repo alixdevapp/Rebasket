@@ -179,6 +179,11 @@ nav [aria-current] { color: var(--ink); font-weight: 700; }
 .sections li { display: flex; align-items: center; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
+/* Quantité */
+.qty { flex: none; max-width: 45%; padding: 0.15rem 0.7rem; border-radius: 1rem; background: var(--section); color: var(--on-button); font-size: 1.05rem; line-height: 1.4; text-align: center; }
+.open .qty, .check .qty, .store-mode .qty { font-weight: 700; white-space: normal; overflow-wrap: anywhere; }
+.done .qty, .store-mode .taken .qty { background: var(--soft); color: var(--muted); }
+
 /* Étiquettes */
 .tag { padding: 0.05rem 0.55rem; border-radius: 1rem; background: var(--soft); font-size: 0.8rem; font-weight: 600; }
 .tag.urgent { background: var(--alert); color: var(--card); }
@@ -214,3 +219,5 @@ nav [aria-current] { color: var(--ink); font-weight: 700; }
 .sheet label.file input, .card label.file input { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; opacity: 0; }
 .file:focus-within { outline: 3px solid var(--section); outline-offset: 2px; }
 .photo-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.store-mode .qty { padding: 0.2rem 0.9rem; border-radius: 1.5rem; font-size: 1.6rem; }
+.store-mode .taken .qty { font-size: 1.15rem; }
