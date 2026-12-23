@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks'
 import { emojiFor } from './emoji'
-import { groupBySection, newWeekChanges, type ListState, type Product } from './model'
+import { groupBySection, groupByShop, newWeekChanges, type ListState, type Product } from './model'
 import { Icon, Sheet, Stars } from './ui'
 
 interface ViewProps {
@@ -9,19 +9,35 @@ interface ViewProps {
   onOpen: (product: Product) => void
 }
 
-function Details({ product: p }: { product: Product }) {
+function Details({ product: p, hideShop }: { product: Product; hideShop?: boolean }) {
   return (
     <span class="details">
       <span class="name"><span class="emoji" aria-hidden="true">{emojiFor(p)}</span>{p.name}</span>
-      {p.shop && <small class="shop">{p.shop}</small>}
+      {p.shop && !hideShop && <small class="shop">{p.shop}</small>}
       {p.brand && <small>{p.brand}</small>}
       <Stars value={p.rating} />
     </span>
   )
 }
 
+type Grouping = 'rayon' | 'magasin'
+const GROUPING_KEY = 'courses.grouping'
+const GROUPINGS: { id: Grouping; label: string }[] = [
+  { id: 'rayon', label: 'Par rayon' },
+  { id: 'magasin', label: 'Par magasin' },
+]
+
 export function ListView({ state, onSave, onOpen, onNewWeek }: ViewProps & { onNewWeek: () => void }) {
   const [confirming, setConfirming] = useState(false)
+  // Un choix par téléphone : chacun peut trier la liste commune à sa façon.
+  const [grouping, setGrouping] = useState<Grouping>(() =>
+    localStorage.getItem(GROUPING_KEY) === 'magasin' ? 'magasin' : 'rayon',
+  )
+  const byShop = grouping === 'magasin'
+  const chooseGrouping = (next: Grouping) => {
+    localStorage.setItem(GROUPING_KEY, next)
+    setGrouping(next)
+  }
   const list = state.products.filter((p) => p.inList)
   const left = list.filter((p) => !p.checked).length
   const oneOffsDone = list.filter((p) => p.checked && !p.inBase).length
@@ -33,7 +49,18 @@ export function ListView({ state, onSave, onOpen, onNewWeek }: ViewProps & { onN
         {list.length > 0 && <progress max={list.length} value={list.length - left} aria-label="Avancement des courses" />}
       </header>
 
-      {groupBySection(list, state.sections).map(({ section, products }) => (
+      {list.length > 0 && (
+        <div class="filters" role="group" aria-label="Trier la liste">
+          {GROUPINGS.map((g) => (
+            <button key={g.id} aria-pressed={grouping === g.id} onClick={() => chooseGrouping(g.id)}>{g.label}</button>
+          ))}
+        </div>
+      )}
+      {byShop && list.length > 0 && !list.some((p) => p.shop) && (
+        <p class="hint">Aucun magasin pour l’instant. Écris par exemple « lait @Lidl », ou touche les trois points d’un produit.</p>
+      )}
+
+      {(byShop ? groupByShop : groupBySection)(list, state.sections).map(({ section, products }) => (
         <section key={section.id} class="group">
           <h2>{section.name}</h2>
           <ul>
@@ -47,7 +74,7 @@ export function ListView({ state, onSave, onOpen, onNewWeek }: ViewProps & { onN
                     onChange={(e) => onSave([{ ...p, checked: e.currentTarget.checked }])}
                   />
                   <span class="box"><Icon name="check" /></span>
-                  <Details product={p} />
+                  <Details product={p} hideShop={byShop} />
                   {p.qty && <b>{p.qty}</b>}
                 </label>
                 <button class="more" aria-label={`Modifier ${p.name}`} onClick={() => onOpen(p)}><Icon name="more" /></button>

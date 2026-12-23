@@ -165,6 +165,23 @@ export function groupBySection(products: Product[], sections: Section[]): { sect
 }
 
 /**
+ * Regroupe par magasin, par ordre alphabétique, et suit l'ordre des rayons dans chacun.
+ * Ce qui s'achète n'importe où vient à la fin.
+ */
+export function groupByShop(products: Product[], sections: Section[]): { section: Section; products: Product[] }[] {
+  const shops = new Map<string, { section: Section; products: Product[] }>()
+  for (const p of groupBySection(products, sections).flatMap((group) => group.products)) {
+    // « lidl » et « Lidl » sont le même magasin.
+    const id = normalize(p.shop)
+    if (!shops.has(id)) shops.set(id, { section: { id, name: p.shop || 'Sans magasin' }, products: [] })
+    shops.get(id)!.products.push(p)
+  }
+  return [...shops.values()].sort(
+    (a, b) => Number(!a.section.id) - Number(!b.section.id) || a.section.name.localeCompare(b.section.name, 'fr'),
+  )
+}
+
+/**
  * Ce qui change pour repartir sur une nouvelle semaine : la base revient entière, les achats
  * ponctuels déjà faits sortent, et ceux qu'on n'a pas trouvés restent.
  */

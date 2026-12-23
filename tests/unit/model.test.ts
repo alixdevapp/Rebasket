@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { canonicalBarcode, isValidBarcode } from '../../src/barcode'
-import { groupBySection, guessSection, newProduct, newWeekChanges, randomId, search } from '../../src/model'
+import { groupByShop, groupBySection, guessSection, newProduct, newWeekChanges, randomId, search } from '../../src/model'
 import { parseCode } from '../../src/store'
 import { isNewer, updateFrom } from '../../src/updates'
 
@@ -38,6 +38,24 @@ describe('rayons', () => {
 
   it('se sert des catégories quand le nom ne dit rien', () =>
     expect(guessSection('Nutella', ['en:breakfasts', 'en:spreads'])).toBe('epicerie-sucree'))
+
+  it('range par magasin, dans l’ordre des rayons, et finit par ce qui n’a pas de magasin', () => {
+    const sections = [{ id: 'b', name: 'B' }, { id: 'a', name: 'A' }]
+    const groups = groupByShop(
+      [
+        newProduct({ name: 'Sel', sectionId: 'a' }),
+        newProduct({ name: 'Ail', sectionId: 'a', shop: 'lidl' }),
+        newProduct({ name: 'Zeste', sectionId: 'b', shop: 'Lidl' }),
+        newProduct({ name: 'Pain', sectionId: 'a', shop: 'Grand Frais' }),
+      ],
+      sections,
+    )
+    expect(groups.map((g) => [g.section.name, g.products.map((p) => p.name)])).toEqual([
+      ['Grand Frais', ['Pain']],
+      ['Lidl', ['Zeste', 'Ail']],
+      ['Sans magasin', ['Sel']],
+    ])
+  })
 
   it('garde visibles les produits d’un rayon supprimé', () => {
     const groups = groupBySection([newProduct({ name: 'X', sectionId: 'disparu' })], [{ id: 'a', name: 'A' }])

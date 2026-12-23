@@ -4,7 +4,7 @@ La liste de courses de la maison, à deux, sur téléphone.
 
 **[Télécharger l'APK Android](telechargement)** · **[Ouvrir la version web](https://cramy25.github.io/Rebasket/)**
 
-- **Liste** : ce qu'il reste à prendre, rangé par rayon.
+- **Liste** : ce qu'il reste à prendre, rangé par rayon ou par magasin.
 - **Base** : ce qu'on achète chaque semaine. « Nouvelle semaine » la remet dans la liste.
 - **Produits** : tout ce qu'on a déjà acheté, avec une note sur 5 et un commentaire.
 - **Scanner** : le code-barres retrouve le produit dans [Open Food Facts](https://world.openfoodfacts.org), ou dans nos propres produits s'il est déjà connu.

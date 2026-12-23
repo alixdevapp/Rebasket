@@ -136,3 +136,18 @@ test('l’ajout rapide remplit la quantité, le magasin et l’icône', async ({
   await expect(row).toHaveCount(2)
   await expect(page.getByText('Grand Frais')).toBeVisible()
 })
+
+test('trier par magasin garde tous les produits et se souvient du choix', async ({ page }) => {
+  for (const text of ['lait @Lidl', 'pommes @Grand Frais', 'sel']) await add(page, text)
+  const groups = page.locator('.group h2')
+  await expect(groups).toHaveText(['Fruits et légumes', 'Frais et crémerie', 'Épicerie salée'])
+  await page.getByRole('button', { name: 'Par magasin' }).click()
+  await expect(groups).toHaveText(['Grand Frais', 'Lidl', 'Sans magasin'])
+  await page.getByText('Lait').click()
+  await expect(page.getByLabel('Lait dans le caddie')).toBeChecked()
+  await page.reload()
+  await expect(groups).toHaveText(['Grand Frais', 'Lidl', 'Sans magasin'])
+  await page.getByRole('button', { name: 'Par rayon' }).click()
+  await expect(groups).toHaveCount(3)
+  await expect(groups.first()).toHaveText('Fruits et légumes')
+})
