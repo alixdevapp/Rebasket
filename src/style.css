@@ -51,7 +51,13 @@ progress::-moz-progress-bar { background: var(--accent); }
 
 .brand { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .brand:has(+ .add) { margin-bottom: -0.9rem; }
-.brand > span { display: flex; align-items: center; gap: 0.5rem; font-size: 1.35rem; font-weight: 700; }
+.current-list { min-width: 0; min-height: 3rem; padding: 0; display: flex; align-items: center; gap: 0.5rem; font-size: 1.35rem; font-weight: 700; }
+.current-list span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.current-list svg, .brand .scan { flex: none; }
+.lists { background: var(--card); border-radius: var(--radius); overflow: hidden; }
+.lists li + li { border-top: 1px solid var(--line); }
+.lists button { width: 100%; min-height: 3.6rem; padding: 0.55rem 0.9rem; display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; text-align: left; }
+.lists button span { display: grid; min-width: 0; overflow-wrap: anywhere; }
 
 /* Ajout */
 .add { position: sticky; top: env(safe-area-inset-top); z-index: 2; background: var(--ground); padding: 0.4rem 0; }

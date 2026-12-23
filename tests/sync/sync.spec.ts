@@ -146,20 +146,79 @@ test('l’APK rejoint la liste par l’invitation et y reste après un arrêt br
   await apk.getByRole('button', { name: 'Rejoindre la liste' }).click()
   const title = apk.getByRole('heading', { level: 1 })
   await expect(title).toHaveText('20 à prendre')
-  expect(preferences.get('courses.code')).toBe(code)
+  expect(preferences.get('courses.lists')).toContain(code)
 
   // Le navigateur interne n'a rien eu le temps d'écrire.
   await apk.evaluate(() => localStorage.clear())
   await apk.reload()
   await expect(title).toHaveText('20 à prendre')
 
-  // Quitter le partage rend la liste de ce téléphone, et ne revient pas en arrière.
+  // L'invitation s'est ajoutée : la liste de ce téléphone n'a pas bougé, et reste après avoir quitté l'autre.
   await apk.getByRole('dialog', { name: 'Qui es-tu ?' }).getByRole('button', { name: 'Fermer' }).click()
   await apk.getByRole('button', { name: 'Partage', exact: true }).click()
   await apk.getByRole('button', { name: 'Quitter la liste partagée' }).click()
   await apk.getByRole('button', { name: 'Quitter sur ce téléphone seulement' }).click()
-  await expect.poll(() => preferences.has('courses.code')).toBe(false)
-  await apk.evaluate((old) => localStorage.setItem('courses.code', old), code)
-  await apk.reload()
   await expect(title).toHaveText('1 à prendre')
+  await expect.poll(() => preferences.get('courses.lists')).not.toContain(code)
+})
+
+test('deux listes, chacune avec ses personnes et son nom commun', async ({ browser }) => {
+  const open = async () => (await browser.newContext()).newPage()
+  const profil = async (page: Awaited<ReturnType<typeof open>>, name: string) => {
+    const sheet = page.getByRole('dialog', { name: 'Qui es-tu ?' })
+    await sheet.getByLabel('Prénom').fill(name)
+    await sheet.getByRole('button', { name: 'Enregistrer' }).click()
+  }
+  const partager = async () => {
+    await alex.getByRole('button', { name: 'Partage', exact: true }).click()
+    await alex.getByRole('button', { name: 'Créer la liste partagée' }).click()
+    return (await alex.locator('.code').innerText()).replaceAll('-', '')
+  }
+  const alex = await open()
+  const choose = alex.getByRole('button', { name: 'changer de liste' })
+  await alex.goto('/')
+  const maison = await partager()
+  await profil(alex, 'Alex')
+  await choose.click()
+  await alex.getByLabel('Nouvelle liste').fill('Vacances')
+  await alex.getByRole('button', { name: 'Créer la liste' }).click()
+  const vacances = await partager()
+  expect(vacances).not.toBe(maison)
+
+  const rejoindre = async (code: string, name: string) => {
+    const page = await open()
+    await page.goto(`/#rejoindre=${code}`)
+    await page.getByRole('button', { name: 'Rejoindre dans ce navigateur' }).click()
+    await profil(page, name)
+    return page
+  }
+  const camille = await rejoindre(maison, 'Camille')
+  const sam = await rejoindre(vacances, 'Sam')
+
+  await expect(sam.getByRole('button', { name: 'Vacances, changer de liste' })).toBeVisible()
+  await expect(alex.locator('.people li')).toHaveText([/Alex/, /Sam/])
+  await alex.getByLabel('Nom de la liste').fill('Été')
+  await alex.getByLabel('Nom de la liste').press('Tab')
+  await expect(sam.getByRole('button', { name: 'Été, changer de liste' })).toBeVisible()
+
+  await choose.click()
+  await alex.getByRole('dialog', { name: 'Mes listes' }).getByRole('button', { name: 'Courses' }).click()
+  await alex.getByRole('button', { name: 'Partage', exact: true }).click()
+  await expect(alex.locator('.people li')).toHaveText([/Alex/, /Camille/])
+
+  // Ce qui est ajouté dans l'une n'arrive pas dans l'autre.
+  await alex.getByRole('button', { name: 'Liste', exact: true }).click()
+  await alex.getByLabel('Ajouter un produit').fill('Mangue')
+  await alex.getByLabel('Ajouter un produit').press('Enter')
+  await expect(camille.getByLabel('Mangue dans le caddie')).toBeAttached()
+  await expect(sam.getByLabel('Mangue dans le caddie')).toHaveCount(0)
+
+  // Une personne déjà dans une liste en rejoint une deuxième, et garde la première.
+  await sam.getByRole('button', { name: 'changer de liste' }).click()
+  await sam.getByLabel('J’ai reçu une invitation').fill(maison)
+  await sam.getByRole('button', { name: 'Rejoindre', exact: true }).click()
+  await sam.getByRole('button', { name: 'Rejoindre dans ce navigateur' }).click()
+  await expect(sam.getByLabel('Mangue dans le caddie')).toBeAttached()
+  await sam.getByRole('button', { name: 'changer de liste' }).click()
+  await expect(sam.getByRole('dialog', { name: 'Mes listes' }).locator('.lists li')).toHaveCount(2)
 })

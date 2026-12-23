@@ -27,6 +27,8 @@ export interface Product {
 }
 
 export interface ListState {
+  /** Le nom commun d'une liste partagée. Absent si personne ne l'a encore nommée. */
+  name?: string
   sections: Section[]
   products: Product[]
 }

@@ -1,22 +1,22 @@
 import { completeProduct, emptyState, type ListState, type Product, type Section } from './model'
 import type { People } from './people'
-import { readItem, removeItem, writeItem } from './storage'
+import { readItem, writeItem } from './storage'
 
 export interface Store {
   subscribe(onChange: (state: ListState) => void, onError: (message: string) => void): () => void
   save(products: Product[]): void
   remove(id: string): void
   setSections(sections: Section[]): void
+  /** Absent quand la liste n'est pas partagée : son nom n'est alors que sur ce téléphone. */
+  rename?(name: string): void
   /** Absent quand la liste n'est pas partagée. */
   people?: People
 }
 
-const DATA_KEY = 'courses.data'
-const CODE_KEY = 'courses.code'
-
-export function readLocal(): ListState {
+/** Les produits gardés sur ce téléphone sous cette clé. */
+export function readLocal(key: string): ListState {
   try {
-    const raw = readItem(DATA_KEY)
+    const raw = readItem(key)
     if (!raw) return emptyState()
     const saved: ListState = { ...emptyState(), ...JSON.parse(raw) }
     return { ...saved, products: saved.products.map(completeProduct) }
@@ -25,10 +25,14 @@ export function readLocal(): ListState {
   }
 }
 
-/** La liste d'un seul téléphone, gardée dans le navigateur. */
+/** Une liste d'un seul téléphone, gardée dans le navigateur. */
 export class LocalStore implements Store {
-  private state = readLocal()
+  private state: ListState
   private notify: (state: ListState) => void = () => {}
+
+  constructor(private key: string) {
+    this.state = readLocal(key)
+  }
 
   subscribe(onChange: (state: ListState) => void) {
     this.notify = onChange
@@ -55,14 +59,10 @@ export class LocalStore implements Store {
 
   private update(change: Partial<ListState>) {
     this.state = { ...this.state, ...change }
-    writeItem(DATA_KEY, JSON.stringify(this.state))
+    writeItem(this.key, JSON.stringify(this.state))
     this.notify(this.state)
   }
 }
-
-export const readCode = () => readItem(CODE_KEY)
-export const writeCode = (code: string | null) =>
-  code ? writeItem(CODE_KEY, code) : removeItem(CODE_KEY)
 
 /** Accepte le code seul, le code avec ses tirets, ou le lien d'invitation complet. */
 export function parseCode(input: string): string | null {

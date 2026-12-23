@@ -1,5 +1,5 @@
 {
-  "version": "1.4.1",
-  "apk": "Rebasket-1.4.1.apk",
-  "notes": "• L’app reste dans la liste partagée, même si on la ferme tout de suite.\n• Le lien d’invitation peut s’ouvrir directement dans l’app.\n• L’onglet Partage explique où s’affichent les autres personnes.\n• Le contenu ne passe plus sous l’heure et la batterie."
+  "version": "1.5.0",
+  "apk": "Rebasket-1.5.0.apk",
+  "notes": "• Crée plusieurs listes. Touche le nom de la liste en haut pour en changer.\n• Chaque liste a ses produits, ses personnes et son invitation.\n• Rejoindre une liste l’ajoute aux tiennes, sans les remplacer."
 }

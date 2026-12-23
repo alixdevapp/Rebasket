@@ -1,19 +1,24 @@
 import type { ComponentChildren } from 'preact'
 import { useState } from 'preact/hooks'
-import { JoinConfirm } from './App'
 import { firebaseConfig } from './firebase-config'
 import { randomId, type ListState, type Section } from './model'
 import { invitationUrl, isNative, shareInvitation } from './native'
 import { VersionCard } from './UpdateSheet'
 import type { Update } from './updates'
-import { parseCode } from './store'
-import { Icon, Sheet } from './ui'
+import type { ListRef } from './lists'
+import { JoinForm } from './ListsSheet'
+import { Icon } from './ui'
 
 export function Settings(props: {
   state: ListState
-  code: string | null
-  onLink: (code: string | null) => void
+  list: ListRef
+  canDelete: boolean
   people: ComponentChildren
+  onShared: (code: string) => void
+  onLeave: () => void
+  onInvitation: (code: string) => void
+  onRename: (name: string) => void
+  onDelete: () => void
   onUpdate: (update: Update) => void
   onSections: (sections: Section[]) => void
 }) {
@@ -21,18 +26,53 @@ export function Settings(props: {
     <>
       <header class="title"><h1>Partage et rayons</h1></header>
       {props.people}
-      <Sharing {...props} />
+      {/* La clé remet à zéro les confirmations quand on change de liste. */}
+      <Sharing key={`partage-${props.list.id}`} {...props} />
+      <CurrentList key={`nom-${props.list.id}`} {...props} />
       <Sections sections={props.state.sections} products={props.state.products} onChange={props.onSections} />
       {isNative && <VersionCard onFound={props.onUpdate} />}
     </>
   )
 }
 
-function Sharing({ state, code, onLink }: { state: ListState; code: string | null; onLink: (code: string | null) => void }) {
+function CurrentList(props: { list: ListRef; canDelete: boolean; onRename: (name: string) => void; onDelete: () => void }) {
+  const { list } = props
+  const [deleting, setDeleting] = useState(false)
+  return (
+    <section class="card">
+      <h2>Cette liste</h2>
+      <label>
+        Nom de la liste
+        <input
+          value={list.name}
+          maxLength={40}
+          onChange={(e) => {
+            const name = e.currentTarget.value.trim()
+            if (name) props.onRename(name)
+            else e.currentTarget.value = list.name
+          }}
+        />
+      </label>
+      <p class="hint">Pour créer une autre liste ou en changer, touche le nom de la liste en haut de l’écran.</p>
+      {!list.code && props.canDelete && (deleting ? (
+        <button class="danger" onClick={props.onDelete}>Supprimer « {list.name} » et ses produits</button>
+      ) : (
+        <button class="quiet danger-text" onClick={() => setDeleting(true)}>Supprimer cette liste</button>
+      ))}
+    </section>
+  )
+}
+
+function Sharing({ state, list, onShared, onLeave, onInvitation }: {
+  state: ListState
+  list: ListRef
+  onShared: (code: string) => void
+  onLeave: () => void
+  onInvitation: (code: string) => void
+}) {
+  const { code } = list
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
-  const [typed, setTyped] = useState('')
-  const [joining, setJoining] = useState<string | null>(null)
   const [leaving, setLeaving] = useState(false)
 
   if (!firebaseConfig) {
@@ -63,7 +103,7 @@ function Sharing({ state, code, onLink }: { state: ListState; code: string | nul
         <button class="primary" onClick={share}>Envoyer l’invitation</button>
         <p role="status" class="hint">{note}</p>
         {leaving ? (
-          <button class="danger" onClick={() => onLink(null)}>Quitter sur ce téléphone seulement</button>
+          <button class="danger" onClick={onLeave}>Quitter sur ce téléphone seulement</button>
         ) : (
           <button class="quiet" onClick={() => setLeaving(true)}>Quitter la liste partagée</button>
         )}
@@ -76,7 +116,7 @@ function Sharing({ state, code, onLink }: { state: ListState; code: string | nul
     setNote('')
     try {
       const { createSharedList } = await import('./cloud')
-      onLink(await createSharedList(state))
+      onShared(await createSharedList(state, list.name))
     } catch (e) {
       console.error(e)
       setNote('La liste n’a pas pu être mise en ligne. Vérifie la connexion et réessaie.')
@@ -89,26 +129,8 @@ function Sharing({ state, code, onLink }: { state: ListState; code: string | nul
       <h2>Partager à deux</h2>
       <p>L’un de vous crée la liste partagée, puis envoie l’invitation à l’autre.</p>
       <button class="primary" disabled={busy} onClick={create}>{busy ? 'Mise en ligne…' : 'Créer la liste partagée'}</button>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault()
-          const parsed = parseCode(typed)
-          if (parsed) setJoining(parsed)
-          else setNote('Ce code n’est pas complet. Il compte 20 lettres et chiffres.')
-        }}
-      >
-        <label>
-          J’ai reçu une invitation
-          <input placeholder="Colle le lien ou le code" value={typed} onInput={(e) => setTyped(e.currentTarget.value)} />
-        </label>
-        <button class="quiet" disabled={!typed}>Rejoindre</button>
-      </form>
       {note && <p class="error" role="alert">{note}</p>}
-      {joining && (
-        <Sheet title="Rejoindre la liste partagée" onClose={() => setJoining(null)}>
-          <JoinConfirm code={joining} hasProducts={state.products.length > 0} onJoined={() => onLink(joining)} />
-        </Sheet>
-      )}
+      <JoinForm onInvitation={onInvitation} />
     </section>
   )
 }

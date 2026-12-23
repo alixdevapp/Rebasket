@@ -45,10 +45,15 @@ function toDocument(product: Product): Partial<Product> {
 }
 
 /** Met la liste de ce téléphone en ligne et renvoie son code d'accès. */
-export async function createSharedList(state: ListState): Promise<string> {
+export async function createSharedList(state: ListState, name: string): Promise<string> {
   await signIn()
   const code = randomId(20)
-  await setDoc(doc(db, 'lists', code), { sections: state.sections })
+  const list = doc(db, 'lists', code)
+  await setDoc(list, { sections: state.sections, name }).catch((error: FirestoreError) => {
+    // Les règles Firestore d'avant la version 1.5 refusent le nom : la liste se partage sans lui.
+    if (error.code !== 'permission-denied') throw error
+    return setDoc(list, { sections: state.sections })
+  })
   await writeProducts(code, state.products)
   return code
 }
@@ -113,15 +118,17 @@ export class CloudStore implements Store {
     this.onError = onError
     let sections: Section[] | null = null
     let products: Product[] | null = null
+    let name: string | undefined
     let stopped = false
     const stops: (() => void)[] = []
-    const emit = () => sections && products && onChange({ sections, products })
+    const emit = () => sections && products && onChange({ name, sections, products })
 
     signIn().then(() => {
       if (stopped) return
       stops.push(
         onSnapshot(doc(db, 'lists', this.code), (snap) => {
           sections = (snap.data()?.sections as Section[] | undefined) ?? DEFAULT_SECTIONS
+          name = snap.data()?.name as string | undefined
           emit()
         }, this.fail),
         onSnapshot(collection(db, 'lists', this.code, 'products'), (snap) => {
@@ -180,6 +187,13 @@ export class CloudStore implements Store {
 
   setSections(sections: Section[]) {
     updateDoc(doc(db, 'lists', this.code), { sections }).catch(this.fail)
+  }
+
+  rename(name: string) {
+    updateDoc(doc(db, 'lists', this.code), { name }).catch((error: FirestoreError) => {
+      if (error.code !== 'permission-denied') return this.fail(error)
+      this.onError('Le nom a changé sur ce téléphone seulement. Il faut d’abord mettre à jour les règles Firebase.')
+    })
   }
 
   private fail = (error: FirestoreError | Error) => {

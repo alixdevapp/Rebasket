@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'preact/hooks'
 import { firebaseConfig } from './firebase-config'
 import { newProduct, signAdditions, starterProducts, type ListState, type Product } from './model'
-import { LocalStore, parseCode, readCode, writeCode, type Store } from './store'
+import { addList, changeList, currentList, dataKey, joinList, readLists, removeList, writeLists, type Lists } from './lists'
+import { ListsSheet } from './ListsSheet'
+import { LocalStore, parseCode, readLocal, type Store } from './store'
 import { AddBar } from './AddBar'
 import { markProfileAsked, profileAsked, readProfile, writeProfile, type Member, type Profile } from './people'
 import { PeopleCard, ProfileSheet } from './Profiles'
@@ -10,6 +12,7 @@ import { BaseView, ListView, ProductsView } from './views'
 import { ProductSheet } from './ProductSheet'
 import { Scanner } from './Scanner'
 import { Settings } from './Settings'
+import { removeItem } from './storage'
 import { appInvitationUrl, inAndroidBrowser, isNative, onInvitation, onResume } from './native'
 import { findUpdateQuietly, type Update } from './updates'
 import { UpdateSheet } from './UpdateSheet'
@@ -29,7 +32,10 @@ function invitationFromUrl(): string | null {
 }
 
 export function App() {
-  const [code, setCode] = useState(readCode)
+  const [lists, setLists] = useState(readLists)
+  const [choosingList, setChoosingList] = useState(false)
+  const current = currentList(lists)
+  const { id: listId, code } = current
   const [store, setStore] = useState<Store | null>(null)
   const [state, setState] = useState<ListState | null>(null)
   const [message, setMessage] = useState('')
@@ -64,7 +70,7 @@ export function App() {
     setState(null)
     setStore(null)
     const open = async () => {
-      const next: Store = code && firebaseConfig ? new (await import('./cloud')).CloudStore(code) : new LocalStore()
+      const next: Store = code && firebaseConfig ? new (await import('./cloud')).CloudStore(code) : new LocalStore(dataKey(listId))
       if (cancelled) return
       setStore(next)
       stop = next.subscribe(setState, setMessage)
@@ -74,7 +80,7 @@ export function App() {
       cancelled = true
       stop()
     }
-  }, [code])
+  }, [listId, code])
 
   // Quitter le partage n'est proposé que si l'ouverture traîne, pour ne pas le toucher par erreur au démarrage.
   const opening = !state
@@ -83,7 +89,7 @@ export function App() {
     if (!opening) return
     const timer = setTimeout(() => setSlow(true), 8000)
     return () => clearTimeout(timer)
-  }, [opening, code])
+  }, [opening, listId, code])
 
   useEffect(() => {
     setMembers([])
@@ -115,22 +121,46 @@ export function App() {
     closeProfile()
   }
 
-  const link = (next: string | null) => {
-    const myId = store?.people?.myId()
-    if (!next && myId) store?.people?.remove(myId)
-    writeCode(next)
-    setCode(next)
+  const updateLists = (next: Lists) => {
+    writeLists(next)
+    setLists(next)
+    setChoosingList(false)
+    if (next.currentId === listId) return
+    setEditing(null)
+    setTab('liste')
   }
+  const isEmpty = !code && state?.products.length === 0
+  const join = (next: string) => updateLists(joinList(lists, next, isEmpty))
+  const leave = () => {
+    const myId = store?.people?.myId()
+    if (myId) store?.people?.remove(myId)
+    // Les produits mis de côté avant le partage reviennent. Sans eux, la liste n'a plus rien à montrer.
+    const hadProducts = readLocal(dataKey(listId)).products.length > 0
+    updateLists(hadProducts || lists.all.length === 1 ? changeList(lists, listId, { code: null }) : removeList(lists, listId))
+  }
+  const rename = (name: string) => {
+    updateLists(changeList(lists, listId, { name }))
+    store?.rename?.(name)
+  }
+
+  // Le nom d'une liste partagée est commun : il suit ce que l'autre téléphone a choisi.
+  const sharedName = state?.name
+  useEffect(() => {
+    if (sharedName && sharedName !== current.name) updateLists(changeList(lists, listId, { name: sharedName }))
+  }, [sharedName])
 
   const closeInvitation = () => {
     history.replaceState(null, '', location.pathname + location.search)
     setInvitation(null)
   }
 
-  // L'app rouverte par l'invitation de la liste où l'on est déjà : rien à demander.
+  // L'invitation d'une liste déjà rejointe l'ouvre, sans rien demander.
+  const invitationKnown = lists.all.some((l) => l.code === invitation)
   useEffect(() => {
-    if (invitation && invitation === code && !inAndroidBrowser) closeInvitation()
-  }, [invitation, code])
+    if (!invitation || !invitationKnown) return
+    if (invitation !== code) join(invitation)
+    if (!inAndroidBrowser) closeInvitation()
+  }, [invitation, invitationKnown])
 
   // Le produit ouvert suit les changements faits sur l'autre téléphone.
   const open = useMemo(() => {
@@ -139,11 +169,29 @@ export function App() {
     return live ? { product: live, isNew: false } : editing.isNew ? editing : null
   }, [editing, state])
 
+  const listsSheet = choosingList && (
+    <ListsSheet
+      lists={lists}
+      onSelect={(id) => updateLists({ ...lists, currentId: id })}
+      onCreate={(name) => updateLists(addList(lists, name))}
+      onInvitation={(next) => {
+        setChoosingList(false)
+        setInvitation(next)
+      }}
+      onClose={() => setChoosingList(false)}
+    />
+  )
+
   if (!state || !store) {
     return (
       <main class="loading">
         <p>{message || 'Ouverture de la liste…'}</p>
-        {code && (message || slow) && <button class="quiet" onClick={() => link(null)}>Utiliser ce téléphone sans partage</button>}
+        {code && (message || slow) && (lists.all.length > 1 ? (
+          <button class="quiet" onClick={() => setChoosingList(true)}>Ouvrir une autre liste</button>
+        ) : (
+          <button class="quiet" onClick={leave}>Utiliser ce téléphone sans partage</button>
+        ))}
+        {listsSheet}
       </main>
     )
   }
@@ -176,7 +224,9 @@ export function App() {
     <>
       <main>
         <header class="brand">
-          <span><Logo />Rebasket</span>
+          <button class="current-list" aria-label={`${current.name}, changer de liste`} onClick={() => setChoosingList(true)}>
+            <Logo /><span>{current.name}</span><Icon name="down" />
+          </button>
           <button class="scan" onClick={() => setScanning(true)}><Icon name="scan" />Scanner</button>
         </header>
         {tab !== 'reglages' && (
@@ -216,7 +266,18 @@ export function App() {
                 onRemove={(id) => store.people?.remove(id)}
               />
             }
-            state={state} code={code} onLink={link} onUpdate={setUpdate} onSections={(next) => store.setSections(next)} />
+            state={state}
+            list={current}
+            canDelete={lists.all.length > 1}
+            onShared={(next) => updateLists(changeList(lists, listId, { code: next }))}
+            onLeave={leave}
+            onInvitation={setInvitation}
+            onRename={rename}
+            onDelete={() => {
+              updateLists(removeList(lists, listId))
+              removeItem(dataKey(listId))
+            }}
+            onUpdate={setUpdate} onSections={(next) => store.setSections(next)} />
         )}
       </main>
 
@@ -231,6 +292,7 @@ export function App() {
 
       <div class="toast" role="status">{message && <span>{message}</span>}</div>
 
+      {listsSheet}
       {scanning && (
         <Scanner
           products={products}
@@ -259,7 +321,7 @@ export function App() {
       )}
       {editingProfile && !update && !invitation && <ProfileSheet profile={profile} onSave={saveProfile} onClose={closeProfile} />}
       {update && <UpdateSheet update={update} onClose={() => setUpdate(null)} />}
-      {invitation && (invitation !== code || inAndroidBrowser) && (
+      {invitation && (!invitationKnown || inAndroidBrowser) && (
         <Sheet title="Rejoindre la liste partagée" onClose={closeInvitation}>
           {inAndroidBrowser && (
             <>
@@ -267,12 +329,12 @@ export function App() {
               <a class="primary" href={appInvitationUrl(invitation)}>Ouvrir dans l’app Rebasket</a>
             </>
           )}
-          {invitation !== code && <JoinConfirm
+          {!invitationKnown && <JoinConfirm
             code={invitation}
-            hasProducts={products.length > 0}
+            isNew={!isEmpty}
             onJoined={() => {
               closeInvitation()
-              link(invitation)
+              join(invitation)
             }}
           />}
         </Sheet>
@@ -281,7 +343,7 @@ export function App() {
   )
 }
 
-export function JoinConfirm(props: { code: string; hasProducts: boolean; onJoined: () => void }) {
+function JoinConfirm(props: { code: string; isNew: boolean; onJoined: () => void }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const join = async () => {
@@ -301,7 +363,7 @@ export function JoinConfirm(props: { code: string; hasProducts: boolean; onJoine
     <>
       <p>
         Vous verrez la même liste sur vos deux téléphones.
-        {props.hasProducts && ' Celle de ce téléphone est mise de côté, et revient si tu quittes le partage.'}
+        {props.isNew && ' Elle s’ajoute à tes listes, qui ne changent pas.'}
       </p>
       {error && <p class="error" role="alert">{error}</p>}
       <button class={inAndroidBrowser ? 'quiet' : 'primary'} disabled={busy} onClick={join}>
