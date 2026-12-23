@@ -1,5 +1,5 @@
 {
-  "version": "1.5.0",
-  "apk": "Rebasket-1.5.0.apk",
-  "notes": "• Crée plusieurs listes. Touche le nom de la liste en haut pour en changer.\n• Chaque liste a ses produits, ses personnes et son invitation.\n• Rejoindre une liste l’ajoute aux tiennes, sans les remplacer."
+  "version": "1.5.1",
+  "apk": "Rebasket-1.5.1.apk",
+  "notes": "• Choisis le magasin d’un produit dans un menu déroulant, ou tape son nom.\n• Tes magasins déjà utilisés sont proposés en premier.\n\nDepuis la 1.5 : plusieurs listes, chacune avec ses personnes. Touche le nom de la liste en haut pour en changer."
 }

@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks'
 import type { Product, Section } from './model'
 import type { Member } from './people'
-import { shopNames } from './quickAdd'
+import { ShopPicker } from './ShopPicker'
 import { Sheet } from './ui'
 
 export function ProductSheet(props: {
@@ -69,11 +69,7 @@ export function ProductSheet(props: {
             <input maxLength={30} placeholder="2, 500 g…" value={draft.qty} onInput={(e) => set({ qty: e.currentTarget.value })} />
           </label>
         </div>
-        <label>
-          Magasin
-          <input maxLength={40} list="magasins" placeholder="Peu importe" value={draft.shop} onInput={(e) => set({ shop: e.currentTarget.value })} />
-          <datalist id="magasins">{shopNames(props.shops).map((s) => <option key={s} value={s} />)}</datalist>
-        </label>
+        <ShopPicker value={draft.shop} used={props.shops} onChange={(shop) => set({ shop })} />
         <label>
           Rayon
           <select value={draft.sectionId} onChange={(e) => set({ sectionId: e.currentTarget.value })}>

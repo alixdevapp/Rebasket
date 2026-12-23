@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks'
 import { emojiFor } from './emoji'
 import { guessSection, normalize, search, type Product } from './model'
-import { parseQuickAdd, sameName, shopBeingTyped, shopNames, type QuickAdd } from './quickAdd'
+import { matchingShops, parseQuickAdd, sameName, shopBeingTyped, shopNames, type QuickAdd } from './quickAdd'
 import { Stars } from './ui'
 
 const usedShops = (products: Product[]) => products.map((p) => p.shop)
@@ -24,9 +24,7 @@ export function AddBar(props: {
   const shops =
     shopStart === null
       ? []
-      : shopNames(usedShops(props.products))
-          .filter((s) => normalize(s).startsWith(normalize(shopStart)) && normalize(s) !== normalize(shopStart))
-          .slice(0, 4)
+      : matchingShops(shopNames(usedShops(props.products)), shopStart).filter((s) => normalize(s) !== normalize(shopStart))
 
   const pick = (product: Product) => {
     props.onPick(product, item)

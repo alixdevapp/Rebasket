@@ -57,6 +57,13 @@ export function shopNames(used: string[]): string[] {
   return [...used, ...SHOPS].filter((shop) => shop && !seen.has(normalize(shop)) && seen.add(normalize(shop)))
 }
 
+/** Les magasins qui contiennent ce texte, en commençant par ceux dont le nom débute ainsi. */
+export function matchingShops(shops: string[], typed: string): string[] {
+  const start = normalize(typed)
+  const found = shops.filter((shop) => normalize(shop).includes(start))
+  return [...found.filter((shop) => normalize(shop).startsWith(start)), ...found.filter((shop) => !normalize(shop).startsWith(start))]
+}
+
 function splitShop(text: string, shops: string[]): { rest: string; shop: string } {
   const at = /(^|\s)@\s*(?=\S)/.exec(text)
   if (!at) return { rest: text.replace(/(^|\s)@\s*$/, ''), shop: '' }

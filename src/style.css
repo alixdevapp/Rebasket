@@ -85,8 +85,8 @@ input:not([type='checkbox']), select, textarea {
 .details q { flex-basis: 100%; color: var(--muted); font-size: 0.9rem; quotes: '«\a0' '\a0»'; }
 .emoji { display: inline-block; margin-right: 0.5rem; text-decoration: none; }
 .shop { padding: 0.05rem 0.55rem; border-radius: 1rem; background: var(--soft); color: var(--ink); }
-.shops { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.6rem 0.9rem; border-bottom: 1px solid var(--line); }
-.suggestions .shops button { width: auto; min-height: 2.75rem; border-radius: 2rem; background: var(--soft); }
+.shops { display: flex; overflow-x: auto; gap: 0.5rem; padding: 0.6rem 0.9rem; border-bottom: 1px solid var(--line); }
+.suggestions .shops button { flex: none; width: auto; min-height: 2.75rem; border-radius: 2rem; background: var(--soft); }
 .done .name { text-decoration: line-through; color: var(--muted); }
 .check { flex: 1; min-width: 0; min-height: 3.4rem; padding: 0.55rem 0 0.55rem 0.9rem; display: flex; align-items: center; gap: 0.9rem; cursor: pointer; user-select: none; }
 .more { display: grid; place-items: center; width: 3.2rem; flex: none; color: var(--muted); }
@@ -136,6 +136,14 @@ nav [aria-current] { color: var(--ink); font-weight: 700; }
 .sheet label input, .sheet label select, .sheet label textarea, .card label input { font-weight: 400; font-size: 1rem; }
 .inline { display: flex; align-items: center; gap: 0.7rem; min-height: 2.75rem; }
 .inline input { width: 1.4rem; height: 1.4rem; accent-color: var(--accent); }
+.picker { display: grid; gap: 0.3rem; scroll-margin-top: 1rem; }
+.picker-field { position: relative; }
+.picker-field input { padding-right: 3.2rem; }
+.picker-field button { position: absolute; inset: 0 0.2rem 0 auto; }
+.picker ul { max-height: 15rem; overflow-y: auto; overscroll-behavior: contain; background: var(--card); border: 1px solid var(--line); border-radius: 1rem; }
+.picker li { min-height: 3rem; padding: 0.5rem 0.9rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; cursor: pointer; overflow-wrap: anywhere; }
+.picker li + li { border-top: 1px solid var(--line); }
+.picker .active { background: var(--soft); }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
 .photo { height: 8rem; max-width: 100%; justify-self: center; border-radius: 0.7rem; background: #fff; }
 .rating { border: 0; margin: 0; padding: 0; display: flex; }

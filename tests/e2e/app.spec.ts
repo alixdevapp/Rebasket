@@ -224,3 +224,47 @@ test('plusieurs listes : la première reste intacte, chacune garde ses produits'
   await page.getByRole('button', { name: 'Partage', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Supprimer cette liste' })).toHaveCount(0)
 })
+
+test('le magasin se choisit dans un menu, ou se tape', async ({ page }) => {
+  await page.goto('/')
+  await page.getByLabel('Ajouter un produit').fill('Lait @Chez Paul')
+  await page.getByLabel('Ajouter un produit').press('Enter')
+  const field = page.getByRole('combobox', { name: 'Magasin' })
+  const menu = page.getByRole('listbox', { name: 'Magasins' })
+  const openSheet = () => page.getByRole('button', { name: /^Modifier Lait/ }).click()
+
+  // Choisir : les magasins déjà utilisés viennent d'abord, puis les enseignes.
+  await openSheet()
+  await page.getByRole('button', { name: 'Voir les magasins' }).click()
+  await expect(menu.getByRole('option').nth(0)).toHaveText('Peu importe')
+  await expect(menu.getByRole('option').nth(1)).toHaveText('Chez')
+  await expect(menu).toBeInViewport({ ratio: 1 })
+  if (process.env.SHOTS) {
+    await page.screenshot({ path: `${process.env.SHOTS}/magasins.png` })
+  }
+  await menu.getByRole('option', { name: 'Lidl' }).click()
+  await expect(field).toHaveValue('Lidl')
+  await expect(menu).toHaveCount(0)
+
+  // Taper filtre, sans tenir compte des accents.
+  await field.fill('marche')
+  await expect(menu.getByRole('option')).toHaveText(['Marché', 'Intermarché'])
+  await menu.getByRole('option', { name: 'Intermarché' }).click()
+  await expect(field).toHaveValue('Intermarché')
+
+  // Un nom inconnu s'ajoute, et Entrée ferme le menu sans fermer la fiche.
+  await field.fill('Ferme du coin')
+  await expect(menu.getByRole('option')).toHaveText(['Utiliser « Ferme du coin »'])
+  await field.press('Enter')
+  await expect(menu).toHaveCount(0)
+  await page.getByRole('button', { name: 'Enregistrer' }).click()
+  await expect(page.getByRole('listitem').filter({ hasText: 'Lait' })).toContainText('Ferme du coin')
+
+  // Il est ensuite proposé en premier, et « Peu importe » l'enlève.
+  await openSheet()
+  await field.click()
+  await expect(menu.getByRole('option').nth(1)).toHaveText('Ferme du coin')
+  await menu.getByRole('option', { name: 'Peu importe' }).click()
+  await page.getByRole('button', { name: 'Enregistrer' }).click()
+  await expect(page.getByRole('listitem').filter({ hasText: 'Lait' })).not.toContainText('Ferme du coin')
+})
