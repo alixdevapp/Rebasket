@@ -1,3 +1,5 @@
+import { readItem, writeItem } from './storage'
+
 export interface Profile {
   name: string
   avatar: string
@@ -26,18 +28,18 @@ const ASKED_KEY = 'courses.profile.asked'
 
 export function readProfile(): Profile | null {
   try {
-    const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) ?? 'null')
+    const saved = JSON.parse(readItem(PROFILE_KEY) ?? 'null')
     return saved?.name && saved?.avatar ? saved : null
   } catch {
     return null
   }
 }
 
-export const writeProfile = (profile: Profile) => localStorage.setItem(PROFILE_KEY, JSON.stringify(profile))
+export const writeProfile = (profile: Profile) => writeItem(PROFILE_KEY, JSON.stringify(profile))
 
 /** Le profil n'est demandé qu'une fois. Ensuite, il se crée depuis l'onglet Partage. */
-export const profileAsked = () => localStorage.getItem(ASKED_KEY) !== null
-export const markProfileAsked = () => localStorage.setItem(ASKED_KEY, '1')
+export const profileAsked = () => readItem(ASKED_KEY) !== null
+export const markProfileAsked = () => writeItem(ASKED_KEY, '1')
 
 export function lastSeen(seen: number, now = Date.now()): string {
   const day = (time: number) => new Date(time).setHours(0, 0, 0, 0)

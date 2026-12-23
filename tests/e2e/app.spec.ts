@@ -151,3 +151,32 @@ test('trier par magasin garde tous les produits et se souvient du choix', async 
   await expect(groups).toHaveCount(3)
   await expect(groups.first()).toHaveText('Fruits et légumes')
 })
+
+test('sans liste partagée, Partage dit où les personnes s’afficheront, et rien ne défile sous l’heure', async ({ page }) => {
+  await (await page.context().newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 50 } })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Partage', exact: true }).click()
+  await expect(page.getByText('Les autres personnes s’afficheront ici')).toBeVisible()
+
+  await page.mouse.wheel(0, 120)
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(100)
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/haut.png` })
+  // Un point de la bande du haut touche la page elle-même, pas le contenu qui défile dessous.
+  expect(await page.evaluate(() => document.elementFromPoint(innerWidth / 2, 25)?.tagName)).toBe('BODY')
+
+  // Le champ d'ajout, qui reste collé en haut, s'arrête sous l'heure.
+  await page.getByRole('button', { name: 'Liste', exact: true }).click()
+  await page.getByRole('button', { name: 'Partir de 20 produits courants' }).click()
+  await page.mouse.wheel(0, 600)
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(500)
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/haut-liste.png` })
+  expect((await page.getByLabel('Ajouter un produit').boundingBox())!.y).toBeGreaterThanOrEqual(50)
+})
+
+test('dans un navigateur Android, une invitation propose d’abord d’ouvrir l’app', async ({ page }) => {
+  await page.goto('/#rejoindre=aaaaaaaaaaaaaaaaaaaa')
+  await expect(page.getByRole('link', { name: 'Ouvrir dans l’app Rebasket' })).toHaveAttribute(
+    'href', /^intent:\/\/liste\?rejoindre=a{20}#Intent;scheme=rebasket;package=io\.github\.cramy25\.rebasket;/,
+  )
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/invitation.png` })
+})

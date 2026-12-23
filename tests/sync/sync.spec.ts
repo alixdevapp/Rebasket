@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { pretendApk } from '../apk'
 
 const DOCS = 'http://127.0.0.1:8080/v1/projects/demo-courses/databases/(default)/documents'
 
@@ -16,7 +17,7 @@ test('deux téléphones partagent la même liste', async ({ browser, request }) 
   expect(code).toMatch(/^[a-z0-9]{20}$/)
 
   await autre.goto(`/#rejoindre=${code}`)
-  await autre.getByRole('button', { name: 'Rejoindre la liste' }).click()
+  await autre.getByRole('button', { name: 'Rejoindre dans ce navigateur' }).click()
   await autre.getByRole('dialog', { name: 'Qui es-tu ?' }).getByRole('button', { name: 'Fermer' }).click()
   const titreAutre = autre.getByRole('heading', { level: 1 })
   await expect(titreAutre).toHaveText('20 à prendre')
@@ -78,7 +79,7 @@ test('chacun crée son profil et voit l’autre', async ({ browser, request }) =
   const code = (await alex.locator('.code').innerText()).replaceAll('-', '')
 
   await autre.goto(`/#rejoindre=${code}`)
-  await autre.getByRole('button', { name: 'Rejoindre la liste' }).click()
+  await autre.getByRole('button', { name: 'Rejoindre dans ce navigateur' }).click()
   await profil(autre, 'Camille', '🍓')
   await autre.getByRole('button', { name: 'Partage', exact: true }).click()
 
@@ -123,6 +124,42 @@ test('chacun crée son profil et voit l’autre', async ({ browser, request }) =
 
 test('un code inconnu est refusé', async ({ page }) => {
   await page.goto('/#rejoindre=aaaaaaaaaaaaaaaaaaaa')
-  await page.getByRole('button', { name: 'Rejoindre la liste' }).click()
+  await page.getByRole('button', { name: 'Rejoindre dans ce navigateur' }).click()
   await expect(page.getByText('Aucune liste ne correspond')).toBeVisible()
+})
+
+test('l’APK rejoint la liste par l’invitation et y reste après un arrêt brutal', async ({ browser }) => {
+  const alex = await (await browser.newContext()).newPage()
+  await alex.goto('/')
+  await alex.getByRole('button', { name: 'Partir de 20 produits courants' }).click()
+  await alex.getByRole('button', { name: 'Partage', exact: true }).click()
+  await alex.getByRole('button', { name: 'Créer la liste partagée' }).click()
+  const code = (await alex.locator('.code').innerText()).replaceAll('-', '')
+
+  const apk = await (await browser.newContext()).newPage()
+  const preferences = await pretendApk(apk, { launchUrl: `rebasket://liste?rejoindre=${code}` })
+  await apk.goto('/')
+  await apk.getByRole('dialog', { name: 'Rejoindre' }).getByRole('button', { name: 'Fermer' }).click()
+  await apk.getByLabel('Ajouter un produit').fill('Bougies')
+  await apk.getByLabel('Ajouter un produit').press('Enter')
+  await apk.reload()
+  await apk.getByRole('button', { name: 'Rejoindre la liste' }).click()
+  const title = apk.getByRole('heading', { level: 1 })
+  await expect(title).toHaveText('20 à prendre')
+  expect(preferences.get('courses.code')).toBe(code)
+
+  // Le navigateur interne n'a rien eu le temps d'écrire.
+  await apk.evaluate(() => localStorage.clear())
+  await apk.reload()
+  await expect(title).toHaveText('20 à prendre')
+
+  // Quitter le partage rend la liste de ce téléphone, et ne revient pas en arrière.
+  await apk.getByRole('dialog', { name: 'Qui es-tu ?' }).getByRole('button', { name: 'Fermer' }).click()
+  await apk.getByRole('button', { name: 'Partage', exact: true }).click()
+  await apk.getByRole('button', { name: 'Quitter la liste partagée' }).click()
+  await apk.getByRole('button', { name: 'Quitter sur ce téléphone seulement' }).click()
+  await expect.poll(() => preferences.has('courses.code')).toBe(false)
+  await apk.evaluate((old) => localStorage.setItem('courses.code', old), code)
+  await apk.reload()
+  await expect(title).toHaveText('1 à prendre')
 })

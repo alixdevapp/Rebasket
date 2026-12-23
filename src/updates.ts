@@ -1,5 +1,6 @@
 import { App } from '@capacitor/app'
 import { registerPlugin, type PluginListenerHandle } from '@capacitor/core'
+import { readItem, writeItem } from './storage'
 
 /** Le dossier `telechargement` du dépôt, publié avec le site par GitHub Pages. */
 const DOWNLOADS = 'https://cramy25.github.io/Rebasket/telechargement/'
@@ -50,7 +51,7 @@ export async function findUpdate(): Promise<Update | null> {
   const response = await fetch(`${DOWNLOADS}version.json`, { cache: 'no-store', signal: AbortSignal.timeout(10_000) })
   if (!response.ok) throw new Error(`Mise à jour : ${response.status}`)
   const update = updateFrom(await response.json(), await installedVersion())
-  localStorage.setItem(CHECKED_KEY, String(Date.now()))
+  writeItem(CHECKED_KEY, String(Date.now()))
   return update
 }
 
@@ -59,18 +60,18 @@ export async function findUpdate(): Promise<Update | null> {
  * au premier plan. Sans réseau, rien ne s'affiche.
  */
 export async function findUpdateQuietly(when: 'start' | 'resume'): Promise<Update | null> {
-  if (when === 'resume' && Date.now() - Number(localStorage.getItem(CHECKED_KEY)) < RESUME_EVERY) return null
+  if (when === 'resume' && Date.now() - Number(readItem(CHECKED_KEY)) < RESUME_EVERY) return null
   const update = await findUpdate().catch(() => null)
   return update && !isPostponed(update) ? update : null
 }
 
 /** « Plus tard » : cette version est proposée de nouveau le lendemain. */
 export const postpone = (update: Update) =>
-  localStorage.setItem(LATER_KEY, JSON.stringify({ version: update.version, until: Date.now() + LATER_FOR }))
+  writeItem(LATER_KEY, JSON.stringify({ version: update.version, until: Date.now() + LATER_FOR }))
 
 function isPostponed(update: Update): boolean {
   try {
-    const later = JSON.parse(localStorage.getItem(LATER_KEY) ?? 'null')
+    const later = JSON.parse(readItem(LATER_KEY) ?? 'null')
     return later?.version === update.version && Date.now() < later.until
   } catch {
     return false // Écrit par une version d'avant la 1.3.1.

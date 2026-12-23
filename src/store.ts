@@ -1,5 +1,6 @@
 import { completeProduct, emptyState, type ListState, type Product, type Section } from './model'
 import type { People } from './people'
+import { readItem, removeItem, writeItem } from './storage'
 
 export interface Store {
   subscribe(onChange: (state: ListState) => void, onError: (message: string) => void): () => void
@@ -15,7 +16,7 @@ const CODE_KEY = 'courses.code'
 
 export function readLocal(): ListState {
   try {
-    const raw = localStorage.getItem(DATA_KEY)
+    const raw = readItem(DATA_KEY)
     if (!raw) return emptyState()
     const saved: ListState = { ...emptyState(), ...JSON.parse(raw) }
     return { ...saved, products: saved.products.map(completeProduct) }
@@ -54,14 +55,14 @@ export class LocalStore implements Store {
 
   private update(change: Partial<ListState>) {
     this.state = { ...this.state, ...change }
-    localStorage.setItem(DATA_KEY, JSON.stringify(this.state))
+    writeItem(DATA_KEY, JSON.stringify(this.state))
     this.notify(this.state)
   }
 }
 
-export const readCode = () => localStorage.getItem(CODE_KEY)
+export const readCode = () => readItem(CODE_KEY)
 export const writeCode = (code: string | null) =>
-  code ? localStorage.setItem(CODE_KEY, code) : localStorage.removeItem(CODE_KEY)
+  code ? writeItem(CODE_KEY, code) : removeItem(CODE_KEY)
 
 /** Accepte le code seul, le code avec ses tirets, ou le lien d'invitation complet. */
 export function parseCode(input: string): string | null {

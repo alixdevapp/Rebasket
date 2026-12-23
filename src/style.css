@@ -35,6 +35,8 @@ button:disabled { opacity: 0.4; cursor: default; }
 :focus-visible { outline: 3px solid var(--section); outline-offset: 2px; }
 small { color: var(--muted); font-size: 0.85rem; }
 
+/* Le contenu qui défile ne passe pas sous l'heure et la batterie du téléphone. */
+body::before { content: ''; position: fixed; z-index: 2; inset: 0 0 auto; height: env(safe-area-inset-top); background: var(--ground); }
 main { max-width: 40rem; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 0.75rem) 1rem 7.5rem; display: grid; gap: 1.25rem; }
 main > *, .sheet-body > * { min-width: 0; }
 .loading { min-height: 100dvh; place-content: center; text-align: center; }
@@ -52,7 +54,7 @@ progress::-moz-progress-bar { background: var(--accent); }
 .brand > span { display: flex; align-items: center; gap: 0.5rem; font-size: 1.35rem; font-weight: 700; }
 
 /* Ajout */
-.add { position: sticky; top: 0; z-index: 2; background: var(--ground); padding: 0.4rem 0; }
+.add { position: sticky; top: env(safe-area-inset-top); z-index: 2; background: var(--ground); padding: 0.4rem 0; }
 .add-row { display: flex; gap: 0.5rem; }
 .add-row input { flex: 1; }
 input:not([type='checkbox']), select, textarea {
@@ -103,6 +105,7 @@ input:not([type='checkbox']), select, textarea {
 /* Boutons */
 .primary, .quiet, .danger { width: 100%; min-height: 3.1rem; padding: 0.6rem 1rem; border-radius: var(--radius); font-weight: 600; }
 .primary { background: var(--button); color: var(--on-button); }
+a.primary { display: grid; place-items: center; text-align: center; text-decoration: none; }
 .quiet { background: var(--soft); }
 .danger { background: var(--alert); color: var(--card); }
 .danger-text, .error { color: var(--alert); }

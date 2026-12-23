@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks'
 import { emojiFor } from './emoji'
 import { groupBySection, groupByShop, newWeekChanges, type ListState, type Product } from './model'
 import type { Member } from './people'
+import { readItem, writeItem } from './storage'
 import { Icon, Sheet, Stars } from './ui'
 
 interface ViewProps {
@@ -37,11 +38,11 @@ export function ListView({ state, authors, onSave, onOpen, onNewWeek }: ViewProp
   const [confirming, setConfirming] = useState(false)
   // Un choix par téléphone : chacun peut trier la liste commune à sa façon.
   const [grouping, setGrouping] = useState<Grouping>(() =>
-    localStorage.getItem(GROUPING_KEY) === 'magasin' ? 'magasin' : 'rayon',
+    readItem(GROUPING_KEY) === 'magasin' ? 'magasin' : 'rayon',
   )
   const byShop = grouping === 'magasin'
   const chooseGrouping = (next: Grouping) => {
-    localStorage.setItem(GROUPING_KEY, next)
+    writeItem(GROUPING_KEY, next)
     setGrouping(next)
   }
   const list = state.products.filter((p) => p.inList)

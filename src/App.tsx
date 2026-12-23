@@ -10,7 +10,7 @@ import { BaseView, ListView, ProductsView } from './views'
 import { ProductSheet } from './ProductSheet'
 import { Scanner } from './Scanner'
 import { Settings } from './Settings'
-import { isNative, onResume } from './native'
+import { appInvitationUrl, inAndroidBrowser, isNative, onInvitation, onResume } from './native'
 import { findUpdateQuietly, type Update } from './updates'
 import { UpdateSheet } from './UpdateSheet'
 import { Icon, Logo, Sheet } from './ui'
@@ -49,6 +49,8 @@ export function App() {
     check('start')
     return onResume(() => check('resume'))
   }, [])
+
+  useEffect(() => (isNative ? onInvitation((url) => setInvitation(parseCode(url))) : undefined), [])
 
   useEffect(() => {
     const onHash = () => setInvitation(invitationFromUrl())
@@ -124,6 +126,11 @@ export function App() {
     history.replaceState(null, '', location.pathname + location.search)
     setInvitation(null)
   }
+
+  // L'app rouverte par l'invitation de la liste où l'on est déjà : rien à demander.
+  useEffect(() => {
+    if (invitation && invitation === code && !inAndroidBrowser) closeInvitation()
+  }, [invitation, code])
 
   // Le produit ouvert suit les changements faits sur l'autre téléphone.
   const open = useMemo(() => {
@@ -252,16 +259,22 @@ export function App() {
       )}
       {editingProfile && !update && !invitation && <ProfileSheet profile={profile} onSave={saveProfile} onClose={closeProfile} />}
       {update && <UpdateSheet update={update} onClose={() => setUpdate(null)} />}
-      {invitation && invitation !== code && (
+      {invitation && (invitation !== code || inAndroidBrowser) && (
         <Sheet title="Rejoindre la liste partagée" onClose={closeInvitation}>
-          <JoinConfirm
+          {inAndroidBrowser && (
+            <>
+              <p>L’app Rebasket est installée sur ce téléphone&nbsp;? Rejoins la liste dans l’app : le navigateur garde la sienne à part.</p>
+              <a class="primary" href={appInvitationUrl(invitation)}>Ouvrir dans l’app Rebasket</a>
+            </>
+          )}
+          {invitation !== code && <JoinConfirm
             code={invitation}
             hasProducts={products.length > 0}
             onJoined={() => {
               closeInvitation()
               link(invitation)
             }}
-          />
+          />}
         </Sheet>
       )}
     </>
@@ -291,7 +304,9 @@ export function JoinConfirm(props: { code: string; hasProducts: boolean; onJoine
         {props.hasProducts && ' Celle de ce téléphone est mise de côté, et revient si tu quittes le partage.'}
       </p>
       {error && <p class="error" role="alert">{error}</p>}
-      <button class="primary" disabled={busy} onClick={join}>{busy ? 'Connexion…' : 'Rejoindre la liste'}</button>
+      <button class={inAndroidBrowser ? 'quiet' : 'primary'} disabled={busy} onClick={join}>
+        {busy ? 'Connexion…' : inAndroidBrowser ? 'Rejoindre dans ce navigateur' : 'Rejoindre la liste'}
+      </button>
     </>
   )
 }

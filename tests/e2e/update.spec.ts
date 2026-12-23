@@ -1,26 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
+import { pretendApk } from '../apk'
 
-/** Fait croire à l'app qu'elle tourne dans l'APK, version 1.1.0. */
 async function openAsApk(page: Page, latest: string) {
-  await page.addInitScript(() => {
-    const calls: unknown[] = []
-    const method = (name: string) => ({ name, rtype: name === 'addListener' ? 'callback' : 'promise' })
-    Object.assign(window, {
-      calls,
-      androidBridge: { postMessage() {} },
-      Capacitor: {
-        PluginHeaders: [
-          { name: 'App', methods: ['addListener', 'removeListener', 'getInfo'].map(method) },
-          { name: 'Updater', methods: ['addListener', 'removeListener', 'install'].map(method) },
-        ],
-        nativeCallback: async () => '1',
-        nativePromise: async (plugin: string, name: string, options: unknown) => {
-          calls.push([plugin, name, options])
-          return name === 'getInfo' ? { version: '1.1.0' } : {}
-        },
-      },
-    })
-  })
+  await pretendApk(page)
   await page.route('https://cramy25.github.io/Rebasket/telechargement/version.json', (route) =>
     route.fulfill({ json: { version: latest, apk: `Rebasket-${latest}.apk`, notes: 'Une nouveauté' } }),
   )
@@ -70,4 +52,22 @@ test('« Plus tard » repropose la version le lendemain', async ({ page }) => {
   await page.clock.fastForward('25:00:00')
   await page.reload()
   await expect(page.getByRole('dialog', { name: 'Rebasket 1.2.0 est disponible' })).toBeVisible()
+})
+
+test('l’APK garde ses données même si Android l’arrête avant l’écriture du navigateur interne', async ({ page }) => {
+  // Une version d'avant a laissé un profil : il est repris au premier démarrage.
+  await page.goto('/')
+  await page.evaluate(() => localStorage.setItem('courses.profile', '{"name":"Alex","avatar":"🍓"}'))
+  const preferences = await pretendApk(page)
+  await page.reload()
+  await page.getByLabel('Ajouter un produit').fill('Mangue')
+  await page.getByLabel('Ajouter un produit').press('Enter')
+  await expect(page.getByLabel('Mangue dans le caddie')).toBeAttached()
+  await expect.poll(() => preferences.get('courses.data') ?? '').toContain('Mangue')
+
+  await page.evaluate(() => localStorage.clear())
+  await page.reload()
+  await expect(page.getByLabel('Mangue dans le caddie')).toBeAttached()
+  await page.getByRole('button', { name: 'Partage', exact: true }).click()
+  await expect(page.getByText('Alex (toi)')).toBeVisible()
 })

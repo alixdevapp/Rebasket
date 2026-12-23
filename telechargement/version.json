@@ -1,5 +1,5 @@
 {
-  "version": "1.4.0",
-  "apk": "Rebasket-1.4.0.apk",
-  "notes": "• Chacun crée son profil, avec un prénom et un avatar.\n• L’onglet Partage montre qui utilise la liste.\n• L’avatar de la personne qui a ajouté un produit s’affiche sur sa ligne."
+  "version": "1.4.1",
+  "apk": "Rebasket-1.4.1.apk",
+  "notes": "• L’app reste dans la liste partagée, même si on la ferme tout de suite.\n• Le lien d’invitation peut s’ouvrir directement dans l’app.\n• L’onglet Partage explique où s’affichent les autres personnes.\n• Le contenu ne passe plus sous l’heure et la batterie."
 }

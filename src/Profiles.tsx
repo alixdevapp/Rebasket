@@ -46,7 +46,7 @@ export function PeopleCard(props: {
 
   return (
     <section class="card">
-      <h2>{props.shared ? 'Qui partage cette liste' : 'Ton profil'}</h2>
+      <h2>Qui partage cette liste</h2>
       <ul class="people">
         <li>
           <span class="avatar">{profile?.avatar ?? '🙂'}</span>
@@ -66,6 +66,9 @@ export function PeopleCard(props: {
         ))}
       </ul>
       {removing && <p class="hint">Sa fiche disparaît d’ici, mais son téléphone garde l’accès à la liste.</p>}
+      {!props.shared && (
+        <p class="hint">Cette liste est seulement sur ce téléphone. Les autres personnes s’afficheront ici dès que tu auras créé ou rejoint une liste partagée, juste en dessous.</p>
+      )}
       {props.shared && members === null && (
         <p class="error">Pour voir les autres personnes, il faut d’abord mettre à jour les règles Firebase.</p>
       )}
