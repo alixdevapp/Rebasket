@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { emojiFor } from '../../src/emoji'
-import { parseQuickAdd, sameName } from '../../src/quickAdd'
+import { matchingShops, shopNames, parseQuickAdd, sameName } from '../../src/quickAdd'
 
 describe('ajout rapide', () => {
   it.each([
@@ -39,3 +39,8 @@ it.each([
   ['Pâtes', '🍝'],
   ['Ail', '🧄'],
 ])('icône de %s', (name, emoji) => expect(emojiFor({ name, sectionId: 'divers' })).toBe(emoji))
+
+it('propose Otera parmi les enseignes', () => {
+  expect(matchingShops(shopNames([]), 'ote')).toEqual(['Otera'])
+  expect(parseQuickAdd('pommes @otera').shop).toBe('Otera')
+})

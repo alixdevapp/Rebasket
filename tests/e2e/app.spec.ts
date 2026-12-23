@@ -268,3 +268,37 @@ test('le magasin se choisit dans un menu, ou se tape', async ({ page }) => {
   await page.getByRole('button', { name: 'Enregistrer' }).click()
   await expect(page.getByRole('listitem').filter({ hasText: 'Lait' })).not.toContainText('Ferme du coin')
 })
+
+test('vider la liste garde les produits, tout supprimer les efface, et les deux s’annulent', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Partir de 20 produits courants' }).click()
+  await page.getByLabel('Lait dans le caddie').check({ force: true })
+  const title = page.getByRole('heading', { level: 1 })
+  const empty = page.getByRole('button', { name: 'Vider ou tout supprimer' })
+  const undo = page.getByRole('button', { name: 'Annuler' })
+
+  await empty.click()
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/vider.png` })
+  await page.getByRole('button', { name: 'Vider la liste de courses' }).click()
+  await expect(title).toHaveText('La liste est vide')
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/annuler.png` })
+  await undo.click()
+  await expect(title).toHaveText('19 à prendre')
+  await expect(page.getByLabel('Lait dans le caddie')).toBeChecked()
+
+  // Vidée pour de bon : la base et les produits restent.
+  await empty.click()
+  await page.getByRole('button', { name: 'Vider la liste de courses' }).click()
+  await page.getByRole('button', { name: 'Base', exact: true }).click()
+  await expect(title).toHaveText('20 produits chaque semaine')
+
+  await page.getByRole('button', { name: 'Liste', exact: true }).click()
+  await empty.click()
+  await expect(page.getByRole('button', { name: 'Vider la liste de courses' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Supprimer tous les produits' }).click()
+  await page.getByRole('button', { name: 'Oui, supprimer les 20 produits' }).click()
+  await expect(title).toHaveText('On commence par quoi ?')
+  await undo.click()
+  await page.getByRole('button', { name: 'Base', exact: true }).click()
+  await expect(title).toHaveText('20 produits chaque semaine')
+})

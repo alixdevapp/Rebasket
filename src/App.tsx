@@ -39,6 +39,7 @@ export function App() {
   const [store, setStore] = useState<Store | null>(null)
   const [state, setState] = useState<ListState | null>(null)
   const [message, setMessage] = useState('')
+  const [undo, setUndo] = useState<{ message: string; run: () => void } | null>(null)
   const [tab, setTab] = useState<Tab>('liste')
   const [editing, setEditing] = useState<{ product: Product; isNew: boolean } | null>(null)
   const [scanning, setScanning] = useState(false)
@@ -111,6 +112,12 @@ export function App() {
     return () => clearTimeout(timer)
   }, [message])
 
+  useEffect(() => {
+    if (!undo) return
+    const timer = setTimeout(() => setUndo(null), 10_000)
+    return () => clearTimeout(timer)
+  }, [undo])
+
   const closeProfile = () => {
     markProfileAsked()
     setEditingProfile(false)
@@ -127,6 +134,7 @@ export function App() {
     setChoosingList(false)
     if (next.currentId === listId) return
     setEditing(null)
+    setUndo(null)
     setTab('liste')
   }
   const isEmpty = !code && state?.products.length === 0
@@ -204,6 +212,15 @@ export function App() {
     setTab(id)
     scrollTo(0, 0)
   }
+  const clearList = () => {
+    const before = products.filter((p) => p.inList)
+    store.save(before.map((p) => ({ ...p, inList: false, checked: false })))
+    setUndo({ message: 'La liste de courses est vide.', run: () => store.save(before) })
+  }
+  const removeAll = () => {
+    store.remove(products.map((p) => p.id))
+    setUndo({ message: 'Tous les produits sont supprimés.', run: () => store.save(products) })
+  }
   const addNew = (item: QuickAdd) => {
     const { name } = item
     const product = newProduct({ ...item, inList: tab !== 'produits', inBase: tab === 'base' })
@@ -244,7 +261,7 @@ export function App() {
         ) : (
           <>
             {tab === 'liste' && (
-              <ListView state={state} authors={authors} onSave={(p) => store.save(p)} onNewWeek={() => setMessage('La base est de retour.')} onOpen={(product) => setEditing({ product, isNew: false })} />
+              <ListView state={state} authors={authors} onSave={(p) => store.save(p)} onNewWeek={() => setMessage('La base est de retour.')} shared={!!code} onClear={clearList} onRemoveAll={removeAll} onOpen={(product) => setEditing({ product, isNew: false })} />
             )}
             {tab === 'base' && (
               <BaseView state={state} onSave={save} onOpen={(product) => setEditing({ product, isNew: false })} />
@@ -290,7 +307,14 @@ export function App() {
         ))}
       </nav>
 
-      <div class="toast" role="status">{message && <span>{message}</span>}</div>
+      <div class="toast" role="status">{message && <span>{message}</span>}
+        {undo && (
+          <span>
+            {undo.message}
+            <button onClick={() => { undo.run(); setUndo(null) }}>Annuler</button>
+          </span>
+        )}
+      </div>
 
       {listsSheet}
       {scanning && (
@@ -314,7 +338,7 @@ export function App() {
           onClose={() => setEditing(null)}
           onSave={(product) => save([product])}
           onDelete={() => {
-            store.remove(open.product.id)
+            store.remove([open.product.id])
             setEditing(null)
           }}
         />

@@ -5,7 +5,7 @@ import { readItem, writeItem } from './storage'
 export interface Store {
   subscribe(onChange: (state: ListState) => void, onError: (message: string) => void): () => void
   save(products: Product[]): void
-  remove(id: string): void
+  remove(ids: string[]): void
   setSections(sections: Section[]): void
   /** Absent quand la liste n'est pas partagée : son nom n'est alors que sur ce téléphone. */
   rename?(name: string): void
@@ -49,8 +49,9 @@ export class LocalStore implements Store {
     this.update({ products: [...kept, ...products.filter((p) => !ids.has(p.id))] })
   }
 
-  remove(id: string) {
-    this.update({ products: this.state.products.filter((p) => p.id !== id) })
+  remove(ids: string[]) {
+    const removed = new Set(ids)
+    this.update({ products: this.state.products.filter((p) => !removed.has(p.id)) })
   }
 
   setSections(sections: Section[]) {

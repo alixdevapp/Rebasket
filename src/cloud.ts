@@ -181,8 +181,12 @@ export class CloudStore implements Store {
     await Promise.all(batches)
   }
 
-  remove(id: string) {
-    deleteDoc(doc(db, 'lists', this.code, 'products', id)).catch(this.fail)
+  remove(ids: string[]) {
+    for (let i = 0; i < ids.length; i += BATCH_LIMIT) {
+      const batch = writeBatch(db)
+      for (const id of ids.slice(i, i + BATCH_LIMIT)) batch.delete(doc(db, 'lists', this.code, 'products', id))
+      batch.commit().catch(this.fail)
+    }
   }
 
   setSections(sections: Section[]) {

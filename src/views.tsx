@@ -34,7 +34,14 @@ const GROUPINGS: { id: Grouping; label: string }[] = [
   { id: 'magasin', label: 'Par magasin' },
 ]
 
-export function ListView({ state, authors, onSave, onOpen, onNewWeek }: ViewProps & { authors: Member[]; onNewWeek: () => void }) {
+export function ListView({ state, authors, shared, onSave, onOpen, onNewWeek, onClear, onRemoveAll }: ViewProps & {
+  authors: Member[]
+  shared: boolean
+  onNewWeek: () => void
+  onClear: () => void
+  onRemoveAll: () => void
+}) {
+  const [emptying, setEmptying] = useState(false)
   const [confirming, setConfirming] = useState(false)
   // Un choix par téléphone : chacun peut trier la liste commune à sa façon.
   const [grouping, setGrouping] = useState<Grouping>(() =>
@@ -94,6 +101,18 @@ export function ListView({ state, authors, onSave, onOpen, onNewWeek }: ViewProp
       ))}
 
       <button class={left === 0 ? 'primary' : 'quiet'} onClick={() => setConfirming(true)}>Nouvelle semaine</button>
+      <button class="quiet danger-text" onClick={() => setEmptying(true)}>Vider ou tout supprimer</button>
+
+      {emptying && (
+        <EmptySheet
+          inList={list.length}
+          total={state.products.length}
+          shared={shared}
+          onClear={onClear}
+          onRemoveAll={onRemoveAll}
+          onClose={() => setEmptying(false)}
+        />
+      )}
 
       {confirming && (
         <Sheet title="Commencer une nouvelle semaine" onClose={() => setConfirming(false)}>
@@ -115,6 +134,37 @@ export function ListView({ state, authors, onSave, onOpen, onNewWeek }: ViewProp
         </Sheet>
       )}
     </>
+  )
+}
+
+function EmptySheet(props: {
+  inList: number
+  total: number
+  shared: boolean
+  onClear: () => void
+  onRemoveAll: () => void
+  onClose: () => void
+}) {
+  const [removing, setRemoving] = useState(false)
+  const all = props.total > 1 ? `les ${props.total} produits` : 'le produit'
+  return (
+    <Sheet title="Vider ou tout supprimer" onClose={props.onClose}>
+      {props.inList > 0 && (
+        <>
+          <p>Vider la liste de courses garde vos produits, vos notes et la base.</p>
+          <button class="primary" onClick={() => { props.onClear(); props.onClose() }}>Vider la liste de courses</button>
+        </>
+      )}
+      <p>
+        Tout supprimer efface {all} de cette liste, avec la base et les notes
+        {props.shared && <b>, pour toutes les personnes qui la partagent</b>}. Vos autres listes ne changent pas.
+      </p>
+      {removing ? (
+        <button class="danger" onClick={() => { props.onRemoveAll(); props.onClose() }}>Oui, supprimer {all}</button>
+      ) : (
+        <button class="quiet danger-text" onClick={() => setRemoving(true)}>Supprimer tous les produits</button>
+      )}
+    </Sheet>
   )
 }
 

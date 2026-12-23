@@ -9,7 +9,7 @@ export interface QuickAdd {
 const SHOPS = [
   'Aldi', 'Auchan', 'Biocoop', 'Carrefour', 'Carrefour City', 'Carrefour Market', 'Casino', 'Cora', 'Franprix',
   'Grand Frais', 'Intermarché', 'La Vie Claire', 'Leader Price', 'Leclerc', 'Lidl', 'Marché', 'Match', 'Monoprix',
-  'Naturalia', 'Netto', 'Picard', 'Super U', 'Hyper U',
+  'Naturalia', 'Netto', 'Otera', 'Picard', 'Super U', 'Hyper U',
 ]
 
 /** Écriture courte des unités de mesure. Les autres (paquets, boîtes…) restent comme on les a tapées. */

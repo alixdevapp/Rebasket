@@ -123,6 +123,7 @@ nav button { flex: 1; max-width: 10rem; min-height: 4rem; display: grid; justify
 nav [aria-current] { color: var(--ink); font-weight: 700; }
 
 .toast { position: fixed; z-index: 4; inset: auto 1rem calc(env(safe-area-inset-bottom) + 4.75rem); display: grid; justify-items: center; pointer-events: none; }
+.toast button { margin-left: 0.8rem; min-height: 2.75rem; padding: 0 0.5rem; pointer-events: auto; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
 .toast span { background: var(--ink); color: var(--ground); padding: 0.65rem 1rem; border-radius: 0.7rem; overflow-wrap: anywhere; }
 
 /* Panneaux */

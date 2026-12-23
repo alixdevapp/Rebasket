@@ -1,5 +1,5 @@
 {
-  "version": "1.5.1",
-  "apk": "Rebasket-1.5.1.apk",
-  "notes": "• Choisis le magasin d’un produit dans un menu déroulant, ou tape son nom.\n• Tes magasins déjà utilisés sont proposés en premier.\n\nDepuis la 1.5 : plusieurs listes, chacune avec ses personnes. Touche le nom de la liste en haut pour en changer."
+  "version": "1.5.2",
+  "apk": "Rebasket-1.5.2.apk",
+  "notes": "• Vide la liste de courses, ou supprime tous ses produits d’un coup. « Annuler » reste affiché dix secondes.\n• Otera est proposé dans les magasins.\n\nDepuis la 1.5 : plusieurs listes, et un menu déroulant pour choisir le magasin."
 }
