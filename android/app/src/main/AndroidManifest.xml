@@ -32,6 +32,23 @@
 
         </activity>
 
+        <receiver
+            android:name=".ListWidget"
+            android:exported="false"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info" />
+        </receiver>
+
+        <service
+            android:name=".ListWidgetService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -48,6 +65,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Mise à jour depuis GitHub : Android demande l'accord à chaque installation. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Prévenir d'un produit ajouté par quelqu'un d'autre. Android demande l'accord. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Scan des codes-barres. L'app reste utilisable sans appareil photo. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />

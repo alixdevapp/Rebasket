@@ -243,3 +243,4 @@ nav [aria-current] { color: var(--ink); font-weight: 700; }
 .product .tags button { flex: 1 1 auto; padding: 0 0.5rem; font-size: 0.95rem; white-space: nowrap; }
 .actions { position: sticky; bottom: 0; z-index: 2; display: flex; gap: 0.6rem; padding: 0.3rem 0 0.6rem; background: var(--ground); }
 .actions > :first-child:not(:only-child) { flex: 0 1 40%; }
+.card label.setting { grid-template-columns: 1fr auto; align-items: center; gap: 1rem; font-size: 1rem; }

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks'
 import { firebaseConfig } from './firebase-config'
 import { clearedList, newProduct, signAdditions, starterProducts, type ListState, type Product } from './model'
 import { addList, changeList, currentList, dataKey, joinList, readLists, removeList, writeLists, type Lists } from './lists'
+import { updateWatch } from './watch'
 import { BackupCard } from './BackupCard'
 import type { SavedList } from './backup'
 import { ListsSheet } from './ListsSheet'
@@ -113,6 +114,15 @@ export function App() {
     const timer = setTimeout(() => setMessage(''), 6000)
     return () => clearTimeout(timer)
   }, [message])
+
+  // Au retour dans l'app aussi : ce qui est arrivé entre-temps est maintenant à l'écran.
+  useEffect(() => {
+    if (!state || !store) return
+    const update = () => updateWatch(lists, state, store.people?.myId() ?? null)
+    update()
+    document.addEventListener('visibilitychange', update)
+    return () => document.removeEventListener('visibilitychange', update)
+  }, [lists, state, store])
 
   useEffect(() => {
     if (!undo) return

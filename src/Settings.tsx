@@ -7,6 +7,7 @@ import { VersionCard } from './UpdateSheet'
 import type { Update } from './updates'
 import type { ListRef } from './lists'
 import { JoinForm } from './ListsSheet'
+import { NotificationsCard } from './NotificationsCard'
 import { Icon } from './ui'
 
 export function Settings(props: {
@@ -31,6 +32,7 @@ export function Settings(props: {
       <Sharing key={`partage-${props.list.id}`} {...props} />
       <CurrentList key={`nom-${props.list.id}`} {...props} />
       <Sections sections={props.state.sections} products={props.state.products} onChange={props.onSections} />
+      {isNative && <NotificationsCard />}
       {props.backup}
       {isNative && <VersionCard onFound={props.onUpdate} />}
     </>

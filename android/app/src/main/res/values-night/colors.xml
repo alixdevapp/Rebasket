@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="fond">#1A0F2B</color>
+    <color name="encre">#F0EAFF</color>
+    <color name="discret">#B8ABCC</color>
 </resources>

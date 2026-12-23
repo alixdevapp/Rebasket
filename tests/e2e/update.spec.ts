@@ -71,3 +71,28 @@ test('l’APK garde ses données même si Android l’arrête avant l’écritur
   await page.getByRole('button', { name: 'Partage', exact: true }).click()
   await expect(page.getByText('Alex (toi)')).toBeVisible()
 })
+
+test('l’APK donne au widget ce qu’il reste à prendre, et active les notifications', async ({ page }) => {
+  await pretendApk(page)
+  await page.goto('/')
+  for (const text of ['Lait', '5 bananes']) {
+    await page.getByLabel('Ajouter un produit').fill(text)
+    await page.getByLabel('Ajouter un produit').press('Enter')
+  }
+  const items = () => page.evaluate(() => {
+    const updates = (window as any).calls.filter((c: any) => c[0] === 'Watch' && c[1] === 'update')
+    return updates.at(-1)[2].current.items.map((i: any) => `${i.name} ${i.qty}`.trim())
+  })
+  await expect.poll(items).toEqual(['Bananes 5', 'Lait'])
+  await page.getByLabel('Lait dans le caddie').check({ force: true })
+  await expect.poll(items).toEqual(['Bananes 5'])
+
+  await page.getByRole('button', { name: 'Partage', exact: true }).click()
+  const bell = page.getByRole('switch', { name: 'Me prévenir' })
+  await expect(bell).not.toBeChecked()
+  await bell.click({ force: true })
+  await expect(bell).toBeChecked()
+  if (process.env.SHOTS) await page.locator('.card', { hasText: 'Notifications' }).screenshot({ path: `${process.env.SHOTS}/notifications.png` })
+  await bell.click({ force: true })
+  await expect(bell).not.toBeChecked()
+})

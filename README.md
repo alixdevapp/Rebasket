@@ -12,6 +12,7 @@ La liste de courses de la maison, à deux, sur téléphone.
 - **Plusieurs listes** : chacune a son nom, ses produits et ses personnes. On en change en touchant le nom en haut de l'écran.
 - **Mode magasin** : gros caractères et écran allumé pendant les courses.
 - **Sauvegarde** : toutes les listes dans un fichier, à restaurer sur n'importe quel téléphone.
+- **Widget et notifications** (APK) : la liste sur l'écran d'accueil, et un message quand quelqu'un ajoute un produit. Android regarde environ tous les quarts d'heure.
 
 ## Mise en service
 

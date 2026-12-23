@@ -1,5 +1,5 @@
 {
-  "version": "1.7.2",
-  "apk": "Rebasket-1.7.2.apk",
-  "notes": "• La fiche d’un produit tient sur l’écran, sans défiler. « Enregistrer » reste toujours visible.\n• Dans l’onglet Produits, un bouton met chaque produit dans la liste ou l’en retire.\n\nDepuis la 1.7 : quantité en couleur, photo des produits et sauvegarde des listes."
+  "version": "1.8.0",
+  "apk": "Rebasket-1.8.0.apk",
+  "notes": "Votre liste sur l'écran d'accueil : appui long sur un endroit vide, puis Widgets, puis Rebasket.\nNotifications quand quelqu'un ajoute un produit : à activer dans l'onglet Partage.\nAndroid regarde environ tous les quarts d'heure : ce n'est pas immédiat."
 }

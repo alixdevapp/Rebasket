@@ -26,6 +26,7 @@ export async function pretendApk(page: Page, options: { version?: string; launch
         PluginHeaders: [
           { name: 'App', methods: ['addListener', 'removeListener', 'getInfo', 'getLaunchUrl'].map(method) },
           { name: 'Updater', methods: ['addListener', 'removeListener', 'install'].map(method) },
+          { name: 'Watch', methods: ['update', 'status', 'setNotifications'].map(method) },
           { name: 'Preferences', methods: ['get', 'set', 'remove', 'keys'].map(method) },
         ],
         nativeCallback: async () => '1',
@@ -33,6 +34,7 @@ export async function pretendApk(page: Page, options: { version?: string; launch
           if (plugin === 'Preferences') return (window as any).androidPreferences(name, args ?? {})
           calls.push([plugin, name, args])
           if (name === 'getLaunchUrl') return launchUrl ? { url: launchUrl } : undefined
+          if (plugin === 'Watch') return { on: name === 'setNotifications' && args.on }
           return name === 'getInfo' ? { version } : {}
         },
       },
