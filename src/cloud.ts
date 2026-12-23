@@ -16,7 +16,7 @@ import {
   type FirestoreError,
 } from 'firebase/firestore'
 import { firebaseConfig, useEmulators } from './firebase-config'
-import { DEFAULT_SECTIONS, randomId, type ListState, type Product, type Section } from './model'
+import { completeProduct, DEFAULT_SECTIONS, randomId, type ListState, type Product, type Section } from './model'
 import type { Store } from './store'
 
 const app = initializeApp(firebaseConfig!)
@@ -37,6 +37,12 @@ async function signIn() {
 
 const BATCH_LIMIT = 400
 
+/** Un magasin vide n'est pas envoyé : les règles Firestore d'avant la version 1.2 refusent ce champ. */
+function toDocument(product: Product): Partial<Product> {
+  const { shop, ...rest } = product
+  return shop ? product : rest
+}
+
 /** Met la liste de ce téléphone en ligne et renvoie son code d'accès. */
 export async function createSharedList(state: ListState): Promise<string> {
   await signIn()
@@ -55,7 +61,7 @@ async function writeProducts(code: string, products: Product[]) {
   const commits: Promise<void>[] = []
   for (let i = 0; i < products.length; i += BATCH_LIMIT) {
     const batch = writeBatch(db)
-    for (const p of products.slice(i, i + BATCH_LIMIT)) batch.set(doc(db, 'lists', code, 'products', p.id), p)
+    for (const p of products.slice(i, i + BATCH_LIMIT)) batch.set(doc(db, 'lists', code, 'products', p.id), toDocument(p))
     commits.push(batch.commit())
   }
   await Promise.all(commits)
@@ -83,7 +89,7 @@ export class CloudStore implements Store {
           emit()
         }, this.fail),
         onSnapshot(collection(db, 'lists', this.code, 'products'), (snap) => {
-          products = snap.docs.map((d) => d.data() as Product)
+          products = snap.docs.map((d) => completeProduct(d.data() as Product))
           this.known = new Map(products.map((p) => [p.id, p]))
           emit()
         }, this.fail),
@@ -98,14 +104,27 @@ export class CloudStore implements Store {
 
   // Hors ligne, Firestore ne confirme l'écriture qu'au retour du réseau : l'écran n'attend donc jamais.
   save(products: Product[]) {
+    const before = this.known
+    this.commit(products, before).catch((error: FirestoreError) => {
+      if (error.code !== 'permission-denied' || !products.some((p) => p.shop)) return this.fail(error)
+      // Règles pas encore mises à jour : mieux vaut garder le produit sans son magasin que le perdre.
+      const withoutShop = products.map((p) => ({ ...p, shop: before.get(p.id)?.shop ?? '' }))
+      this.commit(withoutShop, before).then(
+        () => this.onError('Produit enregistré sans le magasin. Il faut d’abord mettre à jour les règles Firebase.'),
+        this.fail,
+      )
+    })
+  }
+
+  private async commit(products: Product[], known: Map<string, Product>) {
     const batches: Promise<void>[] = []
     for (let i = 0; i < products.length; i += BATCH_LIMIT) {
       const batch = writeBatch(db)
       for (const p of products.slice(i, i + BATCH_LIMIT)) {
         const ref = doc(db, 'lists', this.code, 'products', p.id)
-        const before = this.known.get(p.id)
+        const before = known.get(p.id)
         if (!before) {
-          batch.set(ref, p)
+          batch.set(ref, toDocument(p))
           continue
         }
         // On n'envoie que ce qui a changé, pour que cocher d'un côté et noter de l'autre ne s'écrasent pas.
@@ -116,7 +135,7 @@ export class CloudStore implements Store {
       }
       batches.push(batch.commit())
     }
-    Promise.all(batches).catch(this.fail)
+    await Promise.all(batches)
   }
 
   remove(id: string) {

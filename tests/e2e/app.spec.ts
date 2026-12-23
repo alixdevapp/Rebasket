@@ -104,7 +104,7 @@ test('ajouter un rayon et y ranger un produit', async ({ page }) => {
 test('toucher la ligne coche le produit, les trois points ouvrent sa fiche', async ({ page }) => {
   await add(page, 'Croquettes')
   const box = page.getByLabel('Croquettes dans le caddie')
-  await page.getByText('Croquettes', { exact: true }).click()
+  await page.locator('.name', { hasText: 'Croquettes' }).click()
   await expect(box).toBeChecked()
   // Le vide à droite du nom compte aussi.
   const row = (await page.locator('.check').boundingBox())!
@@ -113,4 +113,26 @@ test('toucher la ligne coche le produit, les trois points ouvrent sa fiche', asy
   await page.getByRole('button', { name: 'Modifier Croquettes' }).click()
   await expect(page.getByRole('dialog', { name: 'Croquettes' })).toBeVisible()
   await expect(box).not.toBeChecked()
+})
+
+test('l’ajout rapide remplit la quantité, le magasin et l’icône', async ({ page }) => {
+  await add(page, '2 L lait @Lidl')
+  const row = page.locator('.row')
+  await expect(row).toContainText('🥛')
+  await expect(row).toContainText('Lait')
+  await expect(row).toContainText('Lidl')
+  await expect(row).toContainText('2 L')
+
+  // Le même produit est complété, pas créé en double.
+  await add(page, '3 L laits')
+  await expect(row).toHaveCount(1)
+  await expect(row).toContainText('3 L')
+  await expect(row).toContainText('Lidl')
+
+  // Le magasin commencé se complète d'un toucher.
+  await page.getByLabel('Ajouter un produit').fill('pain @gra')
+  await page.getByRole('button', { name: 'Grand Frais' }).click()
+  await page.getByLabel('Ajouter un produit').press('Enter')
+  await expect(row).toHaveCount(2)
+  await expect(page.getByText('Grand Frais')).toBeVisible()
 })

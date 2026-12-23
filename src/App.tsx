@@ -3,6 +3,7 @@ import { firebaseConfig } from './firebase-config'
 import { newProduct, starterProducts, type ListState, type Product } from './model'
 import { LocalStore, parseCode, readCode, writeCode, type Store } from './store'
 import { AddBar } from './AddBar'
+import type { QuickAdd } from './quickAdd'
 import { BaseView, ListView, ProductsView } from './views'
 import { ProductSheet } from './ProductSheet'
 import { Scanner } from './Scanner'
@@ -104,13 +105,18 @@ export function App() {
     setTab(id)
     scrollTo(0, 0)
   }
-  const addByName = (name: string) => {
-    const product = newProduct({ name, inList: tab !== 'produits', inBase: tab === 'base' })
+  const addNew = (item: QuickAdd) => {
+    const { name } = item
+    const product = newProduct({ ...item, inList: tab !== 'produits', inBase: tab === 'base' })
     store.save([product])
     setMessage(tab === 'base' ? `${name} ajouté à la base et à la liste` : `${name} ajouté`)
   }
-  const addExisting = (p: Product) => {
-    if (tab === 'produits') return setEditing({ product: p, isNew: false })
+  const addExisting = (existing: Product, { qty, shop }: QuickAdd) => {
+    const p = { ...existing, qty: qty || existing.qty, shop: shop || existing.shop }
+    if (tab === 'produits') {
+      if (qty || shop) store.save([p])
+      return setEditing({ product: p, isNew: false })
+    }
     store.save([{ ...p, inList: true, checked: false, inBase: p.inBase || tab === 'base' }])
     setMessage(`${p.name} ajouté`)
   }
@@ -123,7 +129,7 @@ export function App() {
           <button class="scan" onClick={() => setScanning(true)}><Icon name="scan" />Scanner</button>
         </header>
         {tab !== 'reglages' && (
-          <AddBar products={products} onAdd={addByName} onPick={addExisting} />
+          <AddBar products={products} onAdd={addNew} onPick={addExisting} />
         )}
         {products.length === 0 && tab !== 'reglages' ? (
           <section class="welcome">
@@ -179,6 +185,7 @@ export function App() {
           product={open.product}
           isNew={open.isNew}
           sections={sections}
+          shops={products.map((p) => p.shop)}
           onClose={() => setEditing(null)}
           onSave={(product) => store.save([product])}
           onDelete={() => {

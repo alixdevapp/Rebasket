@@ -20,6 +20,8 @@ export interface Product {
   /** 0 = pas encore noté, sinon 1 à 5. */
   rating: number
   comment: string
+  /** Où on l'achète. Vide si peu importe. */
+  shop: string
 }
 
 export interface ListState {
@@ -91,9 +93,13 @@ export function newProduct(fields: Partial<Product> & { name: string }): Product
     image: '',
     rating: 0,
     comment: '',
+    shop: '',
     ...fields,
   }
 }
+
+/** Les produits enregistrés avant l'arrivée du magasin n'ont pas ce champ. */
+export const completeProduct = (saved: Product): Product => ({ ...saved, shop: saved.shop ?? '' })
 
 export function emptyState(): ListState {
   return { sections: DEFAULT_SECTIONS, products: [] }

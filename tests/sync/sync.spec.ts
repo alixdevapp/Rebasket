@@ -29,6 +29,13 @@ test('deux téléphones partagent la même liste', async ({ browser, request }) 
   await alex.getByLabel('Ajouter un produit').press('Enter')
   await expect(titreAutre).toHaveText('20 à prendre')
 
+  // Le magasin de l'ajout rapide se partage aussi.
+  await alex.getByLabel('Ajouter un produit').fill('lait 2 L @Lidl')
+  await alex.getByLabel('Ajouter un produit').press('Enter')
+  await expect(autre.getByText('Lidl')).toBeVisible()
+  await autre.getByLabel('Lait dans le caddie').check({ force: true })
+  await expect(titreAlex).toHaveText('20 à prendre')
+
   // Sans réseau, la liste reste utilisable et se rattrape au retour.
   await autreContexte.setOffline(true)
   await autre.getByLabel('Pain dans le caddie').check({ force: true })

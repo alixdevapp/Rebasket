@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks'
+import { emojiFor } from './emoji'
 import { groupBySection, newWeekChanges, type ListState, type Product } from './model'
 import { Icon, Sheet, Stars } from './ui'
 
@@ -11,7 +12,8 @@ interface ViewProps {
 function Details({ product: p }: { product: Product }) {
   return (
     <span class="details">
-      <span class="name">{p.name}</span>
+      <span class="name"><span class="emoji" aria-hidden="true">{emojiFor(p)}</span>{p.name}</span>
+      {p.shop && <small class="shop">{p.shop}</small>}
       {p.brand && <small>{p.brand}</small>}
       <Stars value={p.rating} />
     </span>

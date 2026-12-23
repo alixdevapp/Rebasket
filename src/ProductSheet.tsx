@@ -1,11 +1,13 @@
 import { useState } from 'preact/hooks'
 import type { Product, Section } from './model'
+import { shopNames } from './quickAdd'
 import { Sheet } from './ui'
 
 export function ProductSheet(props: {
   product: Product
   isNew: boolean
   sections: Section[]
+  shops: string[]
   onClose: () => void
   onSave: (product: Product) => void
   onDelete: () => void
@@ -20,7 +22,7 @@ export function ProductSheet(props: {
 
   const save = (change: Partial<Product> = {}) => {
     if (!name) return
-    props.onSave({ ...draft, name, comment: draft.comment.trim(), qty: draft.qty.trim(), brand: draft.brand.trim(), ...change })
+    props.onSave({ ...draft, name, comment: draft.comment.trim(), qty: draft.qty.trim(), brand: draft.brand.trim(), shop: draft.shop.trim(), ...change })
     props.onClose()
   }
 
@@ -64,6 +66,11 @@ export function ProductSheet(props: {
             <input maxLength={30} placeholder="2, 500 g…" value={draft.qty} onInput={(e) => set({ qty: e.currentTarget.value })} />
           </label>
         </div>
+        <label>
+          Magasin
+          <input maxLength={40} list="magasins" placeholder="Peu importe" value={draft.shop} onInput={(e) => set({ shop: e.currentTarget.value })} />
+          <datalist id="magasins">{shopNames(props.shops).map((s) => <option key={s} value={s} />)}</datalist>
+        </label>
         <label>
           Rayon
           <select value={draft.sectionId} onChange={(e) => set({ sectionId: e.currentTarget.value })}>

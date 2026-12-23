@@ -1,4 +1,4 @@
-import { emptyState, type ListState, type Product, type Section } from './model'
+import { completeProduct, emptyState, type ListState, type Product, type Section } from './model'
 
 export interface Store {
   subscribe(onChange: (state: ListState) => void, onError: (message: string) => void): () => void
@@ -13,7 +13,9 @@ const CODE_KEY = 'courses.code'
 export function readLocal(): ListState {
   try {
     const raw = localStorage.getItem(DATA_KEY)
-    return raw ? { ...emptyState(), ...JSON.parse(raw) } : emptyState()
+    if (!raw) return emptyState()
+    const saved: ListState = { ...emptyState(), ...JSON.parse(raw) }
+    return { ...saved, products: saved.products.map(completeProduct) }
   } catch {
     return emptyState()
   }

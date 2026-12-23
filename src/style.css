@@ -75,6 +75,10 @@ input:not([type='checkbox']), select, textarea {
 .open img { width: 2.6rem; height: 2.6rem; object-fit: contain; border-radius: 0.4rem; background: #fff; }
 .details { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5rem; min-width: 0; overflow-wrap: anywhere; }
 .details q { flex-basis: 100%; color: var(--muted); font-size: 0.9rem; quotes: '«\a0' '\a0»'; }
+.emoji { display: inline-block; margin-right: 0.5rem; text-decoration: none; }
+.shop { padding: 0.05rem 0.55rem; border-radius: 1rem; background: var(--soft); color: var(--ink); }
+.shops { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.6rem 0.9rem; border-bottom: 1px solid var(--line); }
+.suggestions .shops button { width: auto; min-height: 2.75rem; border-radius: 2rem; background: var(--soft); }
 .done .name { text-decoration: line-through; color: var(--muted); }
 .check { flex: 1; min-width: 0; min-height: 3.4rem; padding: 0.55rem 0 0.55rem 0.9rem; display: flex; align-items: center; gap: 0.9rem; cursor: pointer; user-select: none; }
 .more { display: grid; place-items: center; width: 3.2rem; flex: none; color: var(--muted); }
