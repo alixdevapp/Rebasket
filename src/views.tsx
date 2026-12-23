@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks'
 import { emojiFor } from './emoji'
 import { groupBySection, groupByShop, newWeekChanges, type ListState, type Product } from './model'
+import type { Member } from './people'
 import { Icon, Sheet, Stars } from './ui'
 
 interface ViewProps {
@@ -20,6 +21,11 @@ function Details({ product: p, hideShop }: { product: Product; hideShop?: boolea
   )
 }
 
+function AddedBy({ member }: { member?: Member }) {
+  if (!member) return null
+  return <span class="added-by" role="img" aria-label={`Ajouté par ${member.name}`}>{member.avatar}</span>
+}
+
 type Grouping = 'rayon' | 'magasin'
 const GROUPING_KEY = 'courses.grouping'
 const GROUPINGS: { id: Grouping; label: string }[] = [
@@ -27,7 +33,7 @@ const GROUPINGS: { id: Grouping; label: string }[] = [
   { id: 'magasin', label: 'Par magasin' },
 ]
 
-export function ListView({ state, onSave, onOpen, onNewWeek }: ViewProps & { onNewWeek: () => void }) {
+export function ListView({ state, authors, onSave, onOpen, onNewWeek }: ViewProps & { authors: Member[]; onNewWeek: () => void }) {
   const [confirming, setConfirming] = useState(false)
   // Un choix par téléphone : chacun peut trier la liste commune à sa façon.
   const [grouping, setGrouping] = useState<Grouping>(() =>
@@ -39,6 +45,7 @@ export function ListView({ state, onSave, onOpen, onNewWeek }: ViewProps & { onN
     setGrouping(next)
   }
   const list = state.products.filter((p) => p.inList)
+  const avatars = new Map(authors.map((m) => [m.id, m]))
   const left = list.filter((p) => !p.checked).length
   const oneOffsDone = list.filter((p) => p.checked && !p.inBase).length
 
@@ -76,6 +83,7 @@ export function ListView({ state, onSave, onOpen, onNewWeek }: ViewProps & { onN
                   <span class="box"><Icon name="check" /></span>
                   <Details product={p} hideShop={byShop} />
                   {p.qty && <b>{p.qty}</b>}
+                  <AddedBy member={avatars.get(p.addedBy)} />
                 </label>
                 <button class="more" aria-label={`Modifier ${p.name}`} onClick={() => onOpen(p)}><Icon name="more" /></button>
               </li>

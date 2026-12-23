@@ -9,13 +9,15 @@ test('deux téléphones partagent la même liste', async ({ browser, request }) 
 
   await alex.goto('/')
   await alex.getByRole('button', { name: 'Partir de 20 produits courants' }).click()
-  await alex.getByRole('button', { name: 'Partage' }).click()
+  await alex.getByRole('button', { name: 'Partage', exact: true }).click()
   await alex.getByRole('button', { name: 'Créer la liste partagée' }).click()
+  await alex.getByRole('dialog', { name: 'Qui es-tu ?' }).getByRole('button', { name: 'Fermer' }).click()
   const code = (await alex.locator('.code').innerText()).replaceAll('-', '')
   expect(code).toMatch(/^[a-z0-9]{20}$/)
 
   await autre.goto(`/#rejoindre=${code}`)
   await autre.getByRole('button', { name: 'Rejoindre la liste' }).click()
+  await autre.getByRole('dialog', { name: 'Qui es-tu ?' }).getByRole('button', { name: 'Fermer' }).click()
   const titreAutre = autre.getByRole('heading', { level: 1 })
   await expect(titreAutre).toHaveText('20 à prendre')
 
@@ -56,6 +58,67 @@ test('deux téléphones partagent la même liste', async ({ browser, request }) 
   const headers = { Authorization: `Bearer ${(await signUp.json()).idToken}` }
   expect((await request.get(`${DOCS}/lists/${code}`, { headers })).status()).toBe(200)
   expect((await request.get(`${DOCS}/lists`, { headers })).status()).toBe(403)
+})
+
+test('chacun crée son profil et voit l’autre', async ({ browser, request }) => {
+  const open = async () => (await browser.newContext()).newPage()
+  const alex = await open()
+  const autre = await open()
+  const profil = async (page: typeof alex, name: string, avatar: string) => {
+    const sheet = page.getByRole('dialog', { name: 'Qui es-tu ?' })
+    await sheet.getByLabel('Prénom').fill(name)
+    await sheet.getByRole('button', { name: `Avatar ${avatar}` }).click()
+    await sheet.getByRole('button', { name: 'Enregistrer' }).click()
+  }
+
+  await alex.goto('/')
+  await alex.getByRole('button', { name: 'Partage', exact: true }).click()
+  await alex.getByRole('button', { name: 'Créer la liste partagée' }).click()
+  await profil(alex, 'Alex', '🥑')
+  const code = (await alex.locator('.code').innerText()).replaceAll('-', '')
+
+  await autre.goto(`/#rejoindre=${code}`)
+  await autre.getByRole('button', { name: 'Rejoindre la liste' }).click()
+  await profil(autre, 'Camille', '🍓')
+  await autre.getByRole('button', { name: 'Partage', exact: true }).click()
+
+  await expect(alex.locator('.people li')).toHaveText([/Alex \(toi\)/, /Camille.*Aujourd’hui/])
+  await expect(autre.locator('.people li')).toHaveText([/Camille \(toi\)/, /Alex.*Aujourd’hui/])
+
+  // Chacun voit qui a ajouté un produit.
+  await autre.getByRole('button', { name: 'Liste', exact: true }).click()
+  await autre.getByLabel('Ajouter un produit').fill('3 Mangue')
+  await autre.getByLabel('Ajouter un produit').press('Enter')
+  await alex.getByRole('button', { name: 'Liste', exact: true }).click()
+  const mangue = alex.getByRole('listitem').filter({ hasText: 'Mangue' })
+  await expect(mangue.getByRole('img', { name: 'Ajouté par Camille' })).toHaveText('🍓')
+  await alex.getByRole('checkbox', { name: 'Mangue dans le caddie' }).check({ force: true })
+  await expect(mangue.getByRole('img', { name: 'Ajouté par Camille' })).toBeVisible()
+  if (process.env.SHOTS) await alex.screenshot({ path: `${process.env.SHOTS}/liste.png` })
+  await alex.getByRole('button', { name: 'Partage', exact: true }).click()
+  if (process.env.SHOTS) await alex.screenshot({ path: `${process.env.SHOTS}/partage.png` })
+
+  // Le profil n'est pas redemandé, et se modifie.
+  await autre.reload()
+  await autre.getByRole('button', { name: 'Partage', exact: true }).click()
+  await expect(autre.getByRole('dialog')).toHaveCount(0)
+  await autre.getByRole('button', { name: 'Modifier' }).click()
+  await autre.getByLabel('Prénom').fill('Cam')
+  await autre.getByRole('button', { name: 'Enregistrer' }).click()
+  await expect(alex.locator('.people li').nth(1)).toContainText('Cam')
+
+  // Personne ne peut écrire la fiche d'un autre.
+  const signUp = await request.post('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo', { data: { returnSecureToken: true } })
+  const forged = await request.patch(`${DOCS}/lists/${code}/members/quelquun`, {
+    headers: { Authorization: `Bearer ${(await signUp.json()).idToken}` },
+    data: { fields: { id: { stringValue: 'quelquun' }, name: { stringValue: 'X' }, avatar: { stringValue: 'X' }, seen: { integerValue: 1 } } },
+  })
+  expect(forged.status()).toBe(403)
+
+  // Quitter la liste retire sa fiche.
+  await autre.getByRole('button', { name: 'Quitter la liste partagée' }).click()
+  await autre.getByRole('button', { name: 'Quitter sur ce téléphone seulement' }).click()
+  await expect(alex.locator('.people li')).toHaveCount(1)
 })
 
 test('un code inconnu est refusé', async ({ page }) => {

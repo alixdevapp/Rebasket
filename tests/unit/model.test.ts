@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { canonicalBarcode, isValidBarcode } from '../../src/barcode'
-import { groupByShop, groupBySection, guessSection, newProduct, newWeekChanges, randomId, search } from '../../src/model'
+import { groupByShop, groupBySection, guessSection, newProduct, newWeekChanges, randomId, search, signAdditions } from '../../src/model'
+import { lastSeen } from '../../src/people'
 import { parseCode } from '../../src/store'
 import { isNewer, updateFrom } from '../../src/updates'
 
@@ -94,5 +95,28 @@ describe('mises à jour', () => {
       'https://cramy25.github.io/Rebasket/telechargement/Rebasket-1.2.0.apk',
     )
     expect(updateFrom(latest('1.1.0'), '1.1.0')).toBeNull()
+  })
+})
+
+it('dit quand une personne est venue', () => {
+  const now = new Date(2026, 11, 23, 9).getTime()
+  expect(lastSeen(new Date(2026, 11, 23, 1).getTime(), now)).toBe('Aujourd’hui')
+  expect(lastSeen(new Date(2026, 11, 22, 23).getTime(), now)).toBe('Hier')
+  expect(lastSeen(new Date(2026, 11, 20, 12).getTime(), now)).toBe('Il y a 3 jours')
+  expect(lastSeen(new Date(2026, 11, 1).getTime(), now)).toBe('Le 1 décembre')
+})
+
+describe('qui a ajouté quoi', () => {
+  const inList = newProduct({ name: 'Lait', inList: true, addedBy: 'alex' })
+  const outside = newProduct({ name: 'Mangue' })
+
+  it('signe ce qui entre dans la liste, pas ce qui y est déjà', () => {
+    const added = signAdditions([{ ...inList, checked: true }, { ...outside, inList: true }], [inList, outside], 'camille')
+    expect(added.map((p) => p.addedBy)).toEqual(['alex', 'camille'])
+  })
+  it('oublie qui l’a ajouté quand la base revient, sauf pour ce qui n’a pas été trouvé', () => {
+    const taken = newProduct({ name: 'Pain', inBase: true, inList: true, checked: true, addedBy: 'alex' })
+    const missed = newProduct({ name: 'Riz', inList: true, addedBy: 'alex' })
+    expect(newWeekChanges([taken, missed]).map((p) => [p.name, p.addedBy])).toEqual([['Pain', '']])
   })
 })

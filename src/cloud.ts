@@ -17,6 +17,7 @@ import {
 } from 'firebase/firestore'
 import { firebaseConfig, useEmulators } from './firebase-config'
 import { completeProduct, DEFAULT_SECTIONS, randomId, type ListState, type Product, type Section } from './model'
+import type { Member, People } from './people'
 import type { Store } from './store'
 
 const app = initializeApp(firebaseConfig!)
@@ -67,11 +68,46 @@ async function writeProducts(code: string, products: Product[]) {
   await Promise.all(commits)
 }
 
+function peopleOf(code: string): People {
+  const members = collection(db, 'lists', code, 'members')
+  // Les profils sont un plus : s'ils échouent, la liste elle-même continue de marcher sans message.
+  const ignore = (error: Error) => console.warn('Profils indisponibles', error)
+  return {
+    myId: () => auth.currentUser?.uid ?? null,
+    subscribe(onChange) {
+      let stop = () => {}
+      let stopped = false
+      signIn().then(() => {
+        if (stopped) return
+        stop = onSnapshot(members, (snap) => onChange(snap.docs.map((d) => d.data() as Member)), (error) => {
+          ignore(error)
+          if (error.code === 'permission-denied') onChange(null)
+        })
+      }, ignore)
+      return () => {
+        stopped = true
+        stop()
+      }
+    },
+    join(profile) {
+      signIn().then(() => {
+        const id = auth.currentUser!.uid
+        const member: Member = { id, name: profile.name, avatar: profile.avatar, seen: Date.now() }
+        return setDoc(doc(members, id), member)
+      }).catch(ignore)
+    },
+    remove: (id) => void deleteDoc(doc(members, id)).catch(ignore),
+  }
+}
+
 export class CloudStore implements Store {
+  readonly people: People
   private onError: (message: string) => void = () => {}
   private known = new Map<string, Product>()
 
-  constructor(private code: string) {}
+  constructor(private code: string) {
+    this.people = peopleOf(code)
+  }
 
   subscribe(onChange: (state: ListState) => void, onError: (message: string) => void) {
     this.onError = onError

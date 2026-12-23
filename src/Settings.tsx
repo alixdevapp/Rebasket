@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact'
 import { useState } from 'preact/hooks'
 import { JoinConfirm } from './App'
 import { firebaseConfig } from './firebase-config'
@@ -12,12 +13,14 @@ export function Settings(props: {
   state: ListState
   code: string | null
   onLink: (code: string | null) => void
+  people: ComponentChildren
   onUpdate: (update: Update) => void
   onSections: (sections: Section[]) => void
 }) {
   return (
     <>
       <header class="title"><h1>Partage et rayons</h1></header>
+      {props.people}
       <Sharing {...props} />
       <Sections sections={props.state.sections} products={props.state.products} onChange={props.onSections} />
       {isNative && <VersionCard onFound={props.onUpdate} />}

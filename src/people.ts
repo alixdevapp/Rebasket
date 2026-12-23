@@ -1,0 +1,49 @@
+export interface Profile {
+  name: string
+  avatar: string
+}
+
+export interface Member extends Profile {
+  id: string
+  /** Dernière ouverture de l'app, en millisecondes. */
+  seen: number
+}
+
+/** Les personnes d'une liste partagée. */
+export interface People {
+  myId(): string | null
+  /** `null` : les règles Firebase ne permettent pas encore de lire les profils. */
+  subscribe(onChange: (members: Member[] | null) => void): () => void
+  /** Crée ou met à jour ma fiche, et note que je viens d'ouvrir l'app. */
+  join(profile: Profile): void
+  remove(id: string): void
+}
+
+export const AVATARS = ['🍓', '🥑', '🍋', '🥕', '🍇', '🍉', '🥐', '🧀', '🍄', '🌶️', '🍪', '🐙']
+
+const PROFILE_KEY = 'courses.profile'
+const ASKED_KEY = 'courses.profile.asked'
+
+export function readProfile(): Profile | null {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) ?? 'null')
+    return saved?.name && saved?.avatar ? saved : null
+  } catch {
+    return null
+  }
+}
+
+export const writeProfile = (profile: Profile) => localStorage.setItem(PROFILE_KEY, JSON.stringify(profile))
+
+/** Le profil n'est demandé qu'une fois. Ensuite, il se crée depuis l'onglet Partage. */
+export const profileAsked = () => localStorage.getItem(ASKED_KEY) !== null
+export const markProfileAsked = () => localStorage.setItem(ASKED_KEY, '1')
+
+export function lastSeen(seen: number, now = Date.now()): string {
+  const day = (time: number) => new Date(time).setHours(0, 0, 0, 0)
+  const days = Math.round((day(now) - day(seen)) / 86_400_000)
+  if (days <= 0) return 'Aujourd’hui'
+  if (days === 1) return 'Hier'
+  if (days < 7) return `Il y a ${days} jours`
+  return `Le ${new Date(seen).toLocaleDateString('fr', { day: 'numeric', month: 'long' })}`
+}

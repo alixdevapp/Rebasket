@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks'
 import type { Product, Section } from './model'
+import type { Member } from './people'
 import { shopNames } from './quickAdd'
 import { Sheet } from './ui'
 
@@ -8,6 +9,7 @@ export function ProductSheet(props: {
   isNew: boolean
   sections: Section[]
   shops: string[]
+  author?: Member
   onClose: () => void
   onSave: (product: Product) => void
   onDelete: () => void
@@ -29,6 +31,7 @@ export function ProductSheet(props: {
   return (
     <Sheet title={isNew ? 'Nouveau produit' : product.name} onClose={props.onClose}>
       <form onSubmit={(e) => { e.preventDefault(); save(isNew ? { inList: true } : {}) }}>
+        {props.author && <p class="hint">{props.author.avatar} Ajouté à la liste par {props.author.name}</p>}
         {draft.image && <img class="photo" src={draft.image} alt="" />}
         {isNew && draft.barcode && !product.name && (
           <p>Ce code-barres ({draft.barcode}) est inconnu. Donne un nom au produit et l’app le reconnaîtra la prochaine fois.</p>

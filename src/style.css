@@ -143,6 +143,19 @@ nav [aria-current] { color: var(--ink); font-weight: 700; }
 .card input { background: var(--ground); }
 .card .add-row { display: flex; }
 .code { font: 600 1.05rem/1.4 ui-monospace, monospace; background: var(--ground); padding: 0.7rem; border-radius: 0.6rem; text-align: center; user-select: all; }
+/* Profils */
+.avatar { display: grid; place-items: center; flex: none; width: 2.9rem; height: 2.9rem; padding: 0; border-radius: 50%; background: var(--soft); font-size: 1.5rem; }
+/* Discret : le nom et la quantité passent avant. */
+.added-by { flex: none; margin-left: auto; font-size: 1.05rem; line-height: 1; opacity: 0.85; }
+.check b + .added-by { margin-left: 0; }
+.avatars { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(3rem, 1fr)); gap: 0.6rem; }
+.avatars legend { font-weight: 600; font-size: 0.92rem; padding: 0 0 0.4rem; }
+.avatars [aria-pressed='true'] { outline: 3px solid var(--accent); outline-offset: 2px; }
+.people { display: grid; gap: 0.8rem; }
+.people li { display: flex; align-items: center; gap: 0.8rem; min-height: 2.9rem; }
+.who { flex: 1; min-width: 0; display: grid; overflow-wrap: anywhere; }
+.who b { font-weight: 600; }
+.chip { min-height: 2.75rem; padding: 0 1rem; border-radius: 2rem; background: var(--soft); font-weight: 600; }
 .notes { white-space: pre-line; }
 .sections { display: grid; gap: 0.5rem; }
 .sections li { display: flex; align-items: center; }

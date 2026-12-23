@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'preact/hooks'
 import { firebaseConfig } from './firebase-config'
-import { newProduct, starterProducts, type ListState, type Product } from './model'
+import { newProduct, signAdditions, starterProducts, type ListState, type Product } from './model'
 import { LocalStore, parseCode, readCode, writeCode, type Store } from './store'
 import { AddBar } from './AddBar'
+import { markProfileAsked, profileAsked, readProfile, writeProfile, type Member, type Profile } from './people'
+import { PeopleCard, ProfileSheet } from './Profiles'
 import type { QuickAdd } from './quickAdd'
 import { BaseView, ListView, ProductsView } from './views'
 import { ProductSheet } from './ProductSheet'
@@ -35,6 +37,10 @@ export function App() {
   const [editing, setEditing] = useState<{ product: Product; isNew: boolean } | null>(null)
   const [scanning, setScanning] = useState(false)
   const [invitation, setInvitation] = useState(invitationFromUrl)
+  const [profile, setProfile] = useState(readProfile)
+  const [members, setMembers] = useState<Member[] | null>([])
+  const [editingProfile, setEditingProfile] = useState(false)
+  const [slow, setSlow] = useState(false)
   const [update, setUpdate] = useState<Update | null>(null)
 
   useEffect(() => {
@@ -68,13 +74,48 @@ export function App() {
     }
   }, [code])
 
+  // Quitter le partage n'est proposé que si l'ouverture traîne, pour ne pas le toucher par erreur au démarrage.
+  const opening = !state
+  useEffect(() => {
+    setSlow(false)
+    if (!opening) return
+    const timer = setTimeout(() => setSlow(true), 8000)
+    return () => clearTimeout(timer)
+  }, [opening, code])
+
+  useEffect(() => {
+    setMembers([])
+    return store?.people?.subscribe(setMembers)
+  }, [store])
+
+  useEffect(() => {
+    if (profile) store?.people?.join(profile)
+  }, [store, profile])
+
+  // Une seule question, au premier démarrage avec une liste partagée.
+  useEffect(() => {
+    if (code && state && !profile && !profileAsked()) setEditingProfile(true)
+  }, [code, state, profile])
+
   useEffect(() => {
     if (!message) return
     const timer = setTimeout(() => setMessage(''), 6000)
     return () => clearTimeout(timer)
   }, [message])
 
+  const closeProfile = () => {
+    markProfileAsked()
+    setEditingProfile(false)
+  }
+  const saveProfile = (next: Profile) => {
+    writeProfile(next)
+    setProfile(next)
+    closeProfile()
+  }
+
   const link = (next: string | null) => {
+    const myId = store?.people?.myId()
+    if (!next && myId) store?.people?.remove(myId)
     writeCode(next)
     setCode(next)
   }
@@ -95,12 +136,15 @@ export function App() {
     return (
       <main class="loading">
         <p>{message || 'Ouverture de la liste…'}</p>
-        {code && <button class="quiet" onClick={() => link(null)}>Utiliser ce téléphone sans partage</button>}
+        {code && (message || slow) && <button class="quiet" onClick={() => link(null)}>Utiliser ce téléphone sans partage</button>}
       </main>
     )
   }
 
   const { products, sections } = state
+  const save = (changed: Product[]) => store.save(signAdditions(changed, products, store.people?.myId() ?? ''))
+  // Seul sur la liste, savoir qui a ajouté un produit n'apprend rien.
+  const authors = members && members.length > 1 ? members : []
   const showTab = (id: Tab) => {
     setTab(id)
     scrollTo(0, 0)
@@ -108,16 +152,16 @@ export function App() {
   const addNew = (item: QuickAdd) => {
     const { name } = item
     const product = newProduct({ ...item, inList: tab !== 'produits', inBase: tab === 'base' })
-    store.save([product])
+    save([product])
     setMessage(tab === 'base' ? `${name} ajouté à la base et à la liste` : `${name} ajouté`)
   }
   const addExisting = (existing: Product, { qty, shop }: QuickAdd) => {
     const p = { ...existing, qty: qty || existing.qty, shop: shop || existing.shop }
     if (tab === 'produits') {
-      if (qty || shop) store.save([p])
+      if (qty || shop) save([p])
       return setEditing({ product: p, isNew: false })
     }
-    store.save([{ ...p, inList: true, checked: false, inBase: p.inBase || tab === 'base' }])
+    save([{ ...p, inList: true, checked: false, inBase: p.inBase || tab === 'base' }])
     setMessage(`${p.name} ajouté`)
   }
 
@@ -143,10 +187,10 @@ export function App() {
         ) : (
           <>
             {tab === 'liste' && (
-              <ListView state={state} onSave={(p) => store.save(p)} onNewWeek={() => setMessage('La base est de retour.')} onOpen={(product) => setEditing({ product, isNew: false })} />
+              <ListView state={state} authors={authors} onSave={(p) => store.save(p)} onNewWeek={() => setMessage('La base est de retour.')} onOpen={(product) => setEditing({ product, isNew: false })} />
             )}
             {tab === 'base' && (
-              <BaseView state={state} onSave={(p) => store.save(p)} onOpen={(product) => setEditing({ product, isNew: false })} />
+              <BaseView state={state} onSave={save} onOpen={(product) => setEditing({ product, isNew: false })} />
             )}
             {tab === 'produits' && (
               <ProductsView state={state} onOpen={(product) => setEditing({ product, isNew: false })} />
@@ -154,7 +198,18 @@ export function App() {
           </>
         )}
         {tab === 'reglages' && (
-          <Settings state={state} code={code} onLink={link} onUpdate={setUpdate} onSections={(next) => store.setSections(next)} />
+          <Settings
+            people={
+              <PeopleCard
+                profile={profile}
+                shared={!!store.people}
+                myId={store.people?.myId() ?? null}
+                members={members}
+                onEdit={() => setEditingProfile(true)}
+                onRemove={(id) => store.people?.remove(id)}
+              />
+            }
+            state={state} code={code} onLink={link} onUpdate={setUpdate} onSections={(next) => store.setSections(next)} />
         )}
       </main>
 
@@ -186,14 +241,16 @@ export function App() {
           isNew={open.isNew}
           sections={sections}
           shops={products.map((p) => p.shop)}
+          author={authors.find((m) => open.product.inList && m.id === open.product.addedBy)}
           onClose={() => setEditing(null)}
-          onSave={(product) => store.save([product])}
+          onSave={(product) => save([product])}
           onDelete={() => {
             store.remove(open.product.id)
             setEditing(null)
           }}
         />
       )}
+      {editingProfile && !update && !invitation && <ProfileSheet profile={profile} onSave={saveProfile} onClose={closeProfile} />}
       {update && <UpdateSheet update={update} onClose={() => setUpdate(null)} />}
       {invitation && invitation !== code && (
         <Sheet title="Rejoindre la liste partagée" onClose={closeInvitation}>

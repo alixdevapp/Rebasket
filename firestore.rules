@@ -12,6 +12,22 @@ service cloud.firestore {
         && request.resource.data.sections is list
         && request.resource.data.sections.size() <= 100;
 
+      // Chacun n'écrit que sa propre fiche. Toute la maison peut retirer une ancienne fiche.
+      match /members/{member} {
+        allow read, delete: if request.auth != null;
+        allow create, update: if request.auth != null
+          && request.auth.uid == member
+          && exists(/databases/$(database)/documents/lists/$(code))
+          && request.resource.data.size() <= 10
+          && request.resource.data.id == member
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 40
+          && request.resource.data.avatar is string
+          && request.resource.data.avatar.size() <= 16
+          && request.resource.data.seen is number;
+      }
+
       match /products/{product} {
         allow read, delete: if request.auth != null;
         allow create, update: if request.auth != null

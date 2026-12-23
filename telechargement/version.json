@@ -1,5 +1,5 @@
 {
-  "version": "1.3.1",
-  "apk": "Rebasket-1.3.1.apk",
-  "notes": "• Trie la liste par rayon ou par magasin. Chaque téléphone garde son propre choix.\n• Rebasket cherche une mise à jour à chaque démarrage."
+  "version": "1.4.0",
+  "apk": "Rebasket-1.4.0.apk",
+  "notes": "• Chacun crée son profil, avec un prénom et un avatar.\n• L’onglet Partage montre qui utilise la liste.\n• L’avatar de la personne qui a ajouté un produit s’affiche sur sa ligne."
 }

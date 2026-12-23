@@ -1,10 +1,13 @@
 import { completeProduct, emptyState, type ListState, type Product, type Section } from './model'
+import type { People } from './people'
 
 export interface Store {
   subscribe(onChange: (state: ListState) => void, onError: (message: string) => void): () => void
   save(products: Product[]): void
   remove(id: string): void
   setSections(sections: Section[]): void
+  /** Absent quand la liste n'est pas partagée. */
+  people?: People
 }
 
 const DATA_KEY = 'courses.data'

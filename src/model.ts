@@ -22,6 +22,8 @@ export interface Product {
   comment: string
   /** Où on l'achète. Vide si peu importe. */
   shop: string
+  /** Qui l'a mis dans la liste en cours. Vide s'il vient de la base ou si la liste n'est pas partagée. */
+  addedBy: string
 }
 
 export interface ListState {
@@ -94,12 +96,13 @@ export function newProduct(fields: Partial<Product> & { name: string }): Product
     rating: 0,
     comment: '',
     shop: '',
+    addedBy: '',
     ...fields,
   }
 }
 
-/** Les produits enregistrés avant l'arrivée du magasin n'ont pas ce champ. */
-export const completeProduct = (saved: Product): Product => ({ ...saved, shop: saved.shop ?? '' })
+/** Les produits enregistrés par une ancienne version n'ont pas tous les champs. */
+export const completeProduct = (saved: Product): Product => ({ ...saved, shop: saved.shop ?? '', addedBy: saved.addedBy ?? '' })
 
 export function emptyState(): ListState {
   return { sections: DEFAULT_SECTIONS, products: [] }
@@ -187,8 +190,17 @@ export function groupByShop(products: Product[], sections: Section[]): { section
  */
 export function newWeekChanges(products: Product[]): Product[] {
   return products
-    .map((p) => ({ ...p, inList: p.inBase || (p.inList && !p.checked), checked: false }))
+    .map((p) => {
+      const missed = p.inList && !p.checked
+      return { ...p, inList: p.inBase || missed, checked: false, addedBy: missed ? p.addedBy : '' }
+    })
     .filter((next, i) => next.inList !== products[i].inList || next.checked !== products[i].checked)
+}
+
+/** Note qui met un produit dans la liste. Le modifier ou le cocher ensuite n'y change rien. */
+export function signAdditions(changed: Product[], before: Product[], me: string): Product[] {
+  const wasInList = new Set(before.filter((p) => p.inList).map((p) => p.id))
+  return changed.map((p) => (p.inList && !wasInList.has(p.id) ? { ...p, addedBy: me } : p))
 }
 
 export function search(products: Product[], query: string): Product[] {
