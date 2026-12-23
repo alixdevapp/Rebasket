@@ -1,0 +1,26 @@
+name: Publier la release
+
+# Se lance à la main : Actions > Publier la release > Run workflow.
+# Reprend l'APK déjà signé du dossier telechargement : la clé de signature ne passe jamais par GitHub.
+on: workflow_dispatch
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Créer la release avec son APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(jq -r .version telechargement/version.json)
+          apk=telechargement/$(jq -r .apk telechargement/version.json)
+          jq -r .notes telechargement/version.json > notes.txt
+          if gh release view "v$version" > /dev/null 2>&1; then
+            echo "::notice::La release v$version existe déjà."
+            exit 0
+          fi
+          gh release create "v$version" "$apk" --target "$GITHUB_SHA" --title "Rebasket $version" --notes-file notes.txt
