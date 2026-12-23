@@ -1,6 +1,7 @@
 name: Publier la release
 
 # Se lance à la main : Actions > Publier la release > Run workflow.
+# Si la release existe déjà, seul son texte est mis à jour.
 # Reprend l'APK déjà signé du dossier telechargement : la clé de signature ne passe jamais par GitHub.
 on: workflow_dispatch
 
@@ -18,9 +19,10 @@ jobs:
         run: |
           version=$(jq -r .version telechargement/version.json)
           apk=telechargement/$(jq -r .apk telechargement/version.json)
-          jq -r .notes telechargement/version.json > notes.txt
+          # GitHub prend « @mot » pour un compte et l'affiche comme contributeur : un espace invisible l'évite.
+          jq -r '.notes | gsub("@"; "@\u200b")' telechargement/version.json > notes.txt
           if gh release view "v$version" > /dev/null 2>&1; then
-            echo "::notice::La release v$version existe déjà."
+            gh release edit "v$version" --title "Rebasket $version" --notes-file notes.txt
             exit 0
           fi
           gh release create "v$version" "$apk" --target "$GITHUB_SHA" --title "Rebasket $version" --notes-file notes.txt

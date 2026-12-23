@@ -1,5 +1,5 @@
 {
   "version": "1.2.0",
   "apk": "Rebasket-1.2.0.apk",
-  "notes": "• Ajout rapide : écris « 2 L lait @Lidl » et Rebasket remplit la quantité, le magasin et l'icône.\n• Chaque produit a maintenant une icône."
+  "notes": "• Ajout rapide : écris le produit, la quantité et le magasin sur une seule ligne, et Rebasket range tout à sa place.\n• Chaque produit a maintenant une icône."
 }
