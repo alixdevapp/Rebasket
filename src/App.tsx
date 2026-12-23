@@ -39,9 +39,9 @@ export function App() {
 
   useEffect(() => {
     if (!isNative) return
-    const check = () => findUpdateQuietly().then((found) => found && setUpdate(found))
-    check()
-    return onResume(check)
+    const check = (when: 'start' | 'resume') => findUpdateQuietly(when).then((found) => found && setUpdate(found))
+    check('start')
+    return onResume(() => check('resume'))
   }, [])
 
   useEffect(() => {

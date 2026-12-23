@@ -47,7 +47,7 @@ cd android && REBASKET_KEYSTORE_PROPERTIES=/chemin/keystore.properties ./gradlew
 
 ### Publier une nouvelle version
 
-À l'ouverture, l'APK lit `telechargement/version.json` sur le site et propose la version plus récente. Pour en publier une :
+À chaque démarrage, l'APK lit `telechargement/version.json` sur le site et propose la version plus récente. Pour en publier une :
 
 1. Augmenter `version` dans `package.json`, puis fabriquer l'APK.
 2. Remplacer l'APK du dossier `telechargement`, et mettre à jour `version.json` : numéro, nom du fichier, et nouveautés à afficher.

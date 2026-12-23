@@ -40,7 +40,6 @@ test('l’APK propose une version plus récente et l’installe', async ({ page 
 test('« Plus tard » ne redemande pas, mais la recherche reste possible', async ({ page }) => {
   await openAsApk(page, '1.2.0')
   await page.getByRole('button', { name: 'Plus tard' }).click()
-  await page.evaluate(() => localStorage.removeItem('courses.update.checked'))
   await page.reload()
   await page.getByRole('button', { name: 'Partage' }).click()
   await expect(page.getByRole('heading', { name: 'Version 1.1.0' })).toBeVisible()
@@ -55,4 +54,20 @@ test('à jour : rien ne s’affiche', async ({ page }) => {
   await page.getByRole('button', { name: 'Chercher une mise à jour' }).click()
   await expect(page.getByText('Tu as la dernière version.')).toBeVisible()
   await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
+test('chaque démarrage cherche une mise à jour, même juste après une recherche', async ({ page }) => {
+  await openAsApk(page, '1.1.0')
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('courses.update.checked'))).not.toBeNull()
+  await openAsApk(page, '1.2.0')
+  await expect(page.getByRole('dialog', { name: 'Rebasket 1.2.0 est disponible' })).toBeVisible()
+})
+
+test('« Plus tard » repropose la version le lendemain', async ({ page }) => {
+  await page.clock.install()
+  await openAsApk(page, '1.2.0')
+  await page.getByRole('button', { name: 'Plus tard' }).click()
+  await page.clock.fastForward('25:00:00')
+  await page.reload()
+  await expect(page.getByRole('dialog', { name: 'Rebasket 1.2.0 est disponible' })).toBeVisible()
 })

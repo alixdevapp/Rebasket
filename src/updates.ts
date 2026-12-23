@@ -3,7 +3,8 @@ import { registerPlugin, type PluginListenerHandle } from '@capacitor/core'
 
 /** Le dossier `telechargement` du dépôt, publié avec le site par GitHub Pages. */
 const DOWNLOADS = 'https://cramy25.github.io/Rebasket/telechargement/'
-const CHECK_EVERY = 6 * 60 * 60 * 1000
+const RESUME_EVERY = 10 * 60 * 1000
+const LATER_FOR = 24 * 60 * 60 * 1000
 const CHECKED_KEY = 'courses.update.checked'
 const LATER_KEY = 'courses.update.later'
 
@@ -53,15 +54,28 @@ export async function findUpdate(): Promise<Update | null> {
   return update
 }
 
-/** À l'ouverture : pas plus d'une recherche toutes les six heures, et rien de visible sans réseau. */
-export async function findUpdateQuietly(): Promise<Update | null> {
-  if (Date.now() - Number(localStorage.getItem(CHECKED_KEY)) < CHECK_EVERY) return null
+/**
+ * Recherche automatique : toujours au démarrage, et au plus toutes les dix minutes quand l'app revient
+ * au premier plan. Sans réseau, rien ne s'affiche.
+ */
+export async function findUpdateQuietly(when: 'start' | 'resume'): Promise<Update | null> {
+  if (when === 'resume' && Date.now() - Number(localStorage.getItem(CHECKED_KEY)) < RESUME_EVERY) return null
   const update = await findUpdate().catch(() => null)
-  return update && localStorage.getItem(LATER_KEY) !== update.version ? update : null
+  return update && !isPostponed(update) ? update : null
 }
 
-/** « Plus tard » : cette version n'est plus proposée à l'ouverture, seulement dans l'onglet Partage. */
-export const postpone = (update: Update) => localStorage.setItem(LATER_KEY, update.version)
+/** « Plus tard » : cette version est proposée de nouveau le lendemain. */
+export const postpone = (update: Update) =>
+  localStorage.setItem(LATER_KEY, JSON.stringify({ version: update.version, until: Date.now() + LATER_FOR }))
+
+function isPostponed(update: Update): boolean {
+  try {
+    const later = JSON.parse(localStorage.getItem(LATER_KEY) ?? 'null')
+    return later?.version === update.version && Date.now() < later.until
+  } catch {
+    return false // Écrit par une version d'avant la 1.3.1.
+  }
+}
 
 export async function installUpdate(update: Update, onPercent: (percent: number) => void): Promise<void> {
   const listener = await Updater.addListener('progress', ({ percent }) => onPercent(percent))
