@@ -1,9 +1,9 @@
 {
-  "version": "1.9.0",
-  "apk": "Rebasket-1.9.0.apk",
-  "notes": "Rebasket en français, anglais ou polonais : choisis ta langue dans l'onglet Partage.\nSur une liste commune, chacun voit l'app et les rayons dans sa langue.",
+  "version": "1.10.0",
+  "apk": "Rebasket-1.10.0.apk",
+  "notes": "Colle une recette : chaque ligne devient un produit, avec sa quantité.\nÀ deux en magasin : dans le mode magasin, « Je m'en occupe » réserve un produit ou tout un rayon, pour ne rien prendre en double.",
   "translations": {
-    "en": "Rebasket in French, English or Polish: choose your language in the Sharing tab.\nOn a shared list, everyone sees the app and the aisles in their own language.",
-    "pl": "Rebasket po francusku, angielsku lub polsku: wybierz język w zakładce Udostępnij.\nNa wspólnej liście każdy widzi aplikację i działy w swoim języku."
+    "en": "Paste a recipe: each line becomes a product with its quantity.\nShopping together: in store mode, “I’ll get it” reserves a product or a whole aisle so you don’t buy it twice.",
+    "pl": "Wklej przepis: każdy wiersz staje się produktem z ilością.\nZakupy we dwoje: w trybie sklepowym „Ja to wezmę” rezerwuje produkt lub cały dział, żeby nic nie kupić dwa razy."
   }
 }

@@ -170,6 +170,17 @@ export const fr = {
   chooseShop: 'Choisis ou tape un nom',
   showShops: 'Voir les magasins',
 
+  someone: 'Quelqu’un',
+  iTakeIt: 'Je m’en occupe',
+  takesIt: (who: string) => `${who} s’en occupe`,
+  claim: (name: string) => `Je m’occupe de : ${name}`,
+  pasteTitle: 'Coller une recette ou une liste',
+  pasteText: 'Un produit par ligne',
+  pasteExample: '200 g de farine\n3 œufs\n1 l de lait',
+  pasteHint: 'Décoche ce que tu as déjà à la maison.',
+  pasteAdd: (n: number) => (n ? `Ajouter ${n} produit${s(n)}` : 'Ajouter à la liste'),
+  pasted: (n: number) => `${n} produit${s(n)} dans la liste`,
+
   scanTitle: 'Scanner un produit',
   searchingProduct: (code: string) => `Recherche du produit ${code}…`,
   cameraDenied: 'L’app n’a pas accès à l’appareil photo. Autorise-le dans les réglages du site, ou tape le numéro.',

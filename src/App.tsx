@@ -10,6 +10,8 @@ import { language, tr } from './i18n'
 import { LocalStore, parseCode, readLocal, writeLocal, type Store } from './store'
 import { AddBar } from './AddBar'
 import { markProfileAsked, profileAsked, readProfile, writeProfile, type Member, type Profile } from './people'
+import { PasteSheet } from './PasteSheet'
+import { addIngredients } from './ingredients'
 import { PeopleCard, ProfileSheet } from './Profiles'
 import type { QuickAdd } from './quickAdd'
 import { BaseView, ListView, ProductsView } from './views'
@@ -48,6 +50,7 @@ export function App() {
   const [undo, setUndo] = useState<{ message: string; run: () => void } | null>(null)
   const [tab, setTab] = useState<Tab>('liste')
   const [editing, setEditing] = useState<{ product: Product; isNew: boolean } | null>(null)
+  const [pasting, setPasting] = useState<string | null>(null)
   const [scanning, setScanning] = useState(false)
   const [invitation, setInvitation] = useState(invitationFromUrl)
   const [profile, setProfile] = useState(readProfile)
@@ -242,6 +245,8 @@ export function App() {
   const save = (changed: Product[]) => store.save(signAdditions(changed, products, store.people?.myId() ?? ''))
   // Seul sur la liste, savoir qui a ajouté un produit n'apprend rien.
   const authors = members && members.length > 1 ? members : []
+  const myId = store.people?.myId()
+  const team = myId && (!members || members.length > 1) ? { me: myId, members: members ?? [] } : null
   const showTab = (id: Tab) => {
     setTab(id)
     scrollTo(0, 0)
@@ -260,6 +265,11 @@ export function App() {
     const product = newProduct({ ...item, inList: tab !== 'produits', inBase: tab === 'base' })
     save([product])
     setMessage(tab === 'base' ? tr.addedToBase(name) : tr.added(name))
+  }
+  const addPasted = (items: QuickAdd[]) => {
+    setPasting(null)
+    save(addIngredients(products, items, (item) => newProduct({ ...item, inList: true })))
+    setMessage(tr.pasted(items.length))
   }
   const addExisting = (existing: Product, { qty, shop }: QuickAdd) => {
     const p = { ...existing, qty: qty || existing.qty, shop: shop || existing.shop }
@@ -281,7 +291,7 @@ export function App() {
           <button class="scan" onClick={() => setScanning(true)}><Icon name="scan" />{tr.scan}</button>
         </header>
         {tab !== 'reglages' && (
-          <AddBar products={products} onAdd={addNew} onPick={addExisting} />
+          <AddBar products={products} onAdd={addNew} onPick={addExisting} onPaste={setPasting} />
         )}
         {products.length === 0 && tab !== 'reglages' ? (
           <section class="welcome">
@@ -290,12 +300,13 @@ export function App() {
             <button class="primary" onClick={() => store.save(starterProducts())}>
               {tr.welcomeStart}
             </button>
+            <button class="quiet" onClick={() => setPasting('')}>{tr.pasteTitle}</button>
             <p class="hint">{tr.welcomeHint}</p>
           </section>
         ) : (
           <>
             {tab === 'liste' && (
-              <ListView state={state} authors={authors} onSave={(p) => store.save(p)} onAdd={(p) => save([{ ...p, inList: true, checked: false }])} onNewWeek={() => setMessage(tr.baseIsBack)} shared={!!code} onClear={clearList} onRemoveAll={removeAll} onOpen={(product) => setEditing({ product, isNew: false })} />
+              <ListView state={state} authors={authors} team={team} onPaste={() => setPasting('')} onSave={(p) => store.save(p)} onAdd={(p) => save([{ ...p, inList: true, checked: false }])} onNewWeek={() => setMessage(tr.baseIsBack)} shared={!!code} onClear={clearList} onRemoveAll={removeAll} onOpen={(product) => setEditing({ product, isNew: false })} />
             )}
             {tab === 'base' && (
               <BaseView state={state} onSave={save} onOpen={(product) => setEditing({ product, isNew: false })} />
@@ -353,6 +364,7 @@ export function App() {
       </div>
 
       {listsSheet}
+      {pasting !== null && <PasteSheet text={pasting} products={products} onAdd={addPasted} onClose={() => setPasting(null)} />}
       {scanning && (
         <Scanner
           products={products}
@@ -369,6 +381,7 @@ export function App() {
           product={open.product}
           isNew={open.isNew}
           shared={!!code}
+          team={team}
           sections={sections}
           shops={products.map((p) => p.shop)}
           author={authors.find((m) => open.product.inList && m.id === open.product.addedBy)}

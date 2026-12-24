@@ -185,6 +185,7 @@ nav [aria-current] { color: var(--ink); font-weight: 700; }
 
 /* Étiquettes */
 .tag { padding: 0.05rem 0.55rem; border-radius: 1rem; background: var(--soft); font-size: 0.8rem; font-weight: 600; }
+.tag.mine { background: var(--button); color: var(--on-button); }
 .tag.urgent { background: var(--alert); color: var(--card); }
 .tags { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .tags legend { font-weight: 600; font-size: 0.92rem; padding: 0 0 0.4rem; }
@@ -204,10 +205,16 @@ nav [aria-current] { color: var(--ink); font-weight: 700; }
 .store-mode h3 { margin: 1.1rem 0 0.4rem; font-size: 1.15rem; font-weight: 600; color: var(--section); }
 .store-mode ul { background: var(--card); border-radius: var(--radius); overflow: hidden; }
 .store-mode li + li { border-top: 1px solid var(--line); }
-.store-mode li button { width: 100%; min-height: 4.6rem; padding: 0.7rem 1rem; display: flex; align-items: center; gap: 0.9rem; text-align: left; font-size: 1.4rem; }
+.store-mode li { display: flex; }
+.store-mode .take { flex: 1; min-width: 0; min-height: 4.6rem; padding: 0.7rem 1rem; display: flex; align-items: center; gap: 0.9rem; text-align: left; font-size: 1.4rem; }
 .store-mode li b { margin-left: auto; white-space: nowrap; }
-.store-mode .taken li button { min-height: 3.6rem; font-size: 1.15rem; color: var(--muted); }
+.store-mode .taken .take { min-height: 3.6rem; font-size: 1.15rem; color: var(--muted); }
 .store-mode .taken .name { text-decoration: line-through; }
+.store-mode h3 { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; }
+.store-mode h3 .chip { flex: none; font-size: 0.95rem; }
+.store-mode .claim { flex: none; width: 4.2rem; display: grid; place-items: center; border-left: 1px solid var(--line); color: var(--muted); }
+.store-mode .claim .avatar { width: 2.6rem; height: 2.6rem; }
+.store-mode .others .take { opacity: 0.7; }
 .store-mode .undo { position: fixed; inset: auto 1rem calc(env(safe-area-inset-bottom) + 1rem); display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.5rem 0.6rem 0.5rem 1.1rem; border-radius: 1rem; background: var(--ink); color: var(--ground); }
 .store-mode .undo span { min-width: 0; overflow-wrap: anywhere; }
 .store-mode .undo button { min-height: 3rem; padding: 0 0.8rem; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
@@ -244,3 +251,7 @@ nav [aria-current] { color: var(--ink); font-weight: 700; }
 .actions { position: sticky; bottom: 0; z-index: 2; display: flex; gap: 0.6rem; padding: 0.3rem 0 0.6rem; background: var(--ground); }
 .actions > :first-child:not(:only-child) { flex: 0 1 40%; }
 .card label.setting { grid-template-columns: 1fr auto; align-items: center; gap: 1rem; font-size: 1rem; }
+
+.pasted { background: var(--card); border-radius: var(--radius); overflow: hidden; }
+.pasted .off .details, .pasted .off .qty { opacity: 0.5; text-decoration: line-through; }
+.sheet .pasted label.check { display: flex; gap: 0.8rem; min-height: 2.9rem; padding: 0.4rem 0.9rem; font-size: 1rem; }

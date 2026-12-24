@@ -278,3 +278,46 @@ test('une liste commune se lit dans deux langues', async ({ browser }) => {
   await expect(alex.getByRole('heading', { name: 'Frais et crémerie' })).toBeVisible()
   await expect(alex.getByRole('heading', { name: 'Épicerie salée' })).toBeVisible()
 })
+
+test('« Je m’en occupe » se voit sur l’autre téléphone', async ({ browser }) => {
+  const open = async () => (await browser.newContext()).newPage()
+  const profil = async (page: Awaited<ReturnType<typeof open>>, name: string) => {
+    const sheet = page.getByRole('dialog', { name: 'Qui es-tu ?' })
+    await sheet.getByLabel('Prénom').fill(name)
+    await sheet.getByRole('button', { name: 'Enregistrer' }).click()
+  }
+  const alex = await open()
+  const camille = await open()
+  await alex.goto('/')
+  await alex.getByRole('button', { name: 'Partir de 20 produits courants' }).click()
+  await alex.getByRole('button', { name: 'Partage', exact: true }).click()
+  await alex.getByRole('button', { name: 'Créer la liste partagée' }).click()
+  await profil(alex, 'Alex')
+  const code = (await alex.locator('.code').innerText()).replaceAll('-', '')
+  await camille.goto(`/#rejoindre=${code}`)
+  await camille.getByRole('button', { name: 'Rejoindre dans ce navigateur' }).click()
+  await profil(camille, 'Camille')
+
+  await alex.getByRole('navigation').getByRole('button', { name: 'Liste' }).click()
+  await alex.getByRole('button', { name: 'Mode magasin' }).click()
+  await camille.getByRole('button', { name: 'Mode magasin' }).click()
+  await alex.getByRole('button', { name: 'Je m’occupe de : Frais et crémerie' }).click()
+  await alex.getByRole('button', { name: 'Je m’occupe de : Pain' }).click()
+  const chezAlex = camille.locator('.others')
+  await expect(chezAlex.getByRole('heading')).toContainText('Alex s’en occupe')
+  await expect(chezAlex.getByRole('listitem')).toHaveCount(6)
+  if (process.env.SHOTS) {
+    await alex.screenshot({ path: `${process.env.SHOTS}/occupe-moi.png` })
+    await chezAlex.scrollIntoViewIfNeeded()
+    await camille.screenshot({ path: `${process.env.SHOTS}/occupe-autre.png` })
+  }
+
+  // Camille reprend le pain, puis coche le lait qu'Alex devait prendre.
+  await camille.getByRole('button', { name: 'Je m’occupe de : Pain' }).click()
+  await expect(alex.locator('.others').getByRole('listitem')).toHaveText([/Pain/])
+  await camille.locator('.others .take', { hasText: 'Lait' }).click()
+  await expect(alex.getByRole('heading', { level: 2, name: '19 à prendre' })).toBeVisible()
+  await camille.getByRole('button', { name: 'Quitter' }).click()
+  await expect(camille.locator('.row', { hasText: 'Pain' })).toContainText('Je m’en occupe')
+  await expect(camille.locator('.row', { hasText: 'Beurre' })).toContainText('Alex s’en occupe')
+})

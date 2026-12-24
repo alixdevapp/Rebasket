@@ -170,6 +170,17 @@ export const pl: Texts = {
   chooseShop: 'Wpisz sklep',
   showShops: 'Pokaż sklepy',
 
+  someone: 'Ktoś',
+  iTakeIt: 'Ja to wezmę',
+  takesIt: (who) => `Bierze: ${who}`,
+  claim: (name) => `Ja biorę: ${name}`,
+  pasteTitle: 'Wklej przepis lub listę',
+  pasteText: 'Jeden produkt w wierszu',
+  pasteExample: '200 g mąki\n3 jajka\n1 l mleka',
+  pasteHint: 'Odznacz to, co masz już w domu.',
+  pasteAdd: (n) => (n ? `Dodaj ${n} ${count(n, 'produkt', 'produkty', 'produktów')}` : 'Dodaj do listy'),
+  pasted: (n) => `${n} ${count(n, 'produkt', 'produkty', 'produktów')} na liście`,
+
   scanTitle: 'Zeskanuj produkt',
   searchingProduct: (code) => `Szukanie produktu ${code}…`,
   cameraDenied: 'Aplikacja nie ma dostępu do aparatu. Zezwól na niego w ustawieniach strony albo wpisz numer.',

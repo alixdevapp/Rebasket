@@ -22,6 +22,19 @@ export interface People {
   remove(id: string): void
 }
 
+/** De quoi se répartir les produits, quand on est plusieurs sur la liste. */
+export interface Team {
+  me: string
+  members: Member[]
+}
+
+/** Qui s'occupe d'un produit. Sans fiche lisible, on sait seulement que quelqu'un s'en charge. */
+export function reservation({ me, members }: Team, id: string): { mine: boolean; name: string; avatar: string } | null {
+  if (!id) return null
+  const member = members.find((m) => m.id === id)
+  return { mine: id === me, name: member?.name ?? tr.someone, avatar: member?.avatar ?? '🙂' }
+}
+
 export const AVATARS = ['🍓', '🥑', '🍋', '🥕', '🍇', '🍉', '🥐', '🧀', '🍄', '🌶️', '🍪', '🐙']
 
 const PROFILE_KEY = 'courses.profile'

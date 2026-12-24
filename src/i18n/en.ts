@@ -163,6 +163,17 @@ export const en: Texts = {
   chooseShop: 'Choose or type a name',
   showShops: 'Show shops',
 
+  someone: 'Someone',
+  iTakeIt: 'I’ll get it',
+  takesIt: (who) => `${who} is getting it`,
+  claim: (name) => `I’ll get: ${name}`,
+  pasteTitle: 'Paste a recipe or a list',
+  pasteText: 'One product per line',
+  pasteExample: '200 g flour\n3 eggs\n1 l milk',
+  pasteHint: 'Untick what you already have at home.',
+  pasteAdd: (n) => (n ? `Add ${n} product${n === 1 ? '' : 's'}` : 'Add to the list'),
+  pasted: (n) => `${n} product${n === 1 ? '' : 's'} on the list`,
+
   scanTitle: 'Scan a product',
   searchingProduct: (code) => `Looking up product ${code}…`,
   cameraDenied: 'The app can’t use the camera. Allow it in the site settings, or type the number.',

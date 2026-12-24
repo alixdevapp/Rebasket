@@ -30,6 +30,8 @@ export interface Product {
   /** Nombre de fois où il a été pris, compté quand la liste se vide ou change de semaine. */
   bought: number
   tag: ProductTag
+  /** Qui s'occupe de le prendre pendant ces courses. Vide si personne ne l'a dit. */
+  reservedBy: string
 }
 
 export type ProductTag = '' | 'urgent' | 'promo'
@@ -79,6 +81,7 @@ export function newProduct(fields: Partial<Product> & { name: string }): Product
     addedBy: '',
     bought: 0,
     tag: '',
+    reservedBy: '',
     ...fields,
   }
 }
@@ -90,6 +93,7 @@ export const completeProduct = (saved: Product): Product => ({
   addedBy: saved.addedBy ?? '',
   bought: saved.bought ?? 0,
   tag: saved.tag ?? '',
+  reservedBy: saved.reservedBy ?? '',
 })
 
 export function emptyState(): ListState {
@@ -202,7 +206,7 @@ function countPurchase(p: Product): Product {
 
 /** Ce qui change pour vider la liste, en gardant les produits et la base. */
 export const clearedList = (products: Product[]): Product[] =>
-  products.filter((p) => p.inList).map((p) => ({ ...countPurchase(p), inList: false, checked: false }))
+  products.filter((p) => p.inList).map((p) => ({ ...countPurchase(p), inList: false, checked: false, reservedBy: '' }))
 
 /** Achetés au moins deux fois sans être dans la base, du plus fréquent au moins fréquent. */
 export const oftenBought = (products: Product[]): Product[] =>
@@ -222,15 +226,15 @@ export function newWeekChanges(products: Product[]): Product[] {
   return products
     .map((p) => {
       const missed = p.inList && !p.checked
-      return { ...countPurchase(p), inList: p.inBase || missed, checked: false, addedBy: missed ? p.addedBy : '' }
+      return { ...countPurchase(p), inList: p.inBase || missed, checked: false, addedBy: missed ? p.addedBy : '', reservedBy: '' }
     })
-    .filter((next, i) => next.inList !== products[i].inList || next.checked !== products[i].checked)
+    .filter((next, i) => next.inList !== products[i].inList || next.checked !== products[i].checked || !!products[i].reservedBy)
 }
 
 /** Note qui met un produit dans la liste. Le modifier ou le cocher ensuite n'y change rien. */
 export function signAdditions(changed: Product[], before: Product[], me: string): Product[] {
   const wasInList = new Set(before.filter((p) => p.inList).map((p) => p.id))
-  return changed.map((p) => (p.inList && !wasInList.has(p.id) ? { ...p, addedBy: me } : p))
+  return changed.map((p) => (p.inList && !wasInList.has(p.id) ? { ...p, addedBy: me, reservedBy: '' } : p))
 }
 
 export function search(products: Product[], query: string): Product[] {

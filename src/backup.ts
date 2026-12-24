@@ -33,6 +33,7 @@ function readProduct(raw: Record<string, unknown>): Product | null {
     tag: known.tag === 'urgent' || known.tag === 'promo' ? known.tag : '',
     // Les profils ne sont pas dans la sauvegarde.
     addedBy: '',
+    reservedBy: '',
   }
 }
 

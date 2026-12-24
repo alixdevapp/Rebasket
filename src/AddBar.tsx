@@ -11,6 +11,7 @@ export function AddBar(props: {
   products: Product[]
   onAdd: (item: QuickAdd) => void
   onPick: (product: Product, item: QuickAdd) => void
+  onPaste: (text: string) => void
 }) {
   const [text, setText] = useState('')
   const typed = text.trim()
@@ -50,6 +51,14 @@ export function AddBar(props: {
         enterkeyhint="done"
         autocomplete="off"
         onInput={(e) => setText(e.currentTarget.value)}
+        onPaste={(e) => {
+          // Ce champ n'a qu'une ligne : une recette collée ici s'ouvre dans sa propre fiche.
+          const pasted = e.clipboardData?.getData('text/plain') ?? ''
+          if (pasted.trim().split(/\r?\n/).filter((line) => line.trim()).length < 2) return
+          e.preventDefault()
+          setText('')
+          props.onPaste(pasted)
+        }}
       />
       {typed && (item.name || shops.length > 0) && (
         <div class="suggestions">

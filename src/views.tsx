@@ -3,7 +3,7 @@ import { emojiFor } from './emoji'
 import { StoreMode } from './StoreMode'
 import { sectionLabel, tr } from './i18n'
 import { groupBySection, groupByShop, newWeekChanges, oftenBought, urgentFirst, type ListState, type Product } from './model'
-import type { Member } from './people'
+import { reservation, type Member, type Team } from './people'
 import { readItem, writeItem } from './storage'
 import { Icon, Picture, Quantity, Sheet, Stars, Tag } from './ui'
 
@@ -13,11 +13,13 @@ interface ViewProps {
   onOpen: (product: Product) => void
 }
 
-function Details({ product: p, hideShop }: { product: Product; hideShop?: boolean }) {
+function Details({ product: p, hideShop, team }: { product: Product; hideShop?: boolean; team?: Team | null }) {
+  const taker = team && reservation(team, p.reservedBy)
   return (
     <span class="details">
       <span class="name"><Picture product={p} />{p.name}</span>
       <Tag value={p.tag} />
+      {taker && <span class={taker.mine ? 'tag mine' : 'tag'}>{taker.mine ? tr.iTakeIt : tr.takesIt(`${taker.avatar} ${taker.name}`)}</span>}
       {p.shop && !hideShop && <small class="shop">{p.shop}</small>}
       {p.brand && <small>{p.brand}</small>}
       <Stars value={p.rating} />
@@ -54,8 +56,10 @@ function OftenBought(props: { title: string; products: Product[]; label: (p: Pro
   )
 }
 
-export function ListView({ state, authors, shared, onAdd, onSave, onOpen, onNewWeek, onClear, onRemoveAll }: ViewProps & {
+export function ListView({ state, authors, team, onPaste, shared, onAdd, onSave, onOpen, onNewWeek, onClear, onRemoveAll }: ViewProps & {
   authors: Member[]
+  team: Team | null
+  onPaste: () => void
   shared: boolean
   onAdd: (product: Product) => void
   onNewWeek: () => void
@@ -87,7 +91,7 @@ export function ListView({ state, authors, shared, onAdd, onSave, onOpen, onNewW
       </header>
 
       {left > 0 && <button class="primary" onClick={() => setShopping(true)}>{tr.storeMode}</button>}
-      {shopping && <StoreMode state={state} byShop={byShop} onSave={onSave} onClose={() => setShopping(false)} />}
+      {shopping && <StoreMode state={state} team={team} byShop={byShop} onSave={onSave} onClose={() => setShopping(false)} />}
 
       {list.length > 0 && (
         <div class="filters" role="group" aria-label={tr.sortList}>
@@ -114,7 +118,7 @@ export function ListView({ state, authors, shared, onAdd, onSave, onOpen, onNewW
                     onChange={(e) => onSave([{ ...p, checked: e.currentTarget.checked }])}
                   />
                   <span class="box"><Icon name="check" /></span>
-                  <Details product={p} hideShop={byShop} />
+                  <Details product={p} hideShop={byShop} team={p.checked ? null : team} />
                   <Quantity value={p.qty} />
                   <AddedBy member={avatars.get(p.addedBy)} />
                 </label>
@@ -132,6 +136,7 @@ export function ListView({ state, authors, shared, onAdd, onSave, onOpen, onNewW
         onPick={onAdd}
       />
 
+      <button class="quiet" onClick={onPaste}>{tr.pasteTitle}</button>
       <button class={left === 0 ? 'primary' : 'quiet'} onClick={() => setConfirming(true)}>{tr.newWeek}</button>
       <button class="quiet danger-text" onClick={() => setEmptying(true)}>{tr.emptyOrRemove}</button>
 

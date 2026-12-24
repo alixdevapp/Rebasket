@@ -26,14 +26,18 @@ const CONTAINERS =
   'paquets?|bo[iî]tes?|bouteilles?|sachets?|sacs?|pots?|packs?|tranches?|barquettes?|briques?|lots?|bottes?|filets?|bocal|bocaux|tablettes?|douzaines?|plaquettes?|rouleaux|rouleau' +
   '|bottles?|packets?|bags?|box|boxes|cans?|tins?|jars?|cartons?|slices?|bunch|bunches|loaf|loaves|rolls?|tubs?|dozen' +
   '|paczk[aię]|paczek|opakowania?|opakowań|opakowanie|butelk[aię]|butelek|słoiki?|słoików|puszk[aię]|puszek|kartony?|kartonów|worek|worki|torebk[aię]|torebek' +
-  '|plastry|plastrów|plasterki|plasterków|kostk[aię]|kostek|pęczek|pęczki|bochenek|bochenki|rolk[aię]|rolek|sztuk[ai]?|szt\\.?'
+  '|plastry|plastrów|plasterki|plasterków|kostk[aię]|kostek|pęczek|pęczki|bochenek|bochenki|rolk[aię]|rolek|sztuk[ai]?|szt\\.?' +
+  // Les mesures des recettes.
+  '|cuill[eè]res? [àa] (?:soupe|caf[ée]|th[ée])|cuill[eè]res?|c\\.? ?[àa] ?[sc]\\.?|cs|cc|gousses?|pinc[ée]es?|brins?|branches?|feuilles?|verres?|tasses?|cubes?' +
+  '|tablespoons?|teaspoons?|tbsp\\.?|tsp\\.?|cups?|cloves?|pinch|pinches|sprigs?|leaves|sticks?' +
+  '|łyż(?:ka|ki|kę|ek)|łyżecz(?:ka|ki|kę|ek)|szklan(?:ka|ki|kę|ek)|ząb(?:ek|ki|ków)|szczypt[aęy]|gałąz(?:ka|ki|kę|ek)|liś(?:ć|cie|ci)|garś(?:ć|cie|ci)'
 const NUMBER_WORDS: Record<string, string> = {
   un: '1', une: '1', deux: '2', trois: '3', quatre: '4', cinq: '5', six: '6', sept: '7', huit: '8', neuf: '9', dix: '10',
   one: '1', two: '2', three: '3', four: '4', five: '5', seven: '7', eight: '8', nine: '9', ten: '10',
   jeden: '1', jedna: '1', jedno: '1', dwa: '2', dwie: '2', trzy: '3', cztery: '4', pięć: '5', sześć: '6', siedem: '7', osiem: '8', dziewięć: '9', dziesięć: '10',
 }
 
-const NUMBER = String.raw`\d+(?:[.,/]\d+)?`
+const NUMBER = String.raw`\d+(?:[.,/]\d+| \d/\d)?`
 const UNIT = `${Object.keys(MEASURES).sort((a, b) => b.length - a.length).join('|')}|${CONTAINERS}`
 const OF = String.raw`(?:\s+(?:of\s+|de\s+la\s+|de\s+l['’]\s*|de\s+|du\s+|des\s+)|\s+d['’]\s*|\s+)`
 
@@ -41,6 +45,9 @@ const LEADING_UNIT = new RegExp(String.raw`^(${NUMBER}|${Object.keys(NUMBER_WORD
 const LEADING_COUNT = new RegExp(String.raw`^(${NUMBER}|${Object.keys(NUMBER_WORDS).join('|')})(?:\s*x)?\s+(.+)$`, 'i')
 const TRAILING_UNIT = new RegExp(String.raw`^(.+?)\s+(${NUMBER})\s*(${UNIT})$`, 'i')
 const TRAILING_COUNT = /^(.+?)\s+(?:x\s*(\d+)|(\d+)\s*x)$/i
+
+/** Une quantité seule, sans produit. */
+export const MEASURED = new RegExp(`^${NUMBER}\\s*(?:${UNIT})?$`, 'i')
 
 const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1)
 

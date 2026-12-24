@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks'
 import { sectionLabel, tr } from './i18n'
 import type { Product, Section } from './model'
 import { shrinkPhoto } from './photo'
-import type { Member } from './people'
+import type { Member, Team } from './people'
 import { ShopPicker } from './ShopPicker'
 import { Icon, Sheet, TAGS } from './ui'
 
@@ -10,6 +10,7 @@ export function ProductSheet(props: {
   product: Product
   isNew: boolean
   shared: boolean
+  team: Team | null
   sections: Section[]
   shops: string[]
   author?: Member
@@ -120,6 +121,9 @@ export function ProductSheet(props: {
         </label>
         <div class="tags" role="group" aria-label={tr.tags}>
           <button type="button" aria-pressed={draft.inBase} onClick={() => set({ inBase: !draft.inBase })}>{tr.everyWeek}</button>
+          {props.team && product.inList && !product.checked && (
+            <button type="button" aria-pressed={draft.reservedBy === props.team.me} onClick={() => set({ reservedBy: draft.reservedBy === props.team!.me ? '' : props.team!.me })}>{tr.iTakeIt}</button>
+          )}
           {TAGS.map((tag) => (
             <button type="button" key={tag} aria-pressed={draft.tag === tag} onClick={() => set({ tag: draft.tag === tag ? '' : tag })}>{tr[tag]}</button>
           ))}

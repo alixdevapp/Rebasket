@@ -10,7 +10,8 @@ La liste de courses de la maison, à deux, sur téléphone.
 - **Scanner** : le code-barres retrouve le produit dans [Open Food Facts](https://world.openfoodfacts.org), ou dans nos propres produits s'il est déjà connu.
 - **Partage** : une liste commune, synchronisée en direct, utilisable sans réseau dans le magasin. Chacun a son profil, avec un prénom et un avatar, et la liste montre qui a ajouté quoi.
 - **Plusieurs listes** : chacune a son nom, ses produits et ses personnes. On en change en touchant le nom en haut de l'écran.
-- **Mode magasin** : gros caractères et écran allumé pendant les courses.
+- **Recettes** : on colle une liste d’ingrédients, et chaque ligne devient un produit avec sa quantité.
+- **Mode magasin** : gros caractères et écran allumé pendant les courses. À plusieurs, « Je m’en occupe » réserve un produit ou un rayon, pour ne rien prendre en double.
 - **Sauvegarde** : toutes les listes dans un fichier, à restaurer sur n'importe quel téléphone.
 - **Widget et notifications** (APK) : la liste sur l'écran d'accueil, et un message quand quelqu'un ajoute un produit. Android regarde environ tous les quarts d'heure.
 - **Trois langues** : français, anglais et polonais, au choix sur chaque téléphone. Les textes sont dans `src/i18n/`, et ceux du widget dans `android/app/src/main/res/values*/`.
