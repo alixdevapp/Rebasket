@@ -283,3 +283,8 @@ nav [aria-current] { color: var(--ink); font-weight: 700; }
 .loyalty img { width: 100%; }
 .loyalty.square img { max-width: 17rem; }
 .loyalty b { font-size: 1.25rem; font-weight: 600; letter-spacing: 0.05em; overflow-wrap: anywhere; text-align: center; }
+
+/* Prend la place des onglets tant qu'on choisit des produits. */
+.selection { position: fixed; z-index: 3; inset: auto 0 0; display: flex; align-items: center; gap: 0.6rem; min-height: calc(4rem + env(safe-area-inset-bottom)); padding: 0.4rem 1rem calc(env(safe-area-inset-bottom) + 0.4rem); background: var(--card); border-top: 1px solid var(--line); }
+main:has(.selection) + nav { visibility: hidden; }
+.row .open { user-select: none; -webkit-touch-callout: none; }

@@ -1,9 +1,9 @@
 {
-  "version": "1.13.0",
-  "apk": "Rebasket-1.13.0.apk",
-  "notes": "Scanne un paquet vide : un produit déjà connu revient dans la liste d'un appui, puis tu scannes le suivant.\nCartes de fidélité : scanne-les une fois, elles s'affichent en grand à la caisse. Elles restent sur ton téléphone.",
+  "version": "1.14.0",
+  "apk": "Rebasket-1.14.0.apk",
+  "notes": "Supprime plusieurs produits à la fois : dans l'onglet Produits, reste appuyé sur un produit ou touche « Sélectionner pour supprimer », puis choisis les autres. Tu peux annuler pendant 10 secondes.",
   "translations": {
-    "en": "Scan an empty pack: a product you already know goes back on the list with one tap, then you scan the next one.\nLoyalty cards: scan them once, and they show up large at the checkout. They stay on your phone.",
-    "pl": "Zeskanuj puste opakowanie: znany produkt wraca na listę jednym dotknięciem, a potem skanujesz następny.\nKarty lojalnościowe: zeskanuj je raz, a przy kasie pokażą się w dużym formacie. Zostają na twoim telefonie."
+    "en": "Delete several products at once: in the Products tab, hold a product or tap “Select to delete”, then choose the others. You can undo for 10 seconds.",
+    "pl": "Usuwaj kilka produktów naraz: w zakładce z produktami przytrzymaj produkt albo dotknij „Zaznacz do usunięcia”, a potem wybierz pozostałe. Przez 10 sekund możesz to cofnąć."
   }
 }

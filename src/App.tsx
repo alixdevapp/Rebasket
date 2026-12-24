@@ -266,6 +266,10 @@ export function App() {
     store.remove(products.map((p) => p.id))
     setUndo({ message: tr.allRemoved, run: () => store.save(products) })
   }
+  const removeSome = (removed: Product[]) => {
+    store.remove(removed.map((p) => p.id))
+    setUndo({ message: tr.someRemoved(removed.length), run: () => store.save(removed) })
+  }
   const addNew = (item: QuickAdd) => {
     const { name } = item
     const product = newProduct({ ...item, inList: tab !== 'produits', inBase: tab === 'base' })
@@ -326,7 +330,7 @@ export function App() {
               <BaseView state={state} meals={meals} onMeal={setOpenMeal} onNewMeal={() => setPasting({ text: '', forMeal: true })} onSave={save} onOpen={(product) => setEditing({ product, isNew: false })} />
             )}
             {tab === 'produits' && (
-              <ProductsView state={state} onSave={save} onOpen={(product) => setEditing({ product, isNew: false })} />
+              <ProductsView key={listId} state={state} shared={!!code} onRemove={removeSome} onSave={save} onOpen={(product) => setEditing({ product, isNew: false })} />
             )}
           </>
         )}

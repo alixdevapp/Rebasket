@@ -245,6 +245,16 @@ test('tout supprimer dans une liste partagée se voit sur l’autre téléphone,
   const title = autre.getByRole('heading', { level: 1 })
   await expect(title).toHaveText('20 à prendre')
 
+  // Une partie seulement, choisie dans l'onglet Produits.
+  await alex.getByRole('button', { name: 'Produits', exact: true }).click()
+  await alex.getByRole('button', { name: 'Sélectionner pour supprimer' }).click()
+  await expect(alex.getByText('Ils disparaîtront aussi')).toBeVisible()
+  for (const name of ['Lait', 'Riz']) await alex.locator('label.check', { hasText: name }).click()
+  await alex.getByRole('button', { name: 'Supprimer 2 produits' }).click()
+  await expect(title).toHaveText('18 à prendre')
+  await alex.getByRole('button', { name: 'Annuler' }).click()
+  await expect(title).toHaveText('20 à prendre')
+
   await alex.getByRole('button', { name: 'Liste', exact: true }).click()
   await alex.getByRole('button', { name: 'Vider ou tout supprimer' }).click()
   await expect(alex.getByText('pour toutes les personnes qui la partagent')).toBeVisible()

@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks'
+import { useRef, useState } from 'preact/hooks'
 import { emojiFor } from './emoji'
 import { CardsSheet } from './CardsSheet'
 import { StoreMode } from './StoreMode'
@@ -279,14 +279,52 @@ function InListSwitch({ product: p, label, onSave }: { product: Product; label: 
   )
 }
 
-export function ProductsView({ state, onSave, onOpen }: ViewProps) {
+const HOLD = 500
+
+/** Lever le doigt après un appui long compte comme un appui : il ne doit rien toucher. */
+function ignoreRelease() {
+  const ignore = (e: Event) => { e.preventDefault(); e.stopPropagation() }
+  addEventListener('click', ignore, { capture: true, once: true })
+  addEventListener('pointerdown', () => removeEventListener('click', ignore, true), { capture: true, once: true })
+}
+
+/** Un appui long. Bouger le doigt fait défiler la page : ce n'en est plus un. */
+function useHold() {
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const start = useRef({ x: 0, y: 0 })
+  const stop = () => clearTimeout(timer.current)
+  return (run: () => void) => ({
+    onPointerDown: (e: PointerEvent) => {
+      stop()
+      start.current = { x: e.clientX, y: e.clientY }
+      if (e.button === 0) timer.current = setTimeout(() => { navigator.vibrate?.(20); ignoreRelease(); run() }, HOLD)
+    },
+    onPointerMove: (e: PointerEvent) => {
+      if (Math.hypot(e.clientX - start.current.x, e.clientY - start.current.y) > 10) stop()
+    },
+    onPointerUp: stop,
+    onPointerCancel: stop,
+    // Android signale aussi l'appui long par son menu, parfois avant la fin du délai.
+    onContextMenu: (e: Event) => { e.preventDefault(); stop(); ignoreRelease(); run() },
+  })
+}
+
+export function ProductsView({ state, shared, onSave, onOpen, onRemove }: ViewProps & { shared: boolean; onRemove: (products: Product[]) => void }) {
   const [filter, setFilter] = useState(0)
+  // `null` : on ne choisit pas de produits à supprimer.
+  const [selected, setSelected] = useState<string[] | null>(null)
   const shown = state.products.filter(FILTERS[filter].keep)
+  // Seul ce qui est à l'écran peut être supprimé : un filtre ou l'autre téléphone a pu en cacher.
+  const chosen = shown.filter((p) => selected?.includes(p.id))
+  const toggle = (id: string) => setSelected((ids) => (ids?.includes(id) ? ids.filter((i) => i !== id) : [...(ids ?? []), id]))
+  const onHold = useHold()
+  const allChosen = chosen.length === shown.length
+
   return (
     <>
       <header class="title">
-        <h1>{tr.allProducts}</h1>
-        <p>{tr.allProductsExplained}</p>
+        <h1>{selected ? tr.chosen(chosen.length) : tr.allProducts}</h1>
+        <p>{selected ? `${tr.selectExplained}${shared ? ` ${tr.selectShared}` : ''}` : tr.allProductsExplained}</p>
       </header>
       <div class="filters" role="group" aria-label={tr.filterProducts}>
         {FILTERS.map((f, i) => (
@@ -294,24 +332,47 @@ export function ProductsView({ state, onSave, onOpen }: ViewProps) {
         ))}
       </div>
       {shown.length === 0 && <p class="empty">{tr.noProducts}</p>}
+      {shown.length > 0 && (
+        <button class="quiet" onClick={() => setSelected(selected && !allChosen ? shown.map((p) => p.id) : [])}>
+          {!selected ? tr.select : allChosen ? tr.selectNone : tr.selectAll}
+        </button>
+      )}
       {groupBySection(shown, state.sections).map(({ section, products }) => (
         <section key={section.id} class="group">
           <h2>{sectionLabel(section)}</h2>
           <ul>
-            {products.map((p) => (
-              <li key={p.id} class="row">
-                <button class="open" onClick={() => onOpen(p)}>
-                  <span class="details">
-                    <Details product={p} />
-                    {p.comment && <q>{p.comment}</q>}
-                  </span>
-                </button>
-                <InListSwitch product={p} label={tr.inList(p.name)} onSave={onSave} />
-              </li>
-            ))}
+            {products.map((p) => {
+              const details = (
+                <span class="details">
+                  <Details product={p} />
+                  {p.comment && <q>{p.comment}</q>}
+                </span>
+              )
+              return selected ? (
+                <li key={p.id} class="row">
+                  <label class="check">
+                    <input type="checkbox" checked={selected.includes(p.id)} aria-label={tr.selectProduct(p.name)} onChange={() => toggle(p.id)} />
+                    <span class="box"><Icon name="check" /></span>
+                    {details}
+                  </label>
+                </li>
+              ) : (
+                // Un appui long choisit déjà ce produit, comme dans les autres apps Android.
+                <li key={p.id} class="row" {...onHold(() => setSelected([p.id]))}>
+                  <button class="open" onClick={() => onOpen(p)}>{details}</button>
+                  <InListSwitch product={p} label={tr.inList(p.name)} onSave={onSave} />
+                </li>
+              )
+            })}
           </ul>
         </section>
       ))}
+      {selected && (
+        <div class="selection">
+          <button class="icon" aria-label={tr.stopSelecting} onClick={() => setSelected(null)}><Icon name="close" /></button>
+          <button class="danger" disabled={!chosen.length} onClick={() => { onRemove(chosen); setSelected(null) }}>{tr.deleteChosen(chosen.length)}</button>
+        </div>
+      )}
     </>
   )
 }
