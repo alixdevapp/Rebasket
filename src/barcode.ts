@@ -1,23 +1,29 @@
 import wasmUrl from 'zxing-wasm/reader/zxing_reader.wasm?url'
+import type { BarcodeFormat } from 'barcode-detector/ponyfill'
 import { language } from './i18n'
 import { guessSection, newProduct, type Product } from './model'
 
-const FORMATS = ['ean_13', 'ean_8', 'upc_a', 'upc_e'] as const
+export const PRODUCT_FORMATS = ['ean_13', 'ean_8', 'upc_a', 'upc_e'] as const
+
+export interface DetectedCode {
+  rawValue: string
+  format: string
+}
 
 interface Detector {
-  detect(source: HTMLVideoElement): Promise<{ rawValue: string }[]>
+  detect(source: HTMLVideoElement): Promise<DetectedCode[]>
 }
 
 /** Le lecteur du téléphone quand il existe (Android), sinon ZXing (iPhone). */
-export async function createDetector(): Promise<Detector> {
+export async function createDetector(formats: readonly string[]): Promise<Detector> {
   const Native = (globalThis as { BarcodeDetector?: any }).BarcodeDetector
   if (Native) {
     const supported: string[] = await Native.getSupportedFormats().catch(() => [])
-    if (supported.includes('ean_13')) return new Native({ formats: FORMATS.filter((f) => supported.includes(f)) })
+    if (supported.includes('ean_13')) return new Native({ formats: formats.filter((f) => supported.includes(f)) })
   }
   const { BarcodeDetector, prepareZXingModule } = await import('barcode-detector/ponyfill')
   prepareZXingModule({ overrides: { locateFile: () => wasmUrl } })
-  return new BarcodeDetector({ formats: [...FORMATS] })
+  return new BarcodeDetector({ formats: [...formats] as BarcodeFormat[] })
 }
 
 /** Vérifie le chiffre de contrôle, pour refuser une lecture floue ou une faute de frappe. */

@@ -396,7 +396,8 @@ export function App() {
         <Scanner
           products={products}
           onClose={() => setScanning(false)}
-          onFound={(product, isNew) => {
+          onAdd={(p) => save([{ ...p, inList: true, checked: false }])}
+          onOpen={(product, isNew) => {
             setScanning(false)
             setEditing({ product, isNew })
           }}

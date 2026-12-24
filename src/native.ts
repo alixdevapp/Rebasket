@@ -65,11 +65,16 @@ export async function saveFile(name: string, text: string): Promise<boolean> {
   return true
 }
 
+let screenUsers = 0
+
 /** Garde l'écran allumé jusqu'à l'appel de la fonction renvoyée. Sans effet si l'appareil ne sait pas le faire. */
 export function keepScreenOn(): () => void {
   if (isNative) {
-    Screen.keepOn({ on: true }).catch(() => {})
-    return () => void Screen.keepOn({ on: false }).catch(() => {})
+    // Une carte de fidélité peut s'ouvrir par-dessus le mode magasin : le dernier fermé éteint.
+    if (++screenUsers === 1) Screen.keepOn({ on: true }).catch(() => {})
+    return () => {
+      if (--screenUsers === 0) Screen.keepOn({ on: false }).catch(() => {})
+    }
   }
   let lock: WakeLockSentinel | undefined
   let stopped = false

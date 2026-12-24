@@ -1,3 +1,4 @@
+import type { Card } from './cards'
 import { tr } from './i18n'
 import { DEFAULT_SECTIONS, newProduct, randomId, type ListState, type Product, type Section } from './model'
 
@@ -6,8 +7,8 @@ export interface SavedList extends ListState {
 }
 
 /** Le code d'accès des listes partagées n'est pas enregistré : le fichier peut circuler sans les ouvrir. */
-export const backupText = (lists: SavedList[], now = new Date()) =>
-  JSON.stringify({ app: 'rebasket', format: 1, date: now.toISOString(), lists })
+export const backupText = (lists: SavedList[], cards: Card[] = [], now = new Date()) =>
+  JSON.stringify({ app: 'rebasket', format: 1, date: now.toISOString(), lists, cards })
 
 export const backupName = (now = new Date()) => {
   const two = (n: number) => String(n).padStart(2, '0')

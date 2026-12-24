@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks'
 import { emojiFor } from './emoji'
+import { CardsSheet } from './CardsSheet'
 import { StoreMode } from './StoreMode'
 import { sectionLabel, tr } from './i18n'
 import { withUsualQty, groupBySection, groupByShop, newWeekChanges, oftenBought, urgentFirst, type ListState, type Product } from './model'
@@ -70,6 +71,7 @@ export function ListView({ state, authors, team, onPaste, shared, onAdd, onSave,
   onRemoveAll: () => void
 }) {
   const [shopping, setShopping] = useState(false)
+  const [showingCards, setShowingCards] = useState(false)
   const [emptying, setEmptying] = useState(false)
   const [confirming, setConfirming] = useState(false)
   // Un choix par téléphone : chacun peut trier la liste commune à sa façon.
@@ -95,8 +97,12 @@ export function ListView({ state, authors, team, onPaste, shared, onAdd, onSave,
         {cost && <p>{tr.estimated(euros(cost.total))}{cost.unknown > 0 && ` ${tr.withoutPrice(cost.unknown)}`}</p>}
       </header>
 
-      {left > 0 && <button class="primary" onClick={() => setShopping(true)}>{tr.storeMode}</button>}
-      {shopping && <StoreMode state={state} team={team} byShop={byShop} onSave={onSave} onClose={() => setShopping(false)} />}
+      <div class="at-shop">
+        {left > 0 && <button class="primary" onClick={() => setShopping(true)}>{tr.storeMode}</button>}
+        <button class="quiet" aria-label={tr.cards} onClick={() => setShowingCards(true)}><Icon name="card" />{left === 0 && tr.cards}</button>
+      </div>
+      {shopping && <StoreMode state={state} team={team} byShop={byShop} onSave={onSave} onCards={() => setShowingCards(true)} onClose={() => setShopping(false)} />}
+      {showingCards && <CardsSheet onClose={() => setShowingCards(false)} />}
 
       {list.length > 0 && (
         <div class="filters" role="group" aria-label={tr.sortList}>

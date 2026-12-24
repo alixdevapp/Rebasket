@@ -267,3 +267,19 @@ nav [aria-current] { color: var(--ink); font-weight: 700; }
 .store-mode header p { grid-column: 1 / -1; font-weight: 600; }
 .store-mode .undo input { flex: none; width: 5.2rem; min-height: 2.75rem; padding: 0.3rem 0.6rem; color: var(--ink); }
 .store-mode .undo span { flex: 1; }
+
+.at-shop { display: flex; gap: 0.6rem; }
+.at-shop .quiet { display: flex; align-items: center; justify-content: center; gap: 0.6rem; }
+.at-shop .primary + .quiet { flex: none; width: 3.6rem; padding: 0; }
+.store-mode header { grid-template-columns: 1fr auto auto; }
+.store-mode .cards { display: grid; place-items: center; }
+.scanned { display: flex; align-items: center; gap: 0.8rem; padding: 0.9rem; background: var(--card); border-radius: var(--radius); }
+.scanned b { flex-basis: 100%; font-size: 1.2rem; font-weight: 600; }
+.scanned .picture { width: 4rem; height: 4rem; margin: 0; }
+.scanned .emoji { margin: 0; font-size: 2.2rem; }
+.scan-added { font-weight: 600; }
+/* Toujours noir sur blanc, même en mode sombre : le lecteur de la caisse en a besoin. */
+.loyalty { display: grid; justify-items: center; gap: 0.8rem; padding: 1.6rem 1.2rem 1.2rem; border-radius: var(--radius); background: #fff; color: #000; }
+.loyalty img { width: 100%; }
+.loyalty.square img { max-width: 17rem; }
+.loyalty b { font-size: 1.25rem; font-weight: 600; letter-spacing: 0.05em; overflow-wrap: anywhere; text-align: center; }

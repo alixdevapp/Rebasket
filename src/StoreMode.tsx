@@ -11,7 +11,7 @@ import { Icon, Picture, Quantity, Tag } from './ui'
 const DOUBLE_TAP = 400
 
 /** Plein écran pour le magasin : gros caractères, écran allumé, et ce qui est pris descend en bas. */
-export function StoreMode(props: { state: ListState; team: Team | null; byShop: boolean; onSave: (products: Product[]) => void; onClose: () => void }) {
+export function StoreMode(props: { state: ListState; team: Team | null; byShop: boolean; onSave: (products: Product[]) => void; onCards: () => void; onClose: () => void }) {
   const { state, team } = props
   const ref = useRef<HTMLDialogElement>(null)
   const lastTap = useRef(0)
@@ -74,6 +74,7 @@ export function StoreMode(props: { state: ListState; team: Team | null; byShop: 
     <dialog ref={ref} class="store-mode" aria-label={tr.storeMode} onClose={props.onClose}>
       <header>
         <h2>{left.length ? tr.left(left.length) : tr.cartFull}</h2>
+        <button class="chip cards" aria-label={tr.cards} onClick={props.onCards}><Icon name="card" /></button>
         <button class="chip" onClick={() => ref.current?.close()}>{tr.quit}</button>
         <progress max={list.length} value={taken.length} aria-label={tr.progress} />
         {cost && <p>{tr.inTrolley(euros(cost.taken), euros(cost.total))}</p>}

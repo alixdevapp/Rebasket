@@ -1,9 +1,9 @@
 {
-  "version": "1.12.0",
-  "apk": "Rebasket-1.12.0.apk",
-  "notes": "Les prix : note-les dans la fiche du produit, ou dans le mode magasin juste après l'avoir pris. L'app estime le total de la liste et du caddie.\nLa fiche d'un produit tient de nouveau dans la largeur de l'écran sur une liste partagée.",
+  "version": "1.13.0",
+  "apk": "Rebasket-1.13.0.apk",
+  "notes": "Scanne un paquet vide : un produit déjà connu revient dans la liste d'un appui, puis tu scannes le suivant.\nCartes de fidélité : scanne-les une fois, elles s'affichent en grand à la caisse. Elles restent sur ton téléphone.",
   "translations": {
-    "en": "Prices: write them on the product, or in store mode right after taking it. The app estimates the total of your list and of your trolley.\nThe product sheet fits the width of the screen again on a shared list.",
-    "pl": "Ceny: wpisz je przy produkcie albo w trybie sklepowym zaraz po włożeniu do koszyka. Aplikacja szacuje sumę listy i koszyka.\nKarta produktu znowu mieści się na szerokość ekranu na wspólnej liście."
+    "en": "Scan an empty pack: a product you already know goes back on the list with one tap, then you scan the next one.\nLoyalty cards: scan them once, and they show up large at the checkout. They stay on your phone.",
+    "pl": "Zeskanuj puste opakowanie: znany produkt wraca na listę jednym dotknięciem, a potem skanujesz następny.\nKarty lojalnościowe: zeskanuj je raz, a przy kasie pokażą się w dużym formacie. Zostają na twoim telefonie."
   }
 }

@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks'
 import { backupName, backupText, parseBackup, type SavedList } from './backup'
+import { mergeCards, parseCards, readCards, writeCards } from './cards'
 import { tr } from './i18n'
 import { saveFile } from './native'
 
@@ -12,7 +13,7 @@ export function BackupCard(props: { collect: () => Promise<SavedList[]>; onResto
     setBusy(true)
     setNote(null)
     try {
-      if (await saveFile(backupName(), backupText(await props.collect()))) setNote({ text: tr.backupSaved })
+      if (await saveFile(backupName(), backupText(await props.collect(), readCards()))) setNote({ text: tr.backupSaved })
     } catch (error) {
       console.error(error)
       setNote({ text: tr.backupFailed, failed: true })
@@ -24,9 +25,13 @@ export function BackupCard(props: { collect: () => Promise<SavedList[]>; onResto
     // Permet de choisir de nouveau le même fichier.
     input.value = ''
     if (!file) return
-    const lists = parseBackup(await file.text().catch(() => ''))
-    if (lists) props.onRestore(lists)
-    else setNote({ text: tr.notABackup, failed: true })
+    const text = await file.text().catch(() => '')
+    const lists = parseBackup(text)
+    if (lists) {
+      const cards = parseCards(JSON.parse(text).cards)
+      if (cards.length) writeCards(mergeCards(readCards(), cards))
+      props.onRestore(lists)
+    } else setNote({ text: tr.notABackup, failed: true })
   }
 
   return (

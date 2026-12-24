@@ -13,6 +13,8 @@ La liste de courses de la maison, à deux, sur téléphone.
 - **Recettes** : on colle une liste d’ingrédients, et chaque ligne devient un produit avec sa quantité.
 - **Repas** : on enregistre ses plats habituels, et un appui met tous leurs ingrédients dans la liste.
 - **Prix** : on note les prix, et l'app estime le total de la liste et du caddie.
+- **Paquet vide** : on le scanne pour remettre le produit dans la liste.
+- **Cartes de fidélité** : elles s'affichent en grand à la caisse, et restent sur le téléphone.
 - **Mode magasin** : gros caractères et écran allumé pendant les courses. À plusieurs, « Je m’en occupe » réserve un produit ou un rayon, pour ne rien prendre en double.
 - **Sauvegarde** : toutes les listes dans un fichier, à restaurer sur n'importe quel téléphone.
 - **Widget et notifications** (APK) : la liste sur l'écran d'accueil, et un message quand quelqu'un ajoute un produit. Android regarde environ tous les quarts d'heure.

@@ -63,6 +63,7 @@ test('scanner avec la caméra, noter, puis reconnaître le produit', async ({ pa
   await expect(page.getByLabel('Pâte à tartiner dans le caddie')).toBeAttached()
 
   await page.getByRole('button', { name: 'Scanner' }).click()
+  await page.getByRole('button', { name: 'Voir la fiche' }).click({ timeout: 15_000 })
   const known = page.getByRole('dialog', { name: 'Pâte à tartiner' })
   await expect(known.getByLabel('Commentaire')).toHaveValue('Trop bon', { timeout: 15_000 })
   await known.getByRole('button', { name: 'Fermer' }).click()

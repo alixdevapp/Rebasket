@@ -10,7 +10,7 @@ export default defineConfig({
     launchOptions: { executablePath: process.env.CHROMIUM_PATH },
   },
   webServer: {
-    command: 'npx vite build --outDir /tmp/courses-sync --emptyOutDir && npx vite preview --outDir /tmp/courses-sync --host 127.0.0.1 --port 4174',
+    command: 'npx vite build --outDir /tmp/courses-sync --emptyOutDir && npx vite preview --bypass-lock --outDir /tmp/courses-sync --host 127.0.0.1 --port 4174',
     env: { VITE_EMULATORS: '1' },
     url: 'http://127.0.0.1:4174',
   },
