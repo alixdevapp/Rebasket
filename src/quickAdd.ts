@@ -56,11 +56,19 @@ function quantity(number: string, unit = ''): string {
   return unit ? `${value} ${MEASURES[unit.toLowerCase()] ?? unit.toLowerCase()}` : value
 }
 
+const COUNT = /^x?\s*(\d+(?:[.,]\d+)?)\s*x?$/i
+
 /** « 5 » s'affiche « ×5 ». Avec une unité, comme « 2 L », rien ne change. Un seul ne se précise pas. */
 export function quantityLabel(qty: string): string {
-  const count = /^x?\s*(\d+(?:[.,]\d+)?)\s*x?$/i.exec(qty.trim())?.[1]
+  const count = COUNT.exec(qty.trim())?.[1]
   if (!count) return qty.trim()
-  return Number(count.replace(',', '.')) === 1 ? '' : `×${count}`
+  return countOf(qty) === 1 ? '' : `×${count}`
+}
+
+/** 5 pour « 5 » ou « x5 », `null` pour « 2 L ». */
+export function countOf(qty: string): number | null {
+  const count = COUNT.exec(qty.trim())?.[1]
+  return count ? Number(count.replace(',', '.')) : null
 }
 
 function splitQuantity(text: string): { name: string; qty: string } {

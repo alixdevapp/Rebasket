@@ -194,6 +194,12 @@ export const pl: Texts = {
   deleteMeal: 'Usuń',
   deleteMealHint: 'Znika tylko danie. Jego produkty zostają.',
 
+  price: 'Cena',
+  priceOf: (name) => `Cena: ${name}`,
+  estimated: (total) => `Razem około: ${total}.`,
+  withoutPrice: (n) => `${n} ${count(n, 'produkt', 'produkty', 'produktów')} bez ceny.`,
+  inTrolley: (taken, total) => `W koszyku: ${taken} z ${total}`,
+
   scanTitle: 'Zeskanuj produkt',
   searchingProduct: (code) => `Szukanie produktu ${code}…`,
   cameraDenied: 'Aplikacja nie ma dostępu do aparatu. Zezwól na niego w ustawieniach strony albo wpisz numer.',

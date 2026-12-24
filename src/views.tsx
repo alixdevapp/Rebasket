@@ -3,6 +3,7 @@ import { emojiFor } from './emoji'
 import { StoreMode } from './StoreMode'
 import { sectionLabel, tr } from './i18n'
 import { withUsualQty, groupBySection, groupByShop, newWeekChanges, oftenBought, urgentFirst, type ListState, type Product } from './model'
+import { estimate, euros } from './prices'
 import type { Meal } from './meals'
 import { reservation, type Member, type Team } from './people'
 import { readItem, writeItem } from './storage'
@@ -23,6 +24,7 @@ function Details({ product: p, hideShop, team }: { product: Product; hideShop?: 
       {taker && <span class={taker.mine ? 'tag mine' : 'tag'}>{taker.mine ? tr.iTakeIt : tr.takesIt(`${taker.avatar} ${taker.name}`)}</span>}
       {p.shop && !hideShop && <small class="shop">{p.shop}</small>}
       {p.brand && <small>{p.brand}</small>}
+      {p.price > 0 && <small>{euros(p.price)}</small>}
       <Stars value={p.rating} />
     </span>
   )
@@ -82,6 +84,7 @@ export function ListView({ state, authors, team, onPaste, shared, onAdd, onSave,
   const list = state.products.filter((p) => p.inList)
   const avatars = new Map(authors.map((m) => [m.id, m]))
   const left = list.filter((p) => !p.checked).length
+  const cost = estimate(list)
   const oneOffsDone = list.filter((p) => p.checked && !p.inBase).length
 
   return (
@@ -89,6 +92,7 @@ export function ListView({ state, authors, team, onPaste, shared, onAdd, onSave,
       <header class="title">
         <h1>{list.length === 0 ? tr.listEmpty : left === 0 ? tr.listDone : tr.left(left)}</h1>
         {list.length > 0 && <progress max={list.length} value={list.length - left} aria-label={tr.progress} />}
+        {cost && <p>{tr.estimated(euros(cost.total))}{cost.unknown > 0 && ` ${tr.withoutPrice(cost.unknown)}`}</p>}
       </header>
 
       {left > 0 && <button class="primary" onClick={() => setShopping(true)}>{tr.storeMode}</button>}

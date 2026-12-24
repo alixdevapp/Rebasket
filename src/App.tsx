@@ -408,7 +408,6 @@ export function App() {
           product={open.product}
           isNew={open.isNew}
           shared={!!code}
-          team={team}
           sections={sections}
           shops={products.map((p) => p.shop)}
           author={authors.find((m) => open.product.inList && m.id === open.product.addedBy)}

@@ -36,6 +36,8 @@ export interface Product {
   meals: Record<string, string>
   /** La quantité habituelle, à remettre après les courses quand une recette l'a changée. */
   usualQty: string | null
+  /** En euros, 0 si on ne le connaît pas. */
+  price: number
 }
 
 export type ProductTag = '' | 'urgent' | 'promo'
@@ -88,6 +90,7 @@ export function newProduct(fields: Partial<Product> & { name: string }): Product
     reservedBy: '',
     meals: {},
     usualQty: null,
+    price: 0,
     ...fields,
   }
 }
@@ -102,6 +105,7 @@ export const completeProduct = (saved: Product): Product => ({
   reservedBy: saved.reservedBy ?? '',
   meals: saved.meals ?? {},
   usualQty: saved.usualQty ?? null,
+  price: saved.price ?? 0,
 })
 
 export function emptyState(): ListState {

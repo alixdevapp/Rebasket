@@ -187,6 +187,12 @@ export const en: Texts = {
   deleteMeal: 'Delete',
   deleteMealHint: 'Only the meal disappears. Its products stay.',
 
+  price: 'Price',
+  priceOf: (name) => `Price of ${name}`,
+  estimated: (total) => `Estimated total: ${total}.`,
+  withoutPrice: (n) => `${n} product${n === 1 ? '' : 's'} without a price.`,
+  inTrolley: (taken, total) => `In the trolley: ${taken} of ${total}`,
+
   scanTitle: 'Scan a product',
   searchingProduct: (code) => `Looking up product ${code}…`,
   cameraDenied: 'The app can’t use the camera. Allow it in the site settings, or type the number.',

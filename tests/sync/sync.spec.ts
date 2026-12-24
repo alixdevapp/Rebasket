@@ -321,6 +321,12 @@ test('« Je m’en occupe » se voit sur l’autre téléphone', async ({ browse
   await expect(camille.locator('.row', { hasText: 'Pain' })).toContainText('Je m’en occupe')
   await expect(camille.locator('.row', { hasText: 'Beurre' })).toContainText('Alex s’en occupe')
 
+  // Sur une liste partagée aussi, la fiche tient en largeur.
+  await camille.getByRole('button', { name: 'Modifier Pain' }).click()
+  const fiche = camille.locator('.sheet-body')
+  expect(await fiche.evaluate((el) => [el, ...el.querySelectorAll('*')].filter((x) => x.scrollWidth > x.clientWidth + 1 && x.clientWidth > 0 && !x.matches('input, select')).map((x) => x.className))).toEqual([])
+  await camille.getByRole('dialog', { name: 'Pain' }).getByRole('button', { name: 'Fermer' }).click()
+
   // Un repas créé d'un côté sert aussi de l'autre.
   await alex.getByRole('button', { name: 'Quitter' }).click()
   await alex.getByRole('navigation').getByRole('button', { name: 'Base' }).click()

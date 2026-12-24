@@ -30,6 +30,7 @@ function readProduct(raw: Record<string, unknown>): Product | null {
     image: /^(https:|data:image\/)/.test(known.image) ? known.image : '',
     rating: Math.max(0, Math.min(5, Math.round(known.rating) || 0)),
     comment: known.comment.slice(0, 500),
+    price: Math.max(0, Math.min(9999, known.price || 0)),
     tag: known.tag === 'urgent' || known.tag === 'promo' ? known.tag : '',
     // Les profils ne sont pas dans la sauvegarde.
     addedBy: '',

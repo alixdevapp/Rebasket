@@ -260,3 +260,10 @@ nav [aria-current] { color: var(--ink); font-weight: 700; }
 .ingredients li + li { border-top: 1px solid var(--line); }
 .ingredients span { min-width: 0; overflow-wrap: anywhere; font-weight: 500; }
 .ingredients input { min-height: 2.5rem; padding: 0.3rem 0.6rem; }
+.product .trio { display: grid; grid-template-columns: 1fr 0.9fr 1.6fr; gap: 0.6rem; }
+.trio { position: relative; }
+.trio > label { min-width: 0; }
+.trio .picker ul { position: absolute; z-index: 3; inset: calc(100% + 0.3rem) 0 auto; box-shadow: 0 10px 30px rgb(0 0 0 / 0.16); }
+.store-mode header p { grid-column: 1 / -1; font-weight: 600; }
+.store-mode .undo input { flex: none; width: 5.2rem; min-height: 2.75rem; padding: 0.3rem 0.6rem; color: var(--ink); }
+.store-mode .undo span { flex: 1; }

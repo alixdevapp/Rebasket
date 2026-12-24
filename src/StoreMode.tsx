@@ -3,6 +3,8 @@ import { sectionLabel, tr } from './i18n'
 import { groupBySection, groupByShop, urgentFirst, type ListState, type Product } from './model'
 import { keepScreenOn } from './native'
 import { reservation, type Team } from './people'
+import { PriceField } from './PriceField'
+import { estimate, euros } from './prices'
 import { Icon, Picture, Quantity, Tag } from './ui'
 
 /** Après une coche, la ligne suivante remonte sous le doigt : un double appui ne doit pas la cocher aussi. */
@@ -26,6 +28,7 @@ export function StoreMode(props: { state: ListState; team: Team | null; byShop: 
   const others = team ? left.filter((p) => p.reservedBy && p.reservedBy !== team.me) : []
   const mine = left.filter((p) => !others.includes(p))
   const taken = list.filter((p) => p.checked)
+  const cost = estimate(list)
   const changed = last && list.find((p) => p.id === last.id && p.checked === last.checked)
 
   const check = (p: Product, checked: boolean) => {
@@ -73,6 +76,7 @@ export function StoreMode(props: { state: ListState; team: Team | null; byShop: 
         <h2>{left.length ? tr.left(left.length) : tr.cartFull}</h2>
         <button class="chip" onClick={() => ref.current?.close()}>{tr.quit}</button>
         <progress max={list.length} value={taken.length} aria-label={tr.progress} />
+        {cost && <p>{tr.inTrolley(euros(cost.taken), euros(cost.total))}</p>}
       </header>
       {(props.byShop ? groupByShop : groupBySection)(mine, state.sections).map(({ section, products }) => (
         <section key={section.id}>
@@ -103,6 +107,9 @@ export function StoreMode(props: { state: ListState; team: Team | null; byShop: 
       {changed && (
         <div class="undo" role="status">
           <span>{(changed.checked ? tr.justTaken : tr.putBack)(changed.name)}</span>
+          {changed.checked && (
+            <PriceField key={changed.id} value={changed.price} label={tr.priceOf(changed.name)} placeholder={tr.price} onChange={(price) => props.onSave([{ ...changed, price }])} />
+          )}
           <button onClick={() => { check(changed, !changed.checked); setLast(null) }}>{tr.undo}</button>
         </div>
       )}

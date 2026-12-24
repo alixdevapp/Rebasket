@@ -1,8 +1,11 @@
 import { useState } from 'preact/hooks'
 import { sectionLabel, tr } from './i18n'
 import type { Product, Section } from './model'
+import { quantityLabel } from './quickAdd'
 import { shrinkPhoto } from './photo'
-import type { Member, Team } from './people'
+import type { Member } from './people'
+import { PriceField } from './PriceField'
+import { euros, lineTotal } from './prices'
 import { ShopPicker } from './ShopPicker'
 import { Icon, Sheet, TAGS } from './ui'
 
@@ -10,7 +13,6 @@ export function ProductSheet(props: {
   product: Product
   isNew: boolean
   shared: boolean
-  team: Team | null
   sections: Section[]
   shops: string[]
   author?: Member
@@ -95,13 +97,18 @@ export function ProductSheet(props: {
           {tr.name}
           <input required maxLength={120} value={draft.name} onInput={(e) => set({ name: e.currentTarget.value })} />
         </label>
-        <div class="pair">
+        <div class="trio">
           <label>
             {tr.quantity}
             <input maxLength={30} placeholder={tr.quantityExample} value={draft.qty} onInput={(e) => set({ qty: e.currentTarget.value })} />
           </label>
+          <label>
+            {tr.price}
+            <PriceField value={draft.price} placeholder="€" onChange={(price) => set({ price })} />
+          </label>
           <ShopPicker value={draft.shop} used={props.shops} onChange={(shop) => set({ shop })} />
         </div>
+        {lineTotal(draft) !== draft.price && <p class="hint">{quantityLabel(draft.qty)} = {euros(lineTotal(draft))}</p>}
         <div class="pair">
           <label>
             {tr.brand}
@@ -121,9 +128,6 @@ export function ProductSheet(props: {
         </label>
         <div class="tags" role="group" aria-label={tr.tags}>
           <button type="button" aria-pressed={draft.inBase} onClick={() => set({ inBase: !draft.inBase })}>{tr.everyWeek}</button>
-          {props.team && product.inList && !product.checked && (
-            <button type="button" aria-pressed={draft.reservedBy === props.team.me} onClick={() => set({ reservedBy: draft.reservedBy === props.team!.me ? '' : props.team!.me })}>{tr.iTakeIt}</button>
-          )}
           {TAGS.map((tag) => (
             <button type="button" key={tag} aria-pressed={draft.tag === tag} onClick={() => set({ tag: draft.tag === tag ? '' : tag })}>{tr[tag]}</button>
           ))}

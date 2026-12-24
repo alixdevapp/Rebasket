@@ -194,6 +194,12 @@ export const fr = {
   deleteMeal: 'Supprimer',
   deleteMealHint: 'Seul le repas disparaît. Ses produits restent.',
 
+  price: 'Prix',
+  priceOf: (name: string) => `Prix de ${name}`,
+  estimated: (total: string) => `Total estimé : ${total}.`,
+  withoutPrice: (n: number) => `${n} produit${s(n)} sans prix.`,
+  inTrolley: (taken: string, total: string) => `Dans le caddie : ${taken} sur ${total}`,
+
   scanTitle: 'Scanner un produit',
   searchingProduct: (code: string) => `Recherche du produit ${code}…`,
   cameraDenied: 'L’app n’a pas accès à l’appareil photo. Autorise-le dans les réglages du site, ou tape le numéro.',
