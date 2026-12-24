@@ -43,7 +43,7 @@ export function ProductSheet(props: {
 
   const save = (change: Partial<Product> = {}) => {
     if (!name) return
-    props.onSave({ ...draft, name, comment: draft.comment.trim(), qty: draft.qty.trim(), brand: draft.brand.trim(), shop: draft.shop.trim(), ...change })
+    props.onSave({ ...draft, name, comment: draft.comment.trim(), qty: draft.qty.trim(), brand: draft.brand.trim(), shop: draft.shop.trim(), ...(draft.qty === product.qty ? {} : { usualQty: null }), ...change })
     props.onClose()
   }
 

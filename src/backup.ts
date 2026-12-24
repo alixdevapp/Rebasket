@@ -34,6 +34,10 @@ function readProduct(raw: Record<string, unknown>): Product | null {
     // Les profils ne sont pas dans la sauvegarde.
     addedBy: '',
     reservedBy: '',
+    meals: Object.fromEntries(
+      Object.entries(known.meals ?? {}).filter(([name, qty]) => name.trim() && name.length <= 40 && typeof qty === 'string').slice(0, 50),
+    ),
+    usualQty: typeof raw.usualQty === 'string' ? raw.usualQty : null,
   }
 }
 

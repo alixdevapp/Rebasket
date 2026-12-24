@@ -12,6 +12,8 @@ import { AddBar } from './AddBar'
 import { markProfileAsked, profileAsked, readProfile, writeProfile, type Member, type Profile } from './people'
 import { PasteSheet } from './PasteSheet'
 import { addIngredients } from './ingredients'
+import { MealSheet } from './MealSheet'
+import { mealsOf, saveMeal } from './meals'
 import { PeopleCard, ProfileSheet } from './Profiles'
 import type { QuickAdd } from './quickAdd'
 import { BaseView, ListView, ProductsView } from './views'
@@ -50,7 +52,8 @@ export function App() {
   const [undo, setUndo] = useState<{ message: string; run: () => void } | null>(null)
   const [tab, setTab] = useState<Tab>('liste')
   const [editing, setEditing] = useState<{ product: Product; isNew: boolean } | null>(null)
-  const [pasting, setPasting] = useState<string | null>(null)
+  const [pasting, setPasting] = useState<{ text: string; forMeal: boolean } | null>(null)
+  const [openMeal, setOpenMeal] = useState<string | null>(null)
   const [scanning, setScanning] = useState(false)
   const [invitation, setInvitation] = useState(invitationFromUrl)
   const [profile, setProfile] = useState(readProfile)
@@ -71,6 +74,8 @@ export function App() {
   useEffect(() => {
     const onHash = () => setInvitation(invitationFromUrl())
     addEventListener('hashchange', onHash)
+    // L'adresse a pu changer entre le premier affichage et maintenant : l'invitation serait perdue.
+    if (invitationFromUrl()) onHash()
     return () => removeEventListener('hashchange', onHash)
   }, [])
 
@@ -152,6 +157,7 @@ export function App() {
     setChoosingList(false)
     if (next.currentId === listId) return
     setEditing(null)
+    setOpenMeal(null)
     setUndo(null)
     setTab('liste')
   }
@@ -266,10 +272,18 @@ export function App() {
     save([product])
     setMessage(tab === 'base' ? tr.addedToBase(name) : tr.added(name))
   }
-  const addPasted = (items: QuickAdd[]) => {
+  const meals = mealsOf(products)
+  const meal = meals.find((m) => m.name === openMeal)
+  const addPasted = (items: QuickAdd[], newMeal: { name: string; items: QuickAdd[] } | null = null) => {
     setPasting(null)
-    save(addIngredients(products, items, (item) => newProduct({ ...item, inList: true })))
-    setMessage(tr.pasted(items.length))
+    setOpenMeal(null)
+    // Annuler un vidage d'avant remettrait les produits sans ce qu'on vient d'y ajouter.
+    setUndo(null)
+    const added = addIngredients(products, items, (item) => newProduct({ ...item, inList: true }))
+    const after = [...products.filter((p) => !added.some((a) => a.id === p.id)), ...added]
+    const inMeal = newMeal ? saveMeal(after, null, newMeal.name, newMeal.items, newProduct) : []
+    save([...added.filter((p) => !inMeal.some((m) => m.id === p.id)), ...inMeal])
+    setMessage(items.length ? tr.pasted(items.length) : tr.mealSaved(newMeal!.name))
   }
   const addExisting = (existing: Product, { qty, shop }: QuickAdd) => {
     const p = { ...existing, qty: qty || existing.qty, shop: shop || existing.shop }
@@ -291,7 +305,7 @@ export function App() {
           <button class="scan" onClick={() => setScanning(true)}><Icon name="scan" />{tr.scan}</button>
         </header>
         {tab !== 'reglages' && (
-          <AddBar products={products} onAdd={addNew} onPick={addExisting} onPaste={setPasting} />
+          <AddBar products={products} onAdd={addNew} onPick={addExisting} onPaste={(text) => setPasting({ text, forMeal: false })} />
         )}
         {products.length === 0 && tab !== 'reglages' ? (
           <section class="welcome">
@@ -300,16 +314,16 @@ export function App() {
             <button class="primary" onClick={() => store.save(starterProducts())}>
               {tr.welcomeStart}
             </button>
-            <button class="quiet" onClick={() => setPasting('')}>{tr.pasteTitle}</button>
+            <button class="quiet" onClick={() => setPasting({ text: '', forMeal: false })}>{tr.pasteTitle}</button>
             <p class="hint">{tr.welcomeHint}</p>
           </section>
         ) : (
           <>
             {tab === 'liste' && (
-              <ListView state={state} authors={authors} team={team} onPaste={() => setPasting('')} onSave={(p) => store.save(p)} onAdd={(p) => save([{ ...p, inList: true, checked: false }])} onNewWeek={() => setMessage(tr.baseIsBack)} shared={!!code} onClear={clearList} onRemoveAll={removeAll} onOpen={(product) => setEditing({ product, isNew: false })} />
+              <ListView state={state} authors={authors} team={team} onPaste={() => setPasting({ text: '', forMeal: false })} onSave={(p) => store.save(p)} onAdd={(p) => save([{ ...p, inList: true, checked: false }])} onNewWeek={() => setMessage(tr.baseIsBack)} shared={!!code} onClear={clearList} onRemoveAll={removeAll} onOpen={(product) => setEditing({ product, isNew: false })} />
             )}
             {tab === 'base' && (
-              <BaseView state={state} onSave={save} onOpen={(product) => setEditing({ product, isNew: false })} />
+              <BaseView state={state} meals={meals} onMeal={setOpenMeal} onNewMeal={() => setPasting({ text: '', forMeal: true })} onSave={save} onOpen={(product) => setEditing({ product, isNew: false })} />
             )}
             {tab === 'produits' && (
               <ProductsView state={state} onSave={save} onOpen={(product) => setEditing({ product, isNew: false })} />
@@ -364,7 +378,20 @@ export function App() {
       </div>
 
       {listsSheet}
-      {pasting !== null && <PasteSheet text={pasting} products={products} onAdd={addPasted} onClose={() => setPasting(null)} />}
+      {pasting && <PasteSheet {...pasting} products={products} onAdd={addPasted} onClose={() => setPasting(null)} />}
+      {meal && (
+        <MealSheet
+          key={meal.name}
+          meal={meal}
+          onAdd={addPasted}
+          onSave={(name, items) => {
+            setUndo(null)
+            save(saveMeal(products, meal.name, name, items, newProduct))
+            setOpenMeal(items.length ? name : null)
+          }}
+          onClose={() => setOpenMeal(null)}
+        />
+      )}
       {scanning && (
         <Scanner
           products={products}

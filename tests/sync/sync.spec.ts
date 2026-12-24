@@ -320,4 +320,15 @@ test('« Je m’en occupe » se voit sur l’autre téléphone', async ({ browse
   await camille.getByRole('button', { name: 'Quitter' }).click()
   await expect(camille.locator('.row', { hasText: 'Pain' })).toContainText('Je m’en occupe')
   await expect(camille.locator('.row', { hasText: 'Beurre' })).toContainText('Alex s’en occupe')
+
+  // Un repas créé d'un côté sert aussi de l'autre.
+  await alex.getByRole('button', { name: 'Quitter' }).click()
+  await alex.getByRole('navigation').getByRole('button', { name: 'Base' }).click()
+  await alex.getByRole('button', { name: 'Nouveau repas' }).click()
+  await alex.getByLabel('Nom du repas').fill('Crêpes')
+  await alex.getByLabel('Un produit par ligne').fill('250 g farine\n3 œufs')
+  await alex.getByRole('button', { name: 'Enregistrer le repas' }).click()
+  await camille.getByRole('navigation').getByRole('button', { name: 'Base' }).click()
+  await camille.getByRole('button', { name: 'Crêpes', exact: true }).click()
+  await expect(camille.getByRole('dialog', { name: 'Crêpes' }).getByRole('listitem')).toHaveText([/Farine.*250 g/, /Œufs.*×3/])
 })

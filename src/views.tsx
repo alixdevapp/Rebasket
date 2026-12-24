@@ -2,7 +2,8 @@ import { useState } from 'preact/hooks'
 import { emojiFor } from './emoji'
 import { StoreMode } from './StoreMode'
 import { sectionLabel, tr } from './i18n'
-import { groupBySection, groupByShop, newWeekChanges, oftenBought, urgentFirst, type ListState, type Product } from './model'
+import { withUsualQty, groupBySection, groupByShop, newWeekChanges, oftenBought, urgentFirst, type ListState, type Product } from './model'
+import type { Meal } from './meals'
 import { reservation, type Member, type Team } from './people'
 import { readItem, writeItem } from './storage'
 import { Icon, Picture, Quantity, Sheet, Stars, Tag } from './ui'
@@ -201,7 +202,7 @@ function EmptySheet(props: {
   )
 }
 
-export function BaseView({ state, onSave, onOpen }: ViewProps) {
+export function BaseView({ state, meals, onSave, onOpen, onMeal, onNewMeal }: ViewProps & { meals: Meal[]; onMeal: (name: string) => void; onNewMeal: () => void }) {
   const base = state.products.filter((p) => p.inBase)
   return (
     <>
@@ -209,6 +210,16 @@ export function BaseView({ state, onSave, onOpen }: ViewProps) {
         <h1>{tr.baseCount(base.length)}</h1>
         <p>{tr.baseExplained}</p>
       </header>
+      <section class="often">
+        <h2>{tr.meals}</h2>
+        <div>
+          {meals.map((meal) => (
+            <button key={meal.name} onClick={() => onMeal(meal.name)}><span aria-hidden="true">🍽️</span> {meal.name}</button>
+          ))}
+          <button onClick={onNewMeal}>{tr.newMeal}</button>
+        </div>
+        {!meals.length && <p class="hint">{tr.mealsHint}</p>}
+      </section>
       <OftenBought
         title={tr.oftenForBase}
         products={oftenBought(state.products)}
@@ -251,7 +262,7 @@ function InListSwitch({ product: p, label, onSave }: { product: Product; label: 
         role="switch"
         checked={p.inList}
         aria-label={label}
-        onChange={(e) => onSave([{ ...p, inList: e.currentTarget.checked, checked: false }])}
+        onChange={(e) => onSave([{ ...withUsualQty(p), inList: e.currentTarget.checked, checked: false }])}
       />
       <span />
     </label>

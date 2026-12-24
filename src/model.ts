@@ -32,6 +32,10 @@ export interface Product {
   tag: ProductTag
   /** Qui s'occupe de le prendre pendant ces courses. Vide si personne ne l'a dit. */
   reservedBy: string
+  /** Les repas dont il est un ingrédient, avec la quantité pour chacun. */
+  meals: Record<string, string>
+  /** La quantité habituelle, à remettre après les courses quand une recette l'a changée. */
+  usualQty: string | null
 }
 
 export type ProductTag = '' | 'urgent' | 'promo'
@@ -82,6 +86,8 @@ export function newProduct(fields: Partial<Product> & { name: string }): Product
     bought: 0,
     tag: '',
     reservedBy: '',
+    meals: {},
+    usualQty: null,
     ...fields,
   }
 }
@@ -94,6 +100,8 @@ export const completeProduct = (saved: Product): Product => ({
   bought: saved.bought ?? 0,
   tag: saved.tag ?? '',
   reservedBy: saved.reservedBy ?? '',
+  meals: saved.meals ?? {},
+  usualQty: saved.usualQty ?? null,
 })
 
 export function emptyState(): ListState {
@@ -204,9 +212,12 @@ function countPurchase(p: Product): Product {
   return { ...p, bought: p.bought + 1, tag: p.tag === 'urgent' ? '' : p.tag }
 }
 
+/** Les quantités ajoutées par une recette ne valent que pour ces courses. */
+export const withUsualQty = (p: Product): Product => (p.usualQty === null ? p : { ...p, qty: p.usualQty, usualQty: null })
+
 /** Ce qui change pour vider la liste, en gardant les produits et la base. */
 export const clearedList = (products: Product[]): Product[] =>
-  products.filter((p) => p.inList).map((p) => ({ ...countPurchase(p), inList: false, checked: false, reservedBy: '' }))
+  products.filter((p) => p.inList).map((p) => ({ ...withUsualQty(countPurchase(p)), inList: false, checked: false, reservedBy: '' }))
 
 /** Achetés au moins deux fois sans être dans la base, du plus fréquent au moins fréquent. */
 export const oftenBought = (products: Product[]): Product[] =>
@@ -226,7 +237,8 @@ export function newWeekChanges(products: Product[]): Product[] {
   return products
     .map((p) => {
       const missed = p.inList && !p.checked
-      return { ...countPurchase(p), inList: p.inBase || missed, checked: false, addedBy: missed ? p.addedBy : '', reservedBy: '' }
+      const next = countPurchase(p)
+      return { ...(missed ? next : withUsualQty(next)), inList: p.inBase || missed, checked: false, addedBy: missed ? p.addedBy : '', reservedBy: '' }
     })
     .filter((next, i) => next.inList !== products[i].inList || next.checked !== products[i].checked || !!products[i].reservedBy)
 }

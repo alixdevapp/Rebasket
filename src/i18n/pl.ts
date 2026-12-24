@@ -107,7 +107,7 @@ export const pl: Texts = {
   clearExplained: 'Wyczyszczenie listy zakupów zachowuje produkty, oceny i stałe produkty.',
   clearList: 'Wyczyść listę zakupów',
   removeAllExplained: (n) =>
-    `Usunięcie wszystkiego kasuje z tej listy ${n === 1 ? 'jedyny produkt' : `${n} ${count(n, '', 'produkty', 'produktów')}`}, razem ze stałymi i ocenami`,
+    `Usunięcie wszystkiego kasuje z tej listy ${n === 1 ? 'jedyny produkt' : `${n} ${count(n, '', 'produkty', 'produktów')}`}, razem ze stałymi, daniami i ocenami`,
   removeAllShared: ', u wszystkich osób, które z niej korzystają',
   otherListsKept: 'Pozostałe listy się nie zmienią.',
   removeAllConfirm: (n) => `Tak, usuń ${n} ${count(n, 'produkt', 'produkty', 'produktów')}`,
@@ -180,6 +180,19 @@ export const pl: Texts = {
   pasteHint: 'Odznacz to, co masz już w domu.',
   pasteAdd: (n) => (n ? `Dodaj ${n} ${count(n, 'produkt', 'produkty', 'produktów')}` : 'Dodaj do listy'),
   pasted: (n) => `${n} ${count(n, 'produkt', 'produkty', 'produktów')} na liście`,
+
+  meals: 'Nasze dania',
+  newMeal: 'Nowe danie',
+  mealsHint: 'Zapisz dania, które często gotujecie. Jedno dotknięcie doda potem wszystkie składniki do listy.',
+  mealName: 'Nazwa dania',
+  mealExample: 'Lazania, Domowa pizza…',
+  keepAsMeal: 'Zachowaj jako danie (opcjonalnie)',
+  saveMeal: 'Zapisz danie',
+  mealSaved: (name) => `Zapisano danie: ${name}`,
+  moreIngredients: 'Inne składniki, jeden w wierszu',
+  quantityOf: (name) => `Ilość: ${name}`,
+  deleteMeal: 'Usuń',
+  deleteMealHint: 'Znika tylko danie. Jego produkty zostają.',
 
   scanTitle: 'Zeskanuj produkt',
   searchingProduct: (code) => `Szukanie produktu ${code}…`,

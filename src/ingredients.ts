@@ -69,10 +69,12 @@ export function addIngredients(products: Product[], items: QuickAdd[], create: (
   return items.map((item) => {
     const known = products.find((p) => sameName(p.name, item.name))
     if (!known) return create(item)
-    const waiting = known.inList && !known.checked
+    const usual = known.usualQty ?? known.qty
+    const qty = known.inList && !known.checked ? addQuantities(known.qty, item.qty) : item.qty || usual
     return {
       ...known,
-      qty: waiting ? addQuantities(known.qty, item.qty) : item.qty || known.qty,
+      qty,
+      usualQty: qty === usual ? null : usual,
       shop: item.shop || known.shop,
       inList: true,
       checked: false,

@@ -1,9 +1,9 @@
 {
-  "version": "1.10.0",
-  "apk": "Rebasket-1.10.0.apk",
-  "notes": "Colle une recette : chaque ligne devient un produit, avec sa quantité.\nÀ deux en magasin : dans le mode magasin, « Je m'en occupe » réserve un produit ou tout un rayon, pour ne rien prendre en double.",
+  "version": "1.11.0",
+  "apk": "Rebasket-1.11.0.apk",
+  "notes": "Nos repas, dans l'onglet Base : enregistre vos plats habituels, puis mets tous leurs ingrédients dans la liste d'un seul appui.\nUne invitation pouvait se perdre à l'ouverture de l'app : c'est corrigé.",
   "translations": {
-    "en": "Paste a recipe: each line becomes a product with its quantity.\nShopping together: in store mode, “I’ll get it” reserves a product or a whole aisle so you don’t buy it twice.",
-    "pl": "Wklej przepis: każdy wiersz staje się produktem z ilością.\nZakupy we dwoje: w trybie sklepowym „Ja to wezmę” rezerwuje produkt lub cały dział, żeby nic nie kupić dwa razy."
+    "en": "Our meals, in the Weekly tab: save your usual dishes, then put all their ingredients on the list with one tap.\nAn invitation could get lost when the app opened: fixed.",
+    "pl": "Nasze dania, w zakładce Stałe: zapisz ulubione dania i dodawaj wszystkie składniki do listy jednym dotknięciem.\nNaprawiono: zaproszenie mogło zginąć przy otwieraniu aplikacji."
   }
 }

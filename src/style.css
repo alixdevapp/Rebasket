@@ -255,3 +255,8 @@ nav [aria-current] { color: var(--ink); font-weight: 700; }
 .pasted { background: var(--card); border-radius: var(--radius); overflow: hidden; }
 .pasted .off .details, .pasted .off .qty { opacity: 0.5; text-decoration: line-through; }
 .sheet .pasted label.check { display: flex; gap: 0.8rem; min-height: 2.9rem; padding: 0.4rem 0.9rem; font-size: 1rem; }
+.ingredients { background: var(--card); border-radius: var(--radius); overflow: hidden; }
+.ingredients li { display: grid; grid-template-columns: 1fr 7rem auto; align-items: center; gap: 0.5rem; padding: 0.35rem 0.3rem 0.35rem 0.9rem; }
+.ingredients li + li { border-top: 1px solid var(--line); }
+.ingredients span { min-width: 0; overflow-wrap: anywhere; font-weight: 500; }
+.ingredients input { min-height: 2.5rem; padding: 0.3rem 0.6rem; }

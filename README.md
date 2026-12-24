@@ -11,6 +11,7 @@ La liste de courses de la maison, à deux, sur téléphone.
 - **Partage** : une liste commune, synchronisée en direct, utilisable sans réseau dans le magasin. Chacun a son profil, avec un prénom et un avatar, et la liste montre qui a ajouté quoi.
 - **Plusieurs listes** : chacune a son nom, ses produits et ses personnes. On en change en touchant le nom en haut de l'écran.
 - **Recettes** : on colle une liste d’ingrédients, et chaque ligne devient un produit avec sa quantité.
+- **Repas** : on enregistre ses plats habituels, et un appui met tous leurs ingrédients dans la liste.
 - **Mode magasin** : gros caractères et écran allumé pendant les courses. À plusieurs, « Je m’en occupe » réserve un produit ou un rayon, pour ne rien prendre en double.
 - **Sauvegarde** : toutes les listes dans un fichier, à restaurer sur n'importe quel téléphone.
 - **Widget et notifications** (APK) : la liste sur l'écran d'accueil, et un message quand quelqu'un ajoute un produit. Android regarde environ tous les quarts d'heure.
