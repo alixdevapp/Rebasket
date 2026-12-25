@@ -92,7 +92,7 @@ describe('mises à jour', () => {
   })
   it('ne propose qu’une version plus récente', () => {
     expect(updateFrom(latest('1.2.0'), '1.1.0')?.url).toBe(
-      'https://cramy25.github.io/Rebasket/telechargement/Rebasket-1.2.0.apk',
+      'https://alixdevapp.github.io/Rebasket/telechargement/Rebasket-1.2.0.apk',
     )
     expect(updateFrom(latest('1.1.0'), '1.1.0')).toBeNull()
   })

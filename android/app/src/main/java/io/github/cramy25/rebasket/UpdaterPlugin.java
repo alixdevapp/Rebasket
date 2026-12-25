@@ -15,7 +15,7 @@ import java.util.concurrent.Executors;
 public class UpdaterPlugin extends Plugin {
 
     /** Rien d'autre que les versions publiées de Rebasket ne peut être téléchargé. */
-    private static final String DOWNLOADS = "https://cramy25.github.io/Rebasket/telechargement/";
+    private static final String DOWNLOADS = "https://alixdevapp.github.io/Rebasket/telechargement/";
 
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
 

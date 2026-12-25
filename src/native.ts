@@ -11,7 +11,7 @@ const Files = registerPlugin<{ save(options: { name: string; text: string }): Pr
 export const isNative = Capacitor.isNativePlatform()
 
 /** L'APK tourne à une adresse interne : ses invitations doivent mener au site public. */
-const PUBLIC_URL = 'https://cramy25.github.io/Rebasket/'
+const PUBLIC_URL = 'https://alixdevapp.github.io/Rebasket/'
 
 /** Le site ouvert dans un navigateur Android : l'APK y est peut-être installé, avec ses propres données. */
 export const inAndroidBrowser =

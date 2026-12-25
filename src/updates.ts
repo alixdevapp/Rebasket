@@ -4,7 +4,7 @@ import { language, type Language } from './i18n'
 import { readItem, writeItem } from './storage'
 
 /** Le dossier `telechargement` du dépôt, publié avec le site par GitHub Pages. */
-const DOWNLOADS = 'https://cramy25.github.io/Rebasket/telechargement/'
+const DOWNLOADS = 'https://alixdevapp.github.io/Rebasket/telechargement/'
 const RESUME_EVERY = 10 * 60 * 1000
 const LATER_FOR = 24 * 60 * 60 * 1000
 const CHECKED_KEY = 'courses.update.checked'

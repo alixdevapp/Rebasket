@@ -3,7 +3,7 @@ import { pretendApk } from '../apk'
 
 async function openAsApk(page: Page, latest: string) {
   await pretendApk(page)
-  await page.route('https://cramy25.github.io/Rebasket/telechargement/version.json', (route) =>
+  await page.route('https://alixdevapp.github.io/Rebasket/telechargement/version.json', (route) =>
     route.fulfill({ json: { version: latest, apk: `Rebasket-${latest}.apk`, notes: 'Une nouveauté' } }),
   )
   await page.goto('/')
@@ -16,7 +16,7 @@ test('l’APK propose une version plus récente et l’installe', async ({ page 
   await sheet.getByRole('button', { name: 'Mettre à jour' }).click()
   await expect
     .poll(() => page.evaluate(() => (window as any).calls))
-    .toContainEqual(['Updater', 'install', { url: 'https://cramy25.github.io/Rebasket/telechargement/Rebasket-1.2.0.apk' }])
+    .toContainEqual(['Updater', 'install', { url: 'https://alixdevapp.github.io/Rebasket/telechargement/Rebasket-1.2.0.apk' }])
 })
 
 test('« Plus tard » ne redemande pas, mais la recherche reste possible', async ({ page }) => {

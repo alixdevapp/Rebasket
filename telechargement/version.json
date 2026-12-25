@@ -1,9 +1,9 @@
 {
-  "version": "1.14.0",
-  "apk": "Rebasket-1.14.0.apk",
-  "notes": "Supprime plusieurs produits à la fois : dans l'onglet Produits, reste appuyé sur un produit ou touche « Sélectionner pour supprimer », puis choisis les autres. Tu peux annuler pendant 10 secondes.",
+  "version": "1.15.0",
+  "apk": "Rebasket-1.15.0.apk",
+  "notes": "Rebasket a déménagé : les mises à jour viennent maintenant de sa nouvelle adresse. Tes listes ne changent pas.",
   "translations": {
-    "en": "Delete several products at once: in the Products tab, hold a product or tap “Select to delete”, then choose the others. You can undo for 10 seconds.",
-    "pl": "Usuwaj kilka produktów naraz: w zakładce z produktami przytrzymaj produkt albo dotknij „Zaznacz do usunięcia”, a potem wybierz pozostałe. Przez 10 sekund możesz to cofnąć."
+    "en": "Rebasket has moved: updates now come from its new address. Your lists don't change.",
+    "pl": "Rebasket ma nowy adres: stamtąd będą teraz przychodzić aktualizacje. Twoje listy się nie zmieniają."
   }
 }

@@ -2,7 +2,7 @@
 
 La liste de courses de la maison, à deux, sur téléphone.
 
-**[Télécharger l'APK Android](telechargement)** · **[Ouvrir la version web](https://cramy25.github.io/Rebasket/)**
+**[Télécharger l'APK Android](telechargement)** · **[Ouvrir la version web](https://alixdevapp.github.io/Rebasket/)**
 
 - **Liste** : ce qu'il reste à prendre, rangé par rayon ou par magasin.
 - **Base** : ce qu'on achète chaque semaine. « Nouvelle semaine » la remet dans la liste.
@@ -62,7 +62,7 @@ cd android && REBASKET_KEYSTORE_PROPERTIES=/chemin/keystore.properties ./gradlew
 1. Augmenter `version` dans `package.json`, puis fabriquer l'APK.
 2. Remplacer l'APK du dossier `telechargement`, et mettre à jour `version.json` : numéro, nom du fichier, et nouveautés à afficher.
 3. Envoyer sur `main` : GitHub Pages publie le site et l'APK ensemble.
-4. Pour l'afficher aussi dans les [releases](https://github.com/cramy25/Rebasket/releases) : **Actions > Publier la release > Run workflow**.
+4. Pour l'afficher aussi dans les [releases](https://github.com/alixdevapp/Rebasket/releases) : **Actions > Publier la release > Run workflow**.
 
 Les données restent en place tant que `appId` et la clé de signature ne changent pas.
 
